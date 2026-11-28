@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>इमोजी हटाएं टूल सभी यूनिकोड इमोजी ब्लॉक्स, झंडों, स्किन टोन और ZWJ श्रृंखलाओं को उनके अदृश्य चिह्नों सहित साफ़ करता है, जबकि शब्द और सभी लिपियाँ सुरक्षित रहती हैं।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="safety">
+    <h2>एक्सेंट और अदृश्य जॉइनर्स से सुरक्षा <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>यदि आप लैटिन अक्षरों के एक्सेंट भी हटाना चाहते हैं, तो <a href={guidePathBySlug('remove-accents', 'hi')}>एक्सेंट हटाएं गाइड</a> देखें। अन्य टूल्स <a href={categoryPath(category, 'hi')}>टेक्स्ट यूटिलिटीज</a> में हैं।</p>
+    <ReferenceBlock type="common-mistake" heading="अदृश्य U+200D जॉइनर्स खोज को बाधित करते हैं">
+      <p>मैनुअल तरीके से इमोजी हटाने पर अक्सर छिपे हुए जॉइनर्स रह जाते हैं जो CSV इम्पोर्ट और सटीक मिलान में दिक्कत करते हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Supprimer les Emojis retire les séquences complètes de pictogrammes Unicode (y compris drapeaux, tons de peau et liaisons ZWJ) tout en préservant texte, ponctuation et accents.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="accents-et-restes">
+    <h2>Accents préservés et résidus invisibles <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Pour ôter également les accents vers de l’ASCII strict, consultez <a href={guidePathBySlug('remove-accents', 'fr')}>Supprimer les Accents</a>. Voir aussi <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Attention aux débris ZWJ invisibles">
+      <p>Supprimer un emoji manuellement laisse souvent des jonctions U+200D qui bloquent ensuite les recherches et imports CSV.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

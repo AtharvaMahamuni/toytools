@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>生活防衛資金は毎月の必須支出（家賃・食費・水道光熱費など）に確保したい月数を掛けて算出します。会社員なら3〜6か月、自営業なら6〜12か月分が目安です。</p>
+    <a href={toolHref} class="cta-link">計算ツールを開く -></a>
+  </section>
+  <section id="next-steps">
+    <h2>積み立て計画と達成後の資産運用 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>毎月の必要貯蓄額は<a href={toolPathBySlug('savings-goal-calculator', 'ja')}>貯蓄目標計算ツール</a>で、満額準備できた後の余剰資金運用は<a href={toolPathBySlug('compound-interest-calculator', 'ja')}>複利計算ツール</a>で確認できます。</p>
+    <ReferenceBlock type="common-mistake" heading="収入ではなく支出をベースにする">
+      <p>目的は万一の際に生活を保つことなので、基準にするのは月給ではなく実際に毎月必要な支出額です。他のツールは<a href={categoryPath(category, 'ja')}>金融・お金ツール</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

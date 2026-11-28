@@ -13,6 +13,10 @@
 
 import type { Generator, GenerationResult, GeneratorOptions, GenerationNote } from '../types';
 import { secureInt } from '../utils';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 /** Hard ceilings. 100 dice of 1000 sides is already far past any table, and the parse rejects
  *  above them rather than trying to roll a number nobody asked for. */
@@ -99,7 +103,7 @@ function rollOnce(n: DiceNotation): { faces: number[]; total: number } {
  * What this roll was actually worth against the pool it came from, or undefined when the pool is
  * too large to answer exactly.
  */
-export function oddsNote(n: DiceNotation, totals: number[]): GenerationNote | undefined {
+export function oddsNote(n: DiceNotation, totals: number[], ei: Record<string, any> = {}): GenerationNote | undefined {
   if (n.count > DIST_MAX_DICE || n.sides > DIST_MAX_SIDES) return undefined;
   if (!totals.length) return undefined;
   const best = Math.max(...totals);
@@ -107,8 +111,8 @@ export function oddsNote(n: DiceNotation, totals: number[]): GenerationNote | un
   const label = formatNotation(n);
   const text =
     totals.length === 1
-      ? `${best} on ${label}. A roll reaches ${best} or higher ${share}% of the time.`
-      : `Best of ${totals.length}: ${best}. A single ${label} reaches that or higher ${share}% of the time.`;
+      ? (ei.noteSingleTpl ? tpl(ei.noteSingleTpl, { best, label, share }) : `${best} on ${label}. A roll reaches ${best} or higher ${share}% of the time.`)
+      : (ei.noteBestTpl ? tpl(ei.noteBestTpl, { rolls: totals.length, best, label, share }) : `Best of ${totals.length}: ${best}. A single ${label} reaches that or higher ${share}% of the time.`);
   return { text };
 }
 
@@ -144,12 +148,15 @@ export const dice: Generator = {
     },
   ],
   generate(opts: GeneratorOptions): GenerationResult {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const parsed = parseNotation(String(opts.notation ?? ''));
     if (!parsed) {
       return {
         ok: false,
         kind: 'text',
-        error: `Could not read that as dice. Try 2d6, d20 or 4d8+3 (up to ${MAX_DICE} dice of ${MAX_SIDES} sides).`,
+        error: ei.errNotationTpl
+          ? tpl(ei.errNotationTpl, { maxDice: MAX_DICE, maxSides: MAX_SIDES })
+          : `Could not read that as dice. Try 2d6, d20 or 4d8+3 (up to ${MAX_DICE} dice of ${MAX_SIDES} sides).`,
       };
     }
     const rolls = Math.max(1, Math.min(MAX_ROLLS, Math.round(Number(opts.rolls) || 1)));
@@ -174,12 +181,12 @@ export const dice: Generator = {
       lines,
       text: lines.join('\n'),
       meta: [
-        { label: 'Pool', value: formatNotation(parsed) },
-        { label: 'Range', value: `${min} to ${max}` },
-        { label: 'Average', value: mean.toFixed(1) },
-        ...(rolls > 1 ? [{ label: 'Sum', value: String(totals.reduce((a, b) => a + b, 0)) }] : []),
+        { label: ei.metaPool ?? 'Pool', value: formatNotation(parsed) },
+        { label: ei.metaRange ?? 'Range', value: ei.rangeTpl ? tpl(ei.rangeTpl, { min, max }) : `${min} to ${max}` },
+        { label: ei.metaAverage ?? 'Average', value: mean.toFixed(1) },
+        ...(rolls > 1 ? [{ label: ei.metaSum ?? 'Sum', value: String(totals.reduce((a, b) => a + b, 0)) }] : []),
       ],
-      note: oddsNote(parsed, totals),
+      note: oddsNote(parsed, totals, ei),
     };
   },
 };

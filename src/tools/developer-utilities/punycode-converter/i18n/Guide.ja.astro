@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const accentsGuideHref = guidePathBySlug('remove-accents', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Punycodeは日本語ドメインなどをDNS向けのASCII形式へ変換します。たとえば <code>münchen.de</code> は <code>xn--mnchen-3ya.de</code> として扱われ、いつでも元の表記へ戻せます。
+    </p>
+    <a href={toolHref} class="cta-link">Punycode 変換ツールを使う →</a>
+  </section>
+  <section id="per-label">
+    <h2>URL全体ではなくラベル単位で変換 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      非ASCII文字を含むラベルだけに <code>xn--</code> が付きます。アクセント記号を単純に取り除きたいだけなら <a href={accentsGuideHref}>アクセント削除ツール</a> も便利です。
+    </p>
+  </section>
+  <section id="security">
+    <h2>偽装 (ホモグラフ) ドメインの確認 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      不審な <code>xn--</code> リンクをデコードすると、見た目だけラテン文字に似せた別アルファベットの文字が即座に判別できます。
+    </p>
+    <ReferenceBlock type="note" heading="ブラウザ内で完結">
+      <p>入力されたドメイン名は外部に送信されません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,78 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const paceGuideHref = guidePathBySlug('running-pace-calculator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Las zonas cardíacas dividen el esfuerzo en cinco bandas, desde un calentamiento ligero hasta un esprint máximo, medidas en latidos por minuto. Se calculan desde tu FC máxima estimada por edad con 220 menos edad o la fórmula de Tanaka. Si añades tu pulso en reposo, el cálculo pasa al método Karvonen, adaptando cada banda a tu reserva cardíaca. La Zona 2 (60 a 70 %) marca el ritmo cómodo donde conviene construir la base aeróbica.
+    </p>
+    <a href={toolHref} class="cta-link">Probar la calculadora de zonas cardíacas →</a>
+  </section>
+  <section id="the-zones">
+    <h2>Qué significa cada zona <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Zona 1 (50-60 %) sirve para recuperar o calentar. Zona 2 (60-70 %) permite hablar con fluidez mientras construyes resistencia. Zona 3 (70-80 %) exige ritmo sostenido moderado. Zona 4 (80-90 %) trabaja cerca de tu umbral de lactato y Zona 5 (90-100 %) queda reservada para intervalos cortos al máximo. Si quieres trasladar un esfuerzo a tiempos por kilómetro, consulta la guía de <a href={paceGuideHref}>predicción de ritmo de carrera</a>.
+    </p>
+  </section>
+  <section id="max-heart-rate">
+    <h2>Estimar la frecuencia cardíaca máxima <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Todas las bandas parten de la FC máxima, que las fórmulas por edad estiman con un margen aproximado de diez latidos arriba o abajo. La regla clásica de 220 menos edad es práctica como punto de partida, mientras que Tanaka (208 - 0,7 x edad) ajusta mejor en adultos mayores. Para planificar salidas diarias son suficientes, aunque un monitor pectoral o prueba de esfuerzo dará cifras reales.
+    </p>
+  </section>
+  <section id="karvonen">
+    <h2>Personalizar con el método de Karvonen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Un porcentaje plano ignora tu condición cardiovascular. Karvonen calcula tu reserva cardíaca restando el pulso en reposo al máximo, multiplica esa reserva por el porcentaje de la zona y vuelve a sumar el pulso en reposo. Al bajar las pulsaciones en reposo con el entrenamiento, tus zonas se ajustan automáticamente.
+    </p>
+    <ReferenceBlock type="key-idea" heading="La mayor parte del volumen es suave">
+      <p>Un error habitual es rodar siempre en zona intermedia. Los planes equilibrados concentran gran parte de la semana en Zona 2 y reservan los esfuerzos intensos para días concretos.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Ejemplos prácticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>40 años, 220 menos edad:</strong> FC máxima de 180 lpm, por lo que la Zona 2 queda entre 108 y 126 lpm.</p>
+    <p><strong>40 años, Tanaka:</strong> 208 menos 0,7 x 40 coincide en 180 lpm aquí, aunque ambas fórmulas se separan a partir de los 50 años.</p>
+    <p><strong>Con 55 lpm en reposo:</strong> Karvonen sitúa la Zona 2 entre 130 y 143 lpm, reflejando mayor reserva cardiovascular.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Tomar la fórmula como exacta">
+      <p>Una estimación por edad puede desviarse diez latidos o más. Si tu pulsómetro marca de forma estable por encima en esfuerzos máximos reales, ajusta tus zonas a ese dato observado.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Apretar demasiado en días suaves">
+      <p>La Zona 2 debe sentirse realmente cómoda. Pasar cada rodaje en Zona 3 acumula fatiga sin mejorar el techo aeróbico.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Todo en tu dispositivo">
+      <p>Añadir tu pulso matutino activa Karvonen al instante. Tus datos se procesan localmente en tu navegador y nunca abandonan tu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Cada lanzamiento usa el generador criptográfico del navegador (Web Crypto API) sin sesgos. Debajo de cualquier serie múltiple mostramos el porcentaje exacto con que aparece una racha así en una moneda equilibrada.</p>
+    <a href={toolHref} class="cta-link">Abrir generador -></a>
+  </section>
+  <section id="relacionados">
+    <h2>Más decisiones al azar <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Para resultados con más opciones prueba <a href={toolPathBySlug('dice-roller', 'es')}>Tirador de Dados</a> o <a href={toolPathBySlug('random-choice-picker', 'es')}>Selector Aleatorio</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="La falacia del jugador">
+      <p>Tras cuatro caras seguidas, la quinta tirada sigue teniendo exactamente un 50 % de salir cara o cruz. Explora todos los generadores en <a href={categoryPath(category, 'es')}>Generadores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

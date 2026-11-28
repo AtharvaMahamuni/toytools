@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const fileHashHref = toolPathBySlug('file-hash-verifier');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      CRC32 erzeugt eine achtstellige Hex-Prüfsumme zur Erkennung zufälliger Änderungen. Stimmen zwei Werte vor und nach dem Transport überein, blieb die Übertragung unbeschädigt.
+    </p>
+    <a href={toolHref} class="cta-link">CRC32-Generator testen →</a>
+  </section>
+  <section id="what-is-crc32">
+    <h2>Wie CRC32 Fehler erkennt <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Das Verfahren IEEE 802.3 (<code>0xEDB88320</code> wie in ZIP/PNG) bildet den Polynomrest: schon zwischen <code>hello</code> (3610a686) und <code>hallo</code> (b97231d1) ändert sich alles.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Fehlererkennung statt Schutz">
+      <p>Zuverlässig bei zufälligen Bitkippern, aber völlig ungeeignet gegen gezielte Fälschung.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Ganze Dateien prüfen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Für komplette ZIP- oder ISO-Dateien steht der <a href={fileHashHref}>Datei-Hash-Prüfer</a> bereit. Alle Texteingaben bleiben privat auf deinem Gerät.
+    </p>
+  </section>
+</GuideLayout>

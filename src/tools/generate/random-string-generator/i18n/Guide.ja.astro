@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><code>Web Crypto API</code> で偏りなく文字を抽出し、エントロピー（bit）を即時に表示します。APIトークン等の機密値には128 bit以上（英数字なら22文字〜）が目安です。</p>
+    <a href={toolHref} class="cta-link">ジェネレーターを開く -></a>
+  </section>
+  <section id="related">
+    <h2>パスワード生成・UUIDとの使い分け <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>人間が使うログインパスワードには<a href={toolPathBySlug('password-generator', 'ja')}>パスワード生成</a>、固定形式の一意IDには<a href={toolPathBySlug('uuid-generator', 'ja')}>UUID生成</a>も用意しています。</p>
+    <ReferenceBlock type="common-mistake" heading="カスタム欄の重複文字は自動排除">
+      <p>カスタム文字セット内に同じ文字を複数回書いても内部で重複排除され、正確なエントロピーが保たれます。全一覧は<a href={categoryPath(category, 'ja')}>ジェネレーター</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

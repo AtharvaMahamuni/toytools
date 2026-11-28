@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const accentsGuideHref = guidePathBySlug('remove-accents', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Punycode traduit les noms de domaine accentués ou non latins pour le DNS ASCII : <code>münchen.de</code> devient <code>xn--mnchen-3ya.de</code> et inversement.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le convertisseur Punycode →</a>
+  </section>
+  <section id="per-label">
+    <h2>Par label, pas toute l'URL <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Seuls les segments contenant des caractères non-ASCII reçoivent <code>xn--</code>. Si vous préférez simplement retirer les diacritiques, utilisez <a href={accentsGuideHref}>supprimer les accents</a>.
+    </p>
+  </section>
+  <section id="security">
+    <h2>Démasquer les domaines sosies <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Décoder un lien suspect commençant par <code>xn--</code> affiche les véritables caractères cyrilliques ou grecs cachés derrière une apparence familière.
+    </p>
+    <ReferenceBlock type="note" heading="Exécution locale">
+      <p>Aucun nom de domaine n'est transmis hors de votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

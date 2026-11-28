@@ -1,0 +1,29 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Um crontab padrão traz cinco campos: <code>minuto (0-59)</code>, <code>hora (0-23)</code>, <code>dia do mês (1-31)</code>, <code>mês (1-12)</code> e <code>dia da semana (0-6)</code>.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="regra-ou">
+    <h2>Armadilha OU entre dia do mês e semana <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Dois filtros de dia funcionam como OU">
+      <p>Na expressão <code>0 0 1 * 1</code>, a tarefa roda todo dia 1º do mês E também toda segunda-feira. Veja mais em <a href={categoryPath(category, 'pt')}>Data e Hora</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

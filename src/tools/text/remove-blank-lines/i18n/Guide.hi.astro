@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>यह टूल खाली कतारों और केवल स्पेस/टैब वाली पंक्तियों को हटाकर सामग्री वाली प्रत्येक पंक्ति को अपनी अलग लाइन पर रखता है।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="normalize">
+    <h2>व्हाइटस्पेस नॉर्मलाइज़ बनाम अन्य टूल्स <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>पूरे टेक्स्ट को एक ही लाइन में लाने के लिए <a href={toolPathBySlug('normalize-whitespace', 'hi')}>व्हाइटस्पेस नॉर्मलाइज़</a> चुनें। पंक्तियाँ रखते हुए शब्द दूरी सुधारने के लिए <a href={guidePathBySlug('remove-extra-spaces', 'hi')}>एक्स्ट्रा स्पेस हटाएं</a> और <a href={guidePathBySlug('trim-text', 'hi')}>टेक्स्ट ट्रिम</a> देखें।</p>
+    <ReferenceBlock type="common-mistake" heading="लाइन ब्रेक हटाने से भ्रमित न हों">
+      <p>सभी लाइनों को जोड़कर एक पैराग्राफ बनाने के लिए <a href={toolPathBySlug('remove-line-breaks', 'hi')}>लाइन ब्रेक हटाएं</a> का उपयोग करें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

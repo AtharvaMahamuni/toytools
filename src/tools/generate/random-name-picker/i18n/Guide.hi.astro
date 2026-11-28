@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>प्रति पंक्ति एक नाम पेस्ट करके बिना दोहराव के एक या कई नाम चुनें। टूल बड़े-छोटे अक्षर व स्पेस अनदेखा करके दोहरे नाम पकड़ता है और एक टैप में हटाने का विकल्प देता है।</p>
+    <a href={toolHref} class="cta-link">जेनरेटर खोलें -></a>
+  </section>
+  <section id="related">
+    <h2>कॉमा सूची और अन्य रैंडम टूल <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>कॉमा सूची को पंक्तियों में तोड़ने के लिए <a href={toolPathBySlug('find-replace')}>खोजें और बदलें</a> का उपयोग करें, या <a href={toolPathBySlug('random-choice-picker', 'hi')}>रैंडम विकल्प चयनकर्ता</a> आज़माएँ।</p>
+    <ReferenceBlock type="common-mistake" heading="एक नाम दो बार दर्ज होने का असर">
+      <p>"Ana" और "ana " को एक ही नाम मानकर सूचित किया जाता है ताकि किसी एक व्यक्ति को अनुचित रूप से दोगुने टिकट न मिलें। अन्य टूल <a href={categoryPath(category, 'hi')}>जेनरेटर श्रेणी</a> में देखें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

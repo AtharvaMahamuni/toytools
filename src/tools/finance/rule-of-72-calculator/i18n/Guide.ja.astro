@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>72の法則では「72 ÷ 年利(%)」で資金が2倍になる年数を概算します。年利8%なら約 <code>72 ÷ 8 = 9</code> 年となり、特に6〜10%で誤差が小さくなります。</p>
+    <a href={toolHref} class="cta-link">計算ツールを開く -></a>
+  </section>
+  <section id="details">
+    <h2>厳密な複利試算とインフレ試算 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>具体的な金額シミュレーションは<a href={toolPathBySlug('compound-interest-calculator', 'ja')}>複利計算ツール</a>、物価上昇との比較は<a href={toolPathBySlug('inflation-calculator', 'ja')}>インフレ計算ツール</a>で確認できます。</p>
+    <ReferenceBlock type="common-mistake" heading="小数ではなくパーセントの数値をそのまま割る">
+      <p>8%の場合は 0.08 ではなく 8 で割ります。関連ツールは<a href={categoryPath(category, 'ja')}>お金・金融ツール一覧</a>をご覧ください。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

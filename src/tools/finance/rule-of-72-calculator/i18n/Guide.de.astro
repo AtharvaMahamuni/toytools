@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Teile 72 durch den jährlichen Prozentsatz: Bei 8 % pro Jahr dauert eine Verdopplung ungefähr <code>72 / 8 = 9</code> Jahre. Zwischen 6 % und 10 % liegt der Richtwert äußerst genau.</p>
+    <a href={toolHref} class="cta-link">Rechner öffnen -></a>
+  </section>
+  <section id="vertiefung">
+    <h2>Exakte Zinsrechnung & Inflation <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Berechne konkrete Euro-Beträge im <a href={toolPathBySlug('compound-interest-calculator', 'de')}>Zinseszins-Rechner</a> oder vergleiche Kaufkraftverluste mit dem <a href={toolPathBySlug('inflation-calculator', 'de')}>Inflationsrechner</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Prozentzahl direkt einsetzen">
+      <p>Setze stets 8 statt 0,08 in 72 / r ein. Weitere Werkzeuge im Bereich <a href={categoryPath(category, 'de')}>Finanzen</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

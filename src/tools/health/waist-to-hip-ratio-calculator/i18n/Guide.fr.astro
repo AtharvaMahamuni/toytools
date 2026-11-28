@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const bmiHref = toolPathBySlug('bmi-calculator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Divisez votre tour de taille par votre tour de hanches avec la même unité : 80 cm sur 100 cm donnent 0,80. Les seuils OMS 2008 s'établissent à 0,90 pour les hommes et 0,85 pour les femmes.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur taille-hanches →</a>
+  </section>
+  <section id="what-whr-is">
+    <h2>Comprendre ce rapport <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Sans unité quand les deux mesures concordent, il situe la répartition abdominale par rapport aux hanches. 95 cm sur 100 cm donne 0,95 ; 32 in sur 40 in donne 0,80.
+    </p>
+  </section>
+  <section id="not-height">
+    <h2>Ne pas confondre avec la stature <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Ce calcul ignore la taille debout. Pour évaluer votre corpulence selon la stature et le poids, utilisez plutôt le <a href={bmiHref}>calculateur d'IMC</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Unités incohérentes">
+      <p>Mesurez toujours les deux circonférences en centimètres ou toutes deux en pouces.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Traitement privé">
+      <p>Aucune mesure ne quitte votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

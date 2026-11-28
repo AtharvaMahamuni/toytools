@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Collez une option par ligne puis tirez au sort un ou plusieurs éléments, ou passez en mode mélange complet (Fisher-Yates via Web Crypto). Les listes en une ligne avec virgules peuvent être scindées en un clic.</p>
+    <a href={toolHref} class="cta-link">Ouvrir le générateur -></a>
+  </section>
+  <section id="outils-lies">
+    <h2>Doublons et tirages voisins <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Éliminez d’abord les répétitions avec <a href={toolPathBySlug('remove-duplicate-lines', 'fr')}>Supprimer les Lignes Vides/Doublons</a> ou utilisez <a href={toolPathBySlug('random-name-picker', 'fr')}>Tirage de Noms</a> et <a href={toolPathBySlug('coin-flipper', 'fr')}>Pile ou Face</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Une liste à virgules sur une ligne">
+      <p>Coller « Pizza, Sushi » sans retour à la ligne crée une seule entrée : cliquez sur le bouton de découpe proposé juste sous le résultat. Voir <a href={categoryPath(category, 'fr')}>Générateurs</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

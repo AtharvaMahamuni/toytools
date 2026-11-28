@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Le snake_case passe tout en minuscules avec des tirets bas (<code>user_profile_image</code>), le format adopté par Python, Rust et les schémas SQL.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="usages">
+    <h2>Python, SQL et bonnes pratiques <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Transformez instantanément des colonnes de tableurs ou des champs JSON en noms SQL normalisés.</p>
+    <ReferenceBlock type="common-mistake" heading="Accents et constantes">
+      <p>Retirez les accents avant l’export vers une base ASCII stricte. Voir aussi <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

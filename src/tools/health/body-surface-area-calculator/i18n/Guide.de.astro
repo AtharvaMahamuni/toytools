@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const lbmHref = toolPathBySlug('lean-body-mass-calculator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Gib Größe in Zentimetern und Gewicht in Kilogramm ein. Mosteller steht als Hauptwert neben Du Bois und ihrer Differenz. Bei 175 cm und 70 kg ergibt Mosteller 1,84 m² und Du Bois 1,85 m².
+    </p>
+    <a href={toolHref} class="cta-link">KOF-Rechner starten →</a>
+  </section>
+  <section id="what-bsa-is">
+    <h2>Mosteller gegen Du Bois <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mosteller (1987) zieht die Wurzel aus cm mal kg durch 3600; Du Bois (1916) nutzt gebrochene Exponenten. Bei 160 cm und 90 kg öffnet sich eine Spanne von etwa 0,07 m² (2,00 zu 1,93).
+    </p>
+  </section>
+  <section id="not-a-dose">
+    <h2>Keine Dosierungsberechnung <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Diese Seite ersetzt kein ärztliches Protokoll. Schätzungen für die fettfreie Masse liefert der <a href={lbmHref}>Magermasse-Rechner</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Größe in Metern">
+      <p>1,75 wird abgewiesen; trage immer volle Zentimeter wie 175 ein.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Direkt im Browser">
+      <p>Alle Eingaben bleiben ausschließlich auf deinem Gerät.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

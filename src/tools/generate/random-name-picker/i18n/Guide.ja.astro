@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>1行に1名ずつ名簿を貼り付けて重複なしで1〜100名を公平に抽選します。表記ゆれによる重複登録を自動検知してワンタップで整理できるため、抽選会の不公平を防げます。</p>
+    <a href={toolHref} class="cta-link">ジェネレーターを開く -></a>
+  </section>
+  <section id="related">
+    <h2>カンマ区切りと関連ツール <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>カンマ区切りの文字列を改行へ変えるには<a href={toolPathBySlug('find-replace')}>検索・置換ツール</a>、一般的な候補選びには<a href={toolPathBySlug('random-choice-picker', 'ja')}>ランダム選択ツール</a>をお使いください。</p>
+    <ReferenceBlock type="common-mistake" heading="「Ana」と「ana 」の二重登録に注意">
+      <p>大文字小文字や空白の違いは無視して同一人物としてチェックするため、重複応募を見逃しません。その他は<a href={categoryPath(category, 'ja')}>ジェネレーター一覧</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

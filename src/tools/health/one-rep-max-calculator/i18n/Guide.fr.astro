@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Le 1RM est la charge la plus lourde soulevée une fois proprement. Cet outil croise Epley, Brzycki, Lombardi et O'Conner sur une série réelle et génère aussitôt vos poids de travail par pourcentage.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur de 1RM →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Comment fonctionne le calcul <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Environ 90 % du max autorise quatre reps et 80 % environ huit. Chaque équation remonte cette relation, à condition que la série ait été menée près de la limite réelle.
+    </p>
+  </section>
+  <section id="formulas">
+    <h2>Epley face à Brzycki <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Jusqu'à cinq reps les quatre modèles sont très proches. Passé dix reps l'endurance domine et les résultats s'écartent.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Privilégiez 3 à 5 répétitions">
+      <p>Des séries courtes limitent l'extrapolation et fournissent le repère le plus solide.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Exemples <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>100 kg pour 5 reps :</strong> Epley donne 117 kg, Brzycki 113 kg (moyenne 115 kg ; 80 % vaut 92 kg).</p>
+    <p><strong>60 kg pour 3 reps :</strong> Les quatre résultats se regroupent entre 64 et 66 kg.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Série arrêtée trop tôt">
+      <p>S'il vous restait plusieurs reps en réserve, le 1RM estimé sera artificiellement bas.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Calcul local privé">
+      <p>Plus fiable sur les exercices de base ; rien ne quitte votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

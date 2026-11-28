@@ -1,0 +1,68 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const hrHref = toolPathBySlug('heart-rate-zone-calculator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Pace ist Zeit durch Strecke (min/km), Geschwindigkeit ist Strecke durch Zeit (km/h). 5 km in 25:00 Minuten entsprechen 5:00 min/km, 8:03 min/mi und 12 km/h. Mit der Riegel-Formel (Exponent 1,06) schätzt die Seite zudem 10 km, Halbmarathon und Marathon.
+    </p>
+    <a href={toolHref} class="cta-link">Laufpace-Rechner starten →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Pace versus Geschwindigkeit <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Auf der Laufuhr zählen Minuten pro Kilometer, auf dem Laufband meist km/h. Um dieses Tempo an deinen Puls zu koppeln, nutze ergänzend den <a href={hrHref}>Herzfrequenzzonen-Rechner</a>.
+    </p>
+  </section>
+  <section id="riegel">
+    <h2>Die Riegel-Formel <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Peter Riegel formulierte 1977: Zeit2 = Zeit1 x (Distanz2 / Distanz1)^1,06. Verdoppelte Distanz dauert demnach rund das 2,08-Fache statt genau doppelt so lang.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Zuverlässig bis zum dreifachen Umfang">
+      <p>Ein 5er prognostiziert einen 10er sehr gut; für den Marathon empfiehlt sich mindestens ein aktueller Halbmarathon oder 10-km-Wettkampf als Ausgangsbasis.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Rechenbeispiele <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>5 km in 25:00:</strong> 5:00 min/km (12 km/h) und rund 51:50 über 10 km.</p>
+    <p><strong>Halbmarathon in 1:45:00:</strong> 4:58 min/km ergibt eine realistische Marathonprognose um 3:38:50.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Marathon aus 5 km hochrechnen">
+      <p>42 km verlangen eine ganz andere Ermüdungsresistenz als 5 km.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Kleinere Pace bedeutet schneller">
+      <p>Alle Berechnungen finden lokal direkt in deinem Browser statt.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

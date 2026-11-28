@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Digite notações como <code>2d6</code>, <code>d20</code> ou <code>4d8+3</code> e role imediatamente no navegador com cálculo exato das chances abaixo do resultado.</p>
+    <a href={toolHref} class="cta-link">Abrir gerador -></a>
+  </section>
+  <section id="comparativo">
+    <h2>2d6 vs 1d12 e ferramentas vizinhas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Veja também <a href={toolPathBySlug('coin-flipper', 'pt')}>Cara ou Coroa</a> e o <a href={toolPathBySlug('random-choice-picker', 'pt')}>Seletor Aleatório</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Mesmo alcance não dá as mesmas chances">
+      <p>1d12 dá a mesma probabilidade a 7 e 12, enquanto 2d6 favorece fortemente o meio da tabela. Confira <a href={categoryPath(category, 'pt')}>Geradores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

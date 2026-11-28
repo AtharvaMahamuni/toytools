@@ -1,0 +1,67 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Massa corporal magra é o peso total sem a gordura. Com altura, peso e sexo, esta página mostra Boer, James e Hume juntas. Para um homem de 80 kg e 180 cm, Boer marca 61,4 kg, James 62,7 kg e Hume 57,8 kg, deixando explícita a diferença entre métodos.
+    </p>
+    <a href={toolHref} class="cta-link">Usar calculadora de massa magra →</a>
+  </section>
+  <section id="what-lean-body-mass-is">
+    <h2>O que compõe a massa magra <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Engloba músculos, ossos, órgãos e água. A balança comum não distingue perda muscular de perda de gordura. Trate estas fórmulas como referência inicial, não como exame clínico.
+    </p>
+  </section>
+  <section id="boer-james-hume">
+    <h2>Diferença entre Boer, James e Hume <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Boer (1984) ocupa o destaque principal. James (1976) usa razão quadrática de peso e altura e Hume (1966) oferece outro ajuste linear. Exibir as três evita copiar um número isolado sem contexto.
+    </p>
+  </section>
+  <section id="height-in-meters">
+    <h2>Altura sempre em centímetros <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Digitar 1,8 em vez de 180 invalida as contas. Valores abaixo de 50 cm são recusados automaticamente com orientação clara.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Altura em metros">
+      <p>Informe sempre centímetros totais (180), nunca metros (1,8).</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Copiar como dose clínica">
+      <p>As fórmulas divergem mais de 7 kg em pesos maiores e jamais substituem cálculo médico.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Processado localmente">
+      <p>Seus dados permanecem exclusivamente no seu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

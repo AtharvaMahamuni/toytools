@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>लाइन ब्रेक हटाएं हर न्यूलाइन (LF/CRLF) और उसके साथ जुड़े स्पेस को ठीक एक स्पेस से बदलता है, जिससे PDF से कॉपी किए वाक्य फिर से जुड़ जाते हैं।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="notes">
+    <h2>खाली पंक्तियाँ हटाने से अंतर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>यदि आपको केवल खाली कतारें हटानी हैं और बाकी लाइनें अलग रखनी हैं, तो <a href={toolPathBySlug('remove-blank-lines', 'hi')}>खाली पंक्तियाँ हटाएं</a> खोलें।</p>
+    <ReferenceBlock type="common-mistake" heading="PDF हाइफ़न और पैराग्राफ">
+      <p>अलग पैराग्राफ बचाए रखने के लिए एक बार में एक ही पैराग्राफ साफ करें। अन्य टूल्स <a href={categoryPath(category, 'hi')}>टेक्स्ट यूटिलिटीज</a> में देखें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

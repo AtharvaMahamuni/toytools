@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Le camelCase supprime espaces et tirets : le premier mot reste en minuscule et les suivants prennent une majuscule initiale (<code>userProfileImage</code>). Chaque ligne est convertie localement.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="bonnes-pratiques">
+    <h2>Usages et erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Standard en JavaScript, TypeScript, Java et JSON pour variables et clés de données.</p>
+    <ReferenceBlock type="common-mistake" heading="PascalCase et accents">
+      <p>Vérifiez toujours qu’aucun identifiant ne commence par un chiffre et retirez les accents si nécessaire. Voir tous les outils dans <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

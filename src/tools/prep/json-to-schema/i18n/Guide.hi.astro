@@ -1,0 +1,52 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      एक JSON उदाहरण पेस्ट करें और उसमें मौजूद वास्तविक प्रकारों (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>) से तुरंत JSON Schema ड्राफ्ट पाएं, बिना अनुमान लगाए।
+    </p>
+    <a href={toolHref} class="cta-link">JSON से JSON Schema खोलें →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>यह कैसे काम करता है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      पूर्णांक <code>integer</code> और दशमलव <code>number</code> बनते हैं। खाली ऐरे में बिना <code>items</code> के केवल <code>type: array</code> रहता है।
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="उपस्थिति का अर्थ required नहीं है">
+      <p>उदाहरण में की होने का मतलब अनिवार्य होना नहीं है; अपने अनुबंध के अनुसार <code>required</code> अलग से जोड़ें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="स्ट्रिंग केवल स्ट्रिंग ही रहती है">
+      <p>कोई शब्दार्थ फ़ॉर्मेट नहीं जोड़ा जाता और सारा डेटा आपके डिवाइस पर सुरक्षित रहता है।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

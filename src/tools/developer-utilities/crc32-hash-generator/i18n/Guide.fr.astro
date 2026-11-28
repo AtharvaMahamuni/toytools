@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const fileHashHref = toolPathBySlug('file-hash-verifier');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Une somme CRC32 produit 8 chiffres hexadécimaux afin de détecter toute altération accidentelle. Rapide comme le vent, elle n'apporte toutefois aucune protection face à une attaque.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le générateur CRC32 →</a>
+  </section>
+  <section id="what-is-crc32">
+    <h2>Fonctionnement de CRC32 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Avec la norme IEEE 802.3 (<code>0xEDB88320</code> de ZIP/PNG), une simple lettre modifiée (<code>hello</code> contre <code>hallo</code>) change immédiatement le reste 32 bits.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Détection, pas protection">
+      <p>Parfait contre les erreurs fortuites ; utilisez SHA-256 contre toute falsification volontaire.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Vérifier des fichiers complets <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Pour obtenir le CRC32 ou SHA-256 d'archives ZIP ou ISO complètes, utilisez notre <a href={fileHashHref}>vérificateur d'empreintes de fichiers</a>.
+    </p>
+  </section>
+</GuideLayout>

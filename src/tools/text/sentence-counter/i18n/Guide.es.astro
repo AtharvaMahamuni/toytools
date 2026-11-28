@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>El contador busca signos de cierre (<code>.</code>, <code>!</code>, <code>?</code>) seguidos de espacio o fin de texto y calcula la media de palabras por oración. Signos combinados como <code>?!</code> cuentan una sola vez.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="abreviaturas-y-ritmo">
+    <h2>Abreviaturas y métricas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Abreviaturas con punto y conteo de párrafos">
+      <p>Abreviaturas como <code>Dr.</code> o <code>etc.</code> pueden sumar cortes extra. Combina esta medición con <a href={guidePathBySlug('word-counter', 'es')}>Contador de Palabras</a> y <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

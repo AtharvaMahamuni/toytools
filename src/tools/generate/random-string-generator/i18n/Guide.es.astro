@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>El generador usa <code>Web Crypto API</code> sin sesgos y muestra la entropía en bits en tiempo real. Apunta a 128 bits o más (al menos 22 caracteres alfanuméricos) para claves API o secretos de sesión.</p>
+    <a href={toolHref} class="cta-link">Abrir generador -></a>
+  </section>
+  <section id="comparativa">
+    <h2>Alfabeto personalizado y alternativas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si buscas contraseñas legibles prueba el <a href={toolPathBySlug('password-generator', 'es')}>Generador de Contraseñas</a>; si necesitas identificadores estandarizados de 128 bits usa el <a href={toolPathBySlug('uuid-generator', 'es')}>Generador de UUID</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Caracteres repetidos en alfabeto manual">
+      <p>Si introduces letras repetidas en el campo personalizado la herramienta las deduplica para calcular honestamente la entropía real. Más en <a href={categoryPath(category, 'es')}>Generadores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

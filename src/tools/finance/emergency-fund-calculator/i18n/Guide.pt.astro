@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Multiplique seus gastos mensais essenciais (moradia, comida, contas fixas) pelos meses desejados: 3 a 6 meses em emprego estável ou até 12 meses para autônomos.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="proximos-passos">
+    <h2>Como montar e evoluir para investimentos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Descubra o aporte mensal na <a href={toolPathBySlug('savings-goal-calculator', 'pt')}>Calculadora de Meta de Poupança</a> e projete excedentes com <a href={toolPathBySlug('compound-interest-calculator', 'pt')}>Juros Compostos</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Baseie-se nas despesas e não no salário">
+      <p>O objetivo cobre custos vitais numa emergência, não o salário bruto completo. Mais ferramentas em <a href={categoryPath(category, 'pt')}>Finanças</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

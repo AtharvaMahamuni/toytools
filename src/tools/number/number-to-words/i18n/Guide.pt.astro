@@ -1,0 +1,46 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const romanGuideHref = guidePathBySlug('roman-numeral-converter', 'pt');
+const romanToolHref = toolPathBySlug('roman-numeral-converter', 'pt');
+const binaryToolHref = toolPathBySlug('binary-converter', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Digite algarismos para obter os números por extenso em inglês (<code>4213.75</code> → <code>four thousand two hundred thirteen point seven five</code>) ou digite palavras para obter dígitos. Valores com cifrão são limpos em um clique. Veja também o guia de <a href={romanGuideHref}>algarismos romanos</a>.
+    </p>
+    <a href={toolHref} class="cta-link">Converter número para palavras →</a>
+  </section>
+  <section id="hyphens">
+    <h2>Hífens e escala curta em inglês <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Somente dezenas compostas como <code>twenty-one</code> usam hífen. A ferramenta segue a escala curta americana moderna. Confira também o <a href={romanToolHref}>conversor romano</a> e o <a href={binaryToolHref}>conversor binário</a>.
+    </p>
+  </section>
+</GuideLayout>

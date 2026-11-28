@@ -1,0 +1,68 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const hrHref = toolPathBySlug('heart-rate-zone-calculator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      El ritmo es tiempo dividido entre distancia (min/km o min/mi) y la velocidad es distancia entre tiempo. Por ejemplo, 5 km en 25:00 son 5:00/km, 8:03/milla y 12 km/h. Con la fórmula de Riegel (exponente 1,06) también obtienes marcas previstas en 10K, media maratón y maratón.
+    </p>
+    <a href={toolHref} class="cta-link">Probar calculadora de ritmo →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Ritmo frente a velocidad <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      En carrera pensamos en minutos por kilómetro para vigilar parciales en el reloj; las cintas de correr muestran km/h. Si quieres vincular estos ritmos a pulsaciones, ajusta antes tus bandas en la <a href={hrHref}>calculadora de zonas cardíacas</a>.
+    </p>
+  </section>
+  <section id="riegel">
+    <h2>La fórmula de Riegel <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Peter Riegel modeló en 1977 cómo decae el ritmo: Tiempo2 = Tiempo1 x (Dist2/Dist1)^1,06. Al ser 1,06 mayor que 1, duplicar la distancia multiplica el tiempo por 2,08 en vez de 2 exactos.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Confiable hasta un factor de tres">
+      <p>Un 5K predice muy bien un 10K y razonablemente una media maratón. Para estimar maratón conviene partir de una media maratón o 10K bien entrenado.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Ejemplos prácticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>5 km en 25:00:</strong> ritmo de 5:00/km (12 km/h) y predicción de 10K sobre 51:50.</p>
+    <p><strong>Media maratón en 1:45:00:</strong> 4:58/km predice un maratón cerca de 3:38:50 si mantienes el volumen específico.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Extrapolar un maratón desde un 5K">
+      <p>La resistencia necesaria para 42 km es distinta a la velocidad de 5 km; usa siempre la carrera larga más reciente como base.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cálculo local">
+      <p>Recuerda: en ritmo, un número menor significa correr más rápido. Todos los cálculos quedan en tu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,5 +1,9 @@
 import type { EncodingTool } from './types';
 import { byteLength, count } from './util';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 // Binary (base-2) view of text: each UTF-8 byte shown as eight bits, space-separated.
 export const binary: EncodingTool = {
@@ -33,22 +37,26 @@ export const binary: EncodingTool = {
   },
 
   detect(input) {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const bits = input.replace(/\s+/g, '');
     if (bits.length >= 8 && /^[01]+$/.test(bits) && bits.length % 8 === 0) {
       const grouped = /^([01]{8}\s+)*[01]{8}$/.test(input.trim());
-      return { mode: 'decode', confidence: grouped ? 'high' : 'medium', label: 'Binary' };
+      return { mode: 'decode', confidence: grouped ? 'high' : 'medium', label: ei.detBinary ?? 'Binary' };
     }
-    return { mode: 'encode', confidence: 'low', label: 'Text' };
+    return { mode: 'encode', confidence: 'low', label: ei.detText ?? 'Text' };
   },
 
   validate(input, mode) {
     if (mode === 'encode' || !input) return { ok: true, severity: 'info' };
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const bad = input.search(/[^01\s]/);
     if (bad !== -1) {
       return {
         ok: false,
         severity: 'error',
-        message: `Unexpected character "${input[bad]}" near position ${bad + 1}: binary uses only 0 and 1.`,
+        message: ei.errBadCharTpl
+          ? tpl(ei.errBadCharTpl, { ch: input[bad], pos: bad + 1 })
+          : `Unexpected character "${input[bad]}" near position ${bad + 1}: binary uses only 0 and 1.`,
         position: bad,
       };
     }
@@ -57,33 +65,40 @@ export const binary: EncodingTool = {
       return {
         ok: false,
         severity: 'error',
-        message: 'Binary needs a multiple of 8 bits, since each byte is exactly eight bits.',
+        message: ei.errMultiple8 ?? 'Binary needs a multiple of 8 bits, since each byte is exactly eight bits.',
       };
     }
     return { ok: true, severity: 'info' };
   },
 
   meta(input, output, mode) {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const bits = (mode === 'encode' ? output : input).replace(/[^01]/g, '');
     const bytes = Math.floor(bits.length / 8);
+    const byteVal = bytes === 1 && ei.byteOneTpl
+      ? tpl(ei.byteOneTpl, { n: bytes })
+      : bytes !== 1 && ei.byteManyTpl
+        ? tpl(ei.byteManyTpl, { n: bytes })
+        : count(bytes, 'byte');
     return [
-      { label: 'Bytes', value: count(bytes, 'byte') },
-      { label: 'Bits', value: String(bits.length) },
-      { label: 'Text bytes', value: String(byteLength(mode === 'encode' ? input : output)) },
+      { label: ei.metaBytes ?? 'Bytes', value: byteVal },
+      { label: ei.metaBits ?? 'Bits', value: String(bits.length) },
+      { label: ei.metaTextBytes ?? 'Text bytes', value: String(byteLength(mode === 'encode' ? input : output)) },
     ];
   },
 
   recover(text, mode) {
     if (mode === 'decode') {
+      const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
       if (/\b0b[01]+/i.test(text)) {
         return {
-          label: 'Strip 0b prefixes',
+          label: ei.recStrip0b ?? 'Strip 0b prefixes',
           text: text.replace(/\b0b/gi, ''),
         };
       }
       if (/[,_]/.test(text) && /[01]/.test(text)) {
         return {
-          label: 'Remove delimiters',
+          label: ei.recDelimiters ?? 'Remove delimiters',
           text: text.replace(/[,_]/g, ' '),
         };
       }

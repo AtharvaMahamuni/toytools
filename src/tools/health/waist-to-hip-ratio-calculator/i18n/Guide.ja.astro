@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const bmiHref = toolPathBySlug('bmi-calculator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      同じ単位でウエストをヒップで割ります。80 cmと100 cmなら0.80です。WHO 2008基準では男性0.90、女性0.85が目安とされています。
+    </p>
+    <a href={toolHref} class="cta-link">WHR計算ツールを使う →</a>
+  </section>
+  <section id="what-whr-is">
+    <h2>WHR が示すこと <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      胴回りと腰回りのバランスを数値化します。男性95 cm / 100 cmは0.95 (基準以上)、女性32 in / 40 inは0.80 (基準未満) となります。
+    </p>
+  </section>
+  <section id="not-height">
+    <h2>ウエスト・身長比との違い <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      本ページでは身長を使いません。身長と体重に基づく体格区分を調べる場合は <a href={bmiHref}>BMI計算ツール</a> をご利用ください。
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="単位の混在">
+      <p>インチとセンチを混ぜると0.31のようなおかしな結果になります。必ず同じ単位で計測・入力してください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ブラウザ内で安全計算">
+      <p>計測値が端末外へ送信されることはありません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

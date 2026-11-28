@@ -3,13 +3,16 @@
 // src/lib/engines/datetime/calculators/pregnancy.ts.
 import DateTimeWidget from '@tools/_shared/DateTimeWidget.astro';
 import { config } from './config';
----
+import type { LocaleCode } from '@data/locales';
+import type { LocalizedToolPack } from '@lib/i18n/types';
 
+interface Props { lang?: LocaleCode; pack?: LocalizedToolPack | null; }
+const { lang = 'en', pack = null } = Astro.props;
+---
 <DateTimeWidget
   slug={config.slug}
   dateTimeId="pregnancy"
   config={config}
   craftOn="hero-note"
   resultNote="An estimate from dates only. Talk to a midwife or doctor about your dating."
-  emptyText="Enter the first day of the last period."
-/>
+  emptyText="Enter the first day of the last period." lang={lang} pack={pack} />

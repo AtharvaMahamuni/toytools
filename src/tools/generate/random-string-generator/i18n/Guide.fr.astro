@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Chaque chaîne est générée localement via <code>Web Crypto API</code> avec calcul instantané d’entropie. Visez 128 bits ou plus (au moins 22 caractères alphanumériques) pour vos secrets.</p>
+    <a href={toolHref} class="cta-link">Ouvrir le générateur -></a>
+  </section>
+  <section id="liens">
+    <h2>Mots de passe et UUID <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Utilisez le <a href={toolPathBySlug('password-generator', 'fr')}>Générateur de Mots de Passe</a> pour des accès humains, ou le <a href={toolPathBySlug('uuid-generator', 'fr')}>Générateur UUID</a> pour des identifiants normalisés.</p>
+    <ReferenceBlock type="common-mistake" heading="Doublons dans l’alphabet saisi">
+      <p>Les caractères répétés dans le champ personnalisé sont dédupliqués pour garantir une estimation d’entropie honnête. Voir <a href={categoryPath(category, 'fr')}>Générateurs</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

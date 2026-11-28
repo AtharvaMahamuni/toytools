@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Supprimer les Sauts de Ligne convertit chaque retour dur (LF/CRLF) et ses espaces voisins en un seul espace, réparant instantanément les collages issus de PDF.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="differences">
+    <h2>Sauts de ligne vs Lignes vides <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Pour effacer uniquement les lignes vides sans souder vos items, préférez <a href={toolPathBySlug('remove-blank-lines', 'fr')}>Supprimer les Lignes Vides</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Césures et paragraphes">
+      <p>Traitez vos longs textes paragraphe par paragraphe afin de garder vos coupures souhaitées. Voir aussi <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

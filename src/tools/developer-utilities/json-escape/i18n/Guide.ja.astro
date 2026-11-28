@@ -1,0 +1,57 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      JSONエスケープは二重引用符・バックスラッシュ・改行を <code>\"</code>、<code>\\</code>、<code>\n</code> に変換し、構文を壊さずJSON文字列へ格納できるようにします。
+    </p>
+    <a href={toolHref} class="cta-link">JSON エスケープツールを使う →</a>
+  </section>
+  <section id="which-characters">
+    <h2>エスケープが必要な文字 (RFC 8259) <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      <code>"</code>、<code>\</code>、制御文字 U+0000〜U+001F (<code>\b \f \n \r \t</code>, <code>\uXXXX</code>) が対象です。JS安全性のため U+2028/U+2029 も変換します。
+    </p>
+  </section>
+  <section id="examples">
+    <h2>具体例 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>Windowsパス：</strong> <code>C:\temp\new</code> → <code>C:\\temp\\new</code></p>
+    <p><strong>JSON内への埋め込み：</strong> <code>{'{"a": "b"}'}</code> → <code>{'{\"a\": \"b\"}'}</code></p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="二重エスケープ">
+      <p><code>\\\\</code> のように斜線が倍増したら、1回アンエスケープすると戻せます。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="外側の引用符はコード側で維持">
+      <p>出力には外側の引用符を含みません。入力内容はブラウザ外へ出ません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>अपने आवश्यक मासिक खर्च (किराया, राशन, बिल) को मनचाहे महीनों (आमतौर पर 3 से 6 महीने, फ्रीलांसर के लिए 6 से 12) से गुणा करें।</p>
+    <a href={toolHref} class="cta-link">कैलकुलेटर खोलें -></a>
+  </section>
+  <section id="build-fund">
+    <h2>बचत योजना और अगला कदम <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>मासिक बचत राशि जानने के लिए <a href={toolPathBySlug('savings-goal-calculator', 'hi')}>बचत लक्ष्य कैलकुलेटर</a> और अतिरिक्त बचत निवेश के लिए <a href={toolPathBySlug('compound-interest-calculator', 'hi')}>चक्रवृद्धि ब्याज कैलकुलेटर</a> देखें।</p>
+    <ReferenceBlock type="common-mistake" heading="आय के बजाय खर्च पर आधारित लक्ष्य रखें">
+      <p>फंड संकट के समय जरूरी बिल चुकाने के लिए होता है, न कि विलासिता खर्चों के लिए। अन्य टूल्स <a href={categoryPath(category, 'hi')}>वित्त श्रेणी</a> में हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

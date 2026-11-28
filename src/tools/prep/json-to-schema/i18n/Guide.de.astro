@@ -1,0 +1,52 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Füge ein JSON-Beispiel ein und erhalte direkt einen Schema-Entwurf aller vorkommenden Typen (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>), ohne Pflichtfelder oder Formate zu raten.
+    </p>
+    <a href={toolHref} class="cta-link">JSON zu Schema öffnen →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Funktionsweise <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Ganzzahlen werden zu <code>integer</code>, Brüche zu <code>number</code>. Leere Arrays behalten lediglich <code>type: array</code> ohne <code>items</code>.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Vorkommen mit required verwechseln">
+      <p>Ein einzelnes Objekt beweist keine Pflichtfelder; ergänze <code>required</code> gezielt anhand deiner Spezifikation.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Semantische Formate erwarten">
+      <p>Ein String bleibt schlicht <code>string</code>; alles läuft lokal auf deinem Gerät.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

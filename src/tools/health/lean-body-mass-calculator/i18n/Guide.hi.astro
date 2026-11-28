@@ -1,0 +1,67 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      लीन बॉडी मास कुल वजन में से चर्बी घटाने पर बचा भार है। ऊँचाई, वजन और लिंग के आधार पर यह कैलकुलेटर बोएर, जेम्स और ह्यूम तीनों को साथ दिखाता है। 80 kg और 180 cm पुरुष में बोएर 61.4 kg, जेम्स 62.7 kg और ह्यूम 57.8 kg देता है।
+    </p>
+    <a href={toolHref} class="cta-link">लीन बॉडी मास कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="what-lean-body-mass-is">
+    <h2>लीन बॉडी मास क्या दर्शाता है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      इसमें मांसपेशियाँ, हड्डियाँ, अंग और पानी शामिल हैं। साधारण तराजू फैट और मसल्स के बदलाव को अलग नहीं कर पाता। इसे स्कैन नहीं, बल्कि संदर्भ मान समझें।
+    </p>
+  </section>
+  <section id="boer-james-hume">
+    <h2>तीनों फ़ॉर्मूलों का अंतर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      बोएर (1984) मुख्य कार्ड है, जबकि जेम्स (1976) व ह्यूम (1966) बगल में रहते हैं ताकि एक संख्या पर निर्भर न रहना पड़े।
+    </p>
+  </section>
+  <section id="height-in-meters">
+    <h2>मीटर बनाम सेंटीमीटर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      180 cm की जगह 1.8 भरने से गणना गलत हो जाती है। 50 cm से कम ऊँचाई तुरंत अस्वीकार करके सही इकाई याद दिलाई जाती है।
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="मीटर में ऊँचाई">
+      <p>हमेशा 180 जैसे पूरे सेंटीमीटर दर्ज करें, 1.8 नहीं।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="दवा की खुराक समझना">
+      <p>7 kg तक के संभावित अंतर के कारण इन्हें कभी क्लिनिकल डोज़ के रूप में उपयोग न करें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="डिवाइस पर सुरक्षित">
+      <p>आपकी जानकारी केवल आपके ब्राउज़र में रहती है।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

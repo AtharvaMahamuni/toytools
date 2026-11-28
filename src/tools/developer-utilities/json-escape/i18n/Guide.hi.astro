@@ -1,0 +1,57 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      JSON एस्केप कोट्स, बैकस्लैश और नई लाइनों को <code>\"</code>, <code>\\</code> और <code>\n</code> में बदलता है ताकि टेक्स्ट वैध JSON स्ट्रिंग के भीतर फिट हो जाए।
+    </p>
+    <a href={toolHref} class="cta-link">JSON एस्केप टूल आज़माएं →</a>
+  </section>
+  <section id="which-characters">
+    <h2>अनिवार्य एस्केप वर्ण (RFC 8259) <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      <code>"</code>, <code>\</code> और नियंत्रण वर्ण U+0000..U+001F (<code>\b \f \n \r \t</code> व <code>\uXXXX</code>) एस्केप करने होते हैं; JS सुरक्षा हेतु U+2028/U+2029 भी शामिल हैं।
+    </p>
+  </section>
+  <section id="examples">
+    <h2>उदाहरण <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>Windows पथ:</strong> <code>C:\temp\new</code> बनता है <code>C:\\temp\\new</code>।</p>
+    <p><strong>अंदरूनी JSON:</strong> <code>{'{"a": "b"}'}</code> बनता है <code>{'{\"a\": \"b\"}'}</code>।</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="दोहरा एस्केप करना">
+      <p>यदि <code>\\\\</code> दिखें तो एक बार अनएस्केप करके ठीक करें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="बाहरी कोट्स नहीं">
+      <p>इसे सीधे अपने कोड के मौजूदा उद्धरण चिह्नों के बीच पेस्ट करें। डेटा ब्राउज़र में सुरक्षित रहता है।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

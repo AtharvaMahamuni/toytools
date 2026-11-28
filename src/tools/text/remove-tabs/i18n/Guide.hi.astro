@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>यह टूल हर टैब <code>\t</code> (U+0009) को ठीक एक सामान्य स्पेस में बदलता है ताकि Excel या TSV से कॉपी किए गए शब्द आपस में न चिपकें।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="details">
+    <h2>दोहरे स्पेस और कोड इंडेंट <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>यदि टैब के पास पहले से स्पेस होने पर दोहरा गैप बने, तो <a href={toolPathBySlug('remove-extra-spaces', 'hi')}>एक्स्ट्रा स्पेस हटाएं</a> उपयोग करें। अन्य टूल्स <a href={categoryPath(category, 'hi')}>टेक्स्ट यूटिलिटीज</a> में देखें।</p>
+    <ReferenceBlock type="common-mistake" heading="1 टैब = 1 स्पेस नियम">
+      <p>सोर्स कोड में 2 या 4 स्पेस का इंडेंट बदलने के लिए अपने कोड एडिटर की इन-बिल्ट इंडेंट सेटिंग का प्रयोग करें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

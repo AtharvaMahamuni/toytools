@@ -1,5 +1,6 @@
 import type { EncodingTool } from './types';
 import { byteLength } from './util';
+import { readClientI18n } from '@lib/i18n/client';
 
 // ROT13: rotate each Latin letter 13 places (A→N, n→a). With 26 letters, applying it twice
 // returns the original, so encode and decode are the same operation. Digits, punctuation,
@@ -38,16 +39,17 @@ export const rot13: EncodingTool = {
   },
 
   detect() {
-    // Both directions are the same transform, so there is nothing to detect.
-    return { mode: 'encode', confidence: 'low', label: 'Text' };
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
+    return { mode: 'encode', confidence: 'low', label: ei.detText ?? 'Text' };
   },
 
   meta(input, output) {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     return [
-      { label: 'Letters rotated', value: String(letterCount(input)) },
-      { label: 'Characters unchanged', value: String(input.length - letterCount(input)) },
-      { label: 'Length', value: String(output.length) },
-      { label: 'UTF-8 bytes', value: String(byteLength(input)) },
+      { label: ei.metaRotated ?? 'Letters rotated', value: String(letterCount(input)) },
+      { label: ei.metaUnchanged ?? 'Characters unchanged', value: String(input.length - letterCount(input)) },
+      { label: ei.metaLength ?? 'Length', value: String(output.length) },
+      { label: ei.metaBytes ?? 'UTF-8 bytes', value: String(byteLength(input)) },
     ];
   },
 };

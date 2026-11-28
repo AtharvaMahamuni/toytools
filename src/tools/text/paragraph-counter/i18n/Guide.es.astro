@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>El contador divide el texto en bloques allí donde aparece una línea completamente vacía. Las líneas consecutivas unidas por un solo salto forman un mismo párrafo, y múltiples líneas vacías seguidas cuentan como una sola división.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="longitudes-y-errores">
+    <h2>Errores al pegar desde Word y métricas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Saltos simples vs líneas completamente vacías">
+      <p>Al copiar desde Word sin doble Enter, varios párrafos quedan separados solo por un salto simple y cuentan como uno. Revisa también <a href={guidePathBySlug('word-counter', 'es')}>Contador de Palabras</a> y <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

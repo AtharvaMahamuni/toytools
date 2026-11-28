@@ -1,0 +1,61 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const htmlGuideHref = guidePathBySlug('html-entity-encoder-decoder', 'pt');
+const urlToolHref = toolPathBySlug('url-encoder-decoder', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ROT13 gira cada letra latina 13 posições (<code>A</code> → <code>N</code>, <code>Hello</code> → <code>Uryyb</code>). Por ser metade de 26, aplicá-lo duas vezes recupera o original em um único botão.
+    </p>
+    <a href={toolHref} class="cta-link">Testar ferramenta ROT13 →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Como funciona <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Dígitos, pontuação, espaços e acentos permanecem idênticos: <code>Attack at dawn 07:00!</code> vira <code>Nggnpx ng qnja 07:00!</code>.
+    </p>
+  </section>
+  <section id="not-encryption">
+    <h2>Por que não é criptografia <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Assim como <a href={htmlGuideHref}>escapar entidades HTML</a> ou aplicar <a href={urlToolHref}>codificação URL</a>, ROT13 muda apenas a aparência do texto, sem sigilo.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Ofuscação, não segurança">
+      <p>Ideal para spoilers casuais, inútil para segredos.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Esperar que dígitos mudem">
+      <p>Datas e números permanecem legíveis sem alteração dentro da frase.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

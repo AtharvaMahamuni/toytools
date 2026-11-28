@@ -1,0 +1,78 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const paceGuideHref = guidePathBySlug('running-pace-calculator', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      हार्ट रेट ज़ोन आपके प्रयास को पाँच बैंड में बाँटते हैं। यह कैलकुलेटर उम्र से 220 माइनस उम्र या तनाका फ़ॉर्मूले से मैक्स HR निकालता है, और रेस्टिंग पल्स जोड़ने पर कार्वोनन विधि से आपकी फिटनेस के अनुसार ज़ोन बनाता है। ज़ोन 2 (60 से 70%) अधिकांश सहनशक्ति अभ्यास के लिए आदर्श है।
+    </p>
+    <a href={toolHref} class="cta-link">हार्ट रेट ज़ोन कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="the-zones">
+    <h2>पाँच ज़ोन का अर्थ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ज़ोन 1 (50-60%) रिकवरी व वार्म-अप के लिए है। ज़ोन 2 (60-70%) बातचीत वाली आसान रफ़्तार पर बेस बनाता है। ज़ोन 3 (70-80%) मध्यम गति, ज़ोन 4 (80-90%) थ्रेशोल्ड सुधार, और ज़ोन 5 (90-100%) छोटे अधिकतम स्प्रिंट के लिए है। इन ज़ोन के साथ लक्षित दौड़ गति देखने के लिए <a href={paceGuideHref}>रनिंग पेस गाइड</a> देखें।
+    </p>
+  </section>
+  <section id="max-heart-rate">
+    <h2>अधिकतम हृदय गति का अनुमान <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      उम्र के हर फ़ॉर्मूले में लगभग दस bpm का फैलाव होता है। 220 माइनस उम्र आसान शुरुआती नियम है, जबकि तनाका (208 - 0.7 x उम्र) वयस्कों के लिए थोड़ा बेहतर बैठता है। सटीक सीमा जानने के लिए चेस्ट स्ट्रैप मॉनिटर या लैब परीक्षण उपयोगी है।
+    </p>
+  </section>
+  <section id="karvonen">
+    <h2>कार्वोनन विधि से व्यक्तिगत ज़ोन <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      केवल अधिकतम का प्रतिशत आपकी फिटनेस को अनदेखा करता है। कार्वोनन विधि रेस्टिंग HR और मैक्स HR के अंतर (रिज़र्व) पर काम करती है, जिससे नियमित अभ्यास करने वालों को सटीक लक्षित बैंड मिलते हैं।
+    </p>
+    <ReferenceBlock type="key-idea" heading="अधिकांश अभ्यास आसान रखें">
+      <p>संतुलित प्रशिक्षण में सप्ताह का बड़ा हिस्सा आसान ज़ोन 2 में और केवल कुछ कठिन सत्र ऊपरी ज़ोन में रखे जाते हैं।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>उदाहरण <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>उम्र 40, 220 माइनस उम्र:</strong> मैक्स HR 180 bpm, ज़ोन 2 लगभग 108 से 126 bpm रहेगा।</p>
+    <p><strong>उम्र 40, तनाका:</strong> यहाँ भी 180 bpm आता है, पर अधिक उम्र में दोनों फ़ॉर्मूलों का अंतर बढ़ता है।</p>
+    <p><strong>55 bpm रेस्टिंग पल्स के साथ:</strong> कार्वोनन ज़ोन 2 को बढ़ाकर 130 से 143 bpm कर देता है।</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="फ़ॉर्मूले को एकदम सटीक मान लेना">
+      <p>अधिकतम अनुमान दस bpm तक अलग हो सकता है। यदि मॉनिटर लगातार अधिक मान दिखाए तो वास्तविक रीडिंग का उपयोग करें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="आसान दिनों में बहुत तेज़ दौड़ना">
+      <p>ज़ोन 2 में आराम से बोलने लायक गति होनी चाहिए; रोज़ ज़ोन 3 में जाने से थकान बढ़ती है।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="आपके डिवाइस पर ही गणना">
+      <p>सुबह का रेस्टिंग पल्स डालने पर कार्वोनन तुरंत सक्रिय होता है। आपका सारा डेटा ब्राउज़र में सुरक्षित रहता है।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

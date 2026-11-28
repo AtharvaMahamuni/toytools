@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      1RMは正しいフォームで1回だけ挙げられる最大重量です。Epley・Brzycki・Lombardi・O'Connerの4式を同時に算出し、メニュー作成に便利な重量％表も並べて出力します。
+    </p>
+    <a href={toolHref} class="cta-link">1RM計算ツールを使う →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>推定のしくみ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      最大値の約90%で4回、80%で8回というのが標準的な関係です。限界付近までやり切ったセットほど計算曲線と一致しやすくなります。
+    </p>
+  </section>
+  <section id="formulas">
+    <h2>Epley・Brzyckiと4式の違い <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      3〜5回では各式の差はごくわずかです。10回を超えると筋持久力の影響が増すため、計算式間の幅を併記しています。
+    </p>
+    <ReferenceBlock type="key-idea" heading="3〜5回のハードなセットが基準">
+      <p>低回数セットほど誤差が小さく、安全に再現できます。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>計算例 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>100kg × 5回：</strong> Epley 117kg、Brzycki 113kg (平均約115kg、80%は約92kg)。</p>
+    <p><strong>60kg × 3回：</strong> 4式とも64〜66kgの狭い範囲に収まります。</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="余裕を残したセットで計算する">
+      <p>まだ数回挙げられるセットを入力すると1RMが過小評価されます。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ブラウザ内で完結">
+      <p>ベンチプレスやスクワット等の主要種目で最適です。入力データは端末外へ送信されません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

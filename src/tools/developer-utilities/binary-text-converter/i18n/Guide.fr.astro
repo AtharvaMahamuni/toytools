@@ -1,0 +1,63 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const cidrGuideHref = guidePathBySlug('cidr-calculator');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Le binaire écrit chaque octet du texte en huit <code>0</code> et <code>1</code>. Ainsi <code>H</code> devient <code>01001000</code>. Collez votre texte pour l'encoder ou des bits pour retrouver le texte.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le convertisseur binaire →</a>
+  </section>
+  <section id="what-is-binary">
+    <h2>Qu'est-ce que le binaire <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      En base 2, chaque groupe de huit bits forme un octet de 256 valeurs possibles. Ce principe sous-tend aussi les <a href={cidrGuideHref}>masques réseau CIDR en binaire</a>.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Un octet égale huit bits">
+      <p>Chaque octet ASCII occupe exactement huit chiffres binaires alignés.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="multibyte">
+    <h2>Caractères multi-octets en UTF-8 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Accents et émojis utilisent deux à quatre octets en UTF-8, générant autant de blocs de 8 bits.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Attendre un octet par symbole">
+      <p>Seul l'ASCII basique tient sur 1 octet ; comptez les octets UTF-8 et non les symboles visuels.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Encodage non secret">
+      <p>Tout s'exécute localement dans votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,78 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const paceGuideHref = guidePathBySlug('running-pace-calculator', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      As zonas cardíacas dividem seu esforço em cinco faixas em bpm. Elas partem da FC máxima estimada por 220 menos idade ou Tanaka. Informando seu batimento em repouso, o cálculo passa ao método de Karvonen e ajusta as bandas à sua reserva cardíaca. A Zona 2 (60 a 70%) concentra a maior parte da base aeróbica.
+    </p>
+    <a href={toolHref} class="cta-link">Testar calculadora de zonas cardíacas →</a>
+  </section>
+  <section id="the-zones">
+    <h2>O que cada zona treina <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Zona 1 (50-60%) aquece e recupera. Zona 2 (60-70%) mantém conversa fácil e constrói resistência. Zona 3 (70-80%) sustenta ritmo moderado, Zona 4 (80-90%) eleva o limiar e Zona 5 (90-100%) atende tiros curtos máximos. Para transformar ritmos em tempos de prova, veja como funcionam as <a href={paceGuideHref}>previsões de ritmo de corrida</a>.
+    </p>
+  </section>
+  <section id="max-heart-rate">
+    <h2>Estimativa da FC máxima <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Fórmulas por idade têm margem próxima de dez bpm para cima ou baixo. 220 menos idade serve como guia simples, enquanto Tanaka (208 - 0,7 x idade) acompanha melhor adultos mais velhos. Para máxima exatidão, um monitor peitoral em teste supervisionado supera qualquer fórmula.
+    </p>
+  </section>
+  <section id="karvonen">
+    <h2>Personalizando com Karvonen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Percentuais simples do máximo ignoram o condicionamento. Karvonen subtrai o repouso do máximo, multiplica essa reserva pela faixa e soma o repouso novamente, refletindo a evolução aeróbica.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Mantenha a base realmente leve">
+      <p>Um erro comum é correr todos os dias em zona moderada. Bons planos mantêm a maioria das sessões confortáveis na Zona 2.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Exemplos práticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>40 anos, 220 menos idade:</strong> FC máx de 180 bpm e Zona 2 de 108 a 126 bpm.</p>
+    <p><strong>40 anos, Tanaka:</strong> 208 menos 0,7 x 40 também resulta em 180 bpm aqui, mas as fórmulas se afastam em idades maiores.</p>
+    <p><strong>Com repouso de 55 bpm:</strong> Karvonen ajusta a Zona 2 para cerca de 130 a 143 bpm pela reserva mais ampla.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Confiar na fórmula como exata">
+      <p>Se seu monitor mostra frequentemente batimentos maiores em esforços máximos reais, atualize suas zonas pelo valor observado.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Forçar demais nos dias fáceis">
+      <p>Escapar para a Zona 3 em todo treino leve prejudica a recuperação e trava a evolução.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Tudo fica no seu aparelho">
+      <p>Informe seu repouso matinal para ativar Karvonen na hora. Nenhum dado sai do navegador.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

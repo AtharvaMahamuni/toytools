@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>snake_caseは全文字を小文字にして単語間をアンダースコアで連結します（<code>user_profile_image</code>）。Python変数やデータベース列名に最適です。</p>
+    <a href={toolHref} class="cta-link">ツールを開く -></a>
+  </section>
+  <section id="usage">
+    <h2>Python・SQLでの活用 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>スプレッドシートの列名やAPIのcamelCaseキーを一括でDB向け識別子へ変換できます。</p>
+    <ReferenceBlock type="common-mistake" heading="ASCII制限への注意">
+      <p>厳格なASCIIのみ許可される環境ではアクセント削除を併用してください。全ツール一覧は<a href={categoryPath(category, 'ja')}>テキストツール</a>から確認できます。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

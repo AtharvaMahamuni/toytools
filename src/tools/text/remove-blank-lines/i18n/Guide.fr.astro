@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Supprimer les lignes vides efface chaque ligne vide (y compris celles ne contenant que des espaces ou tabulations) tout en maintenant vos retours à la ligne utiles.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="normaliser">
+    <h2>Quand utiliser Normaliser les Espaces <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Pour tout aplatir sur une ligne unique, ouvrez <a href={toolPathBySlug('normalize-whitespace', 'fr')}>Normaliser les Espaces</a> ; pour nettoyer uniquement les mots ou bordures, voyez <a href={guidePathBySlug('remove-extra-spaces', 'fr')}>Espaces en trop</a> et <a href={guidePathBySlug('trim-text', 'fr')}>Rogner les espaces</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Différence avec Supprimer les sauts de ligne">
+      <p>Pour joindre toutes vos phrases en un bloc continu, passez à <a href={toolPathBySlug('remove-line-breaks', 'fr')}>Supprimer les sauts de ligne</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

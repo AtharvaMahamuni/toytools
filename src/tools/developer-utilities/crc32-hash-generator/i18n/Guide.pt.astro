@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const fileHashHref = toolPathBySlug('file-hash-verifier');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Um checksum CRC32 resume os dados em 8 dígitos hexadecimais para acusar mudanças acidentais. Compare antes e depois da transferência; jamais use como garantia de segurança.
+    </p>
+    <a href={toolHref} class="cta-link">Testar gerador CRC32 →</a>
+  </section>
+  <section id="what-is-crc32">
+    <h2>Como o CRC32 detecta falhas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Pelo padrão IEEE 802.3 (<code>0xEDB88320</code> de ZIP/PNG), trocar um bit entre <code>hello</code> e <code>hallo</code> altera todo o resto de 32 bits.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Detecção, não defesa">
+      <p>Excelente contra corrupção fortuita; escolha SHA-256 contra adulteração intencional.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Verificar arquivos inteiros <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Para calcular CRC32 ou SHA-256 de um ZIP ou ISO completo, acesse o <a href={fileHashHref}>verificador de hash de arquivos</a>.
+    </p>
+  </section>
+</GuideLayout>

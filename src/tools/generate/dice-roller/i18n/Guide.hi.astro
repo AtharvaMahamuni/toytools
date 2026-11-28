@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><code>2d6</code>, <code>d20</code> या <code>4d8+3</code> जैसा नोटेशन लिखें और तुरंत प्रत्येक पासे, कुल योग और लक्ष्य पाने की सटीक संभावना देखें।</p>
+    <a href={toolHref} class="cta-link">जेनरेटर खोलें -></a>
+  </section>
+  <section id="related">
+    <h2>2d6 बनाम 1d12 और संबंधित टूल <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>त्वरित टॉस के लिए <a href={toolPathBySlug('coin-flipper', 'hi')}>कॉइन फ्लिपर</a> या सूची से चुनने हेतु <a href={toolPathBySlug('random-choice-picker', 'hi')}>रैंडम विकल्प चयनकर्ता</a> देखें।</p>
+    <ReferenceBlock type="common-mistake" heading="समान अधिकतम सीमा का अर्थ समान संभावना नहीं है">
+      <p>1d12 में 1 से 12 तक सभी बराबर संभव हैं जबकि 2d6 बीच की संख्याओं की ओर झुकता है। अन्य टूल <a href={categoryPath(category, 'hi')}>जेनरेटर श्रेणी</a> में हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>kebab-case escribe cada palabra en minúscula unida por guiones simples (<code>user-profile-image</code>). Colapsa espacios, guiones bajos y saltos camelCase en tu navegador.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="usos-y-css">
+    <h2>Usos en CSS, HTML y rutas web <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Úsalo en clases CSS, atributos HTML y flags de terminal. En variables JavaScript o Python el guion se interpreta como operador de resta.</p>
+    <ReferenceBlock type="common-mistake" heading="kebab-case no quita tildes por sí solo">
+      <p>Para URLs internacionales que exijan ASCII puro, pasa el resultado por Quitar Acentos o usa Slugify Text. Más utilidades en <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

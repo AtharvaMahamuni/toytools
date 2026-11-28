@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>अनुमानित ओव्यूलेशन तिथि पिछले पीरियड के पहले दिन के <code>चक्र − ल्यूटियल चरण</code> दिन बाद होती है, और उसके 5 दिन पहले से ओव्यूलेशन दिन तक उपजाऊ समय माना जाता है।</p>
+    <a href={toolHref} class="cta-link">कैलकुलेटर खोलें -></a>
+  </section>
+  <section id="medical-note">
+    <h2>संबंधित टूल और सावधानियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>प्रसव की तारीख जानने के लिए <a href={toolPathBySlug('pregnancy-due-date-calculator', 'hi')}>डिलीवरी डेट कैलकुलेटर</a> या दिन गिनने के लिए <a href={toolPathBySlug('date-difference-calculator', 'hi')}>तिथि अंतर कैलकुलेटर</a> देखें।</p>
+    <ReferenceBlock type="common-mistake" heading="यह गर्भनिरोधक नहीं है">
+      <p>अनियमित चक्र या PCOS में कैलेंडर अनुमान वास्तविक समय से एक सप्ताह या अधिक भिन्न हो सकता है। अन्य टूल <a href={categoryPath(category, 'hi')}>स्वास्थ्य और फिटनेस</a> में हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

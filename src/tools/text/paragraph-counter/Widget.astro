@@ -1,6 +1,18 @@
 ---
 import TextMetricWidget from '@tools/_shared/TextMetricWidget.astro';
 import { config } from './config';
+import type { LocaleCode } from '@data/locales';
+import type { LocalizedToolPack } from '@lib/i18n/types';
+import { uiStr } from '@lib/i18n/widget-utils';
+
+interface Props {
+  lang?: LocaleCode;
+  pack?: LocalizedToolPack | null;
+}
+
+const { lang = 'en', pack = null } = Astro.props;
+const u = (k: string, fb: string) => uiStr(pack, k, fb);
+const defaultSample = "The quick brown fox jumps over the lazy dog near the old farmhouse. A gentle breeze rustled the leaves in the tall oak tree.\n\nBirds called from hidden branches above the sunlit path. Below, a narrow stream wound between mossy stones, its quiet murmur blending with the hum of bees.\n\nThe fox paused, ears perked, watching the distant hills turn gold in the afternoon sun. Summer was ending, but the meadow was still warm.";
 ---
 
 <TextMetricWidget
@@ -8,12 +20,13 @@ import { config } from './config';
   toolGroup={config.toolGroup}
   noticeId="paragraph-counter"
   craftId={config.craft?.id}
-  emptyMessage="Paste or type text to count paragraphs."
-  sampleText={"The quick brown fox jumps over the lazy dog near the old farmhouse. A gentle breeze rustled the leaves in the tall oak tree.\n\nBirds called from hidden branches above the sunlit path. Below, a narrow stream wound between mossy stones, its quiet murmur blending with the hum of bees.\n\nThe fox paused, ears perked, watching the distant hills turn gold in the afternoon sun. Summer was ending, but the meadow was still warm."}
+  lang={lang}
+  emptyMessage={u('emptyMessage', 'Paste or type text to count paragraphs.')}
+  sampleText={u('sampleText', defaultSample)}
   stats={[
-    { metric: 'paragraphs', label: 'Paragraphs', formatter: 'integer' },
-    { metric: 'sentences',  label: 'Sentences',  formatter: 'integer' },
-    { metric: 'words',      label: 'Words',      formatter: 'integer' },
-    { metric: 'lines',      label: 'Lines',      formatter: 'integer' },
+    { metric: 'paragraphs', label: u('statParagraphs', 'Paragraphs'), formatter: 'integer' },
+    { metric: 'sentences',  label: u('statSentences', 'Sentences'),  formatter: 'integer' },
+    { metric: 'words',      label: u('statWords', 'Words'),           formatter: 'integer' },
+    { metric: 'lines',      label: u('statLines', 'Lines'),           formatter: 'integer' },
   ]}
 />

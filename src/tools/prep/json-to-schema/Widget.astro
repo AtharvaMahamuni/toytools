@@ -3,6 +3,10 @@
 import '@styles/prep-slim.css';
 import StructuredDataWidget from '@tools/_shared/StructuredDataWidget.astro';
 import { config } from './config';
----
+import type { LocaleCode } from '@data/locales';
+import type { LocalizedToolPack } from '@lib/i18n/types';
 
-<StructuredDataWidget slug={config.slug} structuredId={config.processorId!} config={config} slim />
+interface Props { lang?: LocaleCode; pack?: LocalizedToolPack | null; }
+const { lang = 'en', pack = null } = Astro.props;
+---
+<StructuredDataWidget slug={config.slug} structuredId={config.processorId!} config={config} slim lang={lang} pack={pack} />

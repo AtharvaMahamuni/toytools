@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const lbmHref = toolPathBySlug('lean-body-mass-calculator', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      सेंटीमीटर में ऊँचाई और किलो में वजन भरें। मोस्टेलर मुख्य मान है, साथ में डू बोइस और दोनों का अंतर दिखता है। 175 cm व 70 kg पर मोस्टेलर 1.84 m² और डू बोइस 1.85 m² देता है।
+    </p>
+    <a href={toolHref} class="cta-link">BSA कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="what-bsa-is">
+    <h2>मोस्टेलर बनाम डू बोइस <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      मोस्टेलर (1987) वर्ग-मूल का उपयोग करता है और डू बोइस (1916) घात समीकरण का। 160 cm व 90 kg पर 2.00 बनाम 1.93 यानी लगभग 0.07 m² का अंतर आता है।
+    </p>
+  </section>
+  <section id="not-a-dose">
+    <h2>कीमोथेरेपी खुराक की गणना नहीं <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      यह कोई चिकित्सीय खुराक आदेश नहीं बनाता। इन्हीं आँकड़ों से वसा-रहित वजन जानने के लिए <a href={lbmHref}>लीन बॉडी मास कैलकुलेटर</a> देखें।
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="मीटर में ऊँचाई">
+      <p>1.75 अमान्य है; हमेशा 175 जैसे पूरे सेंटीमीटर दर्ज करें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="डिवाइस पर सुरक्षित">
+      <p>आपका डेटा ब्राउज़र से बाहर नहीं जाता।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

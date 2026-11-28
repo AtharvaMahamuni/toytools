@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const fileHashHref = toolPathBySlug('file-hash-verifier');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      CRC32はデータの偶発的変化を検知する8桁の16進数チェックサムです。転送前後の比較で破損を素早く見抜けますが、改ざん防止用途には使用できません。
+    </p>
+    <a href={toolHref} class="cta-link">CRC32 生成ツールを使う →</a>
+  </section>
+  <section id="what-is-crc32">
+    <h2>CRC32 による誤り検出の仕組み <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ZIP・PNG準拠の IEEE 802.3 (<code>0xEDB88320</code>) を用いており、<code>hello</code> と <code>hallo</code> のような1文字違いも即座に別値となります。
+    </p>
+    <ReferenceBlock type="key-idea" heading="誤り検出用であり防御用ではない">
+      <p>偶発的エラーには極めて有効ですが、悪意ある改ざんにはSHA-256をご使用ください。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>ファイル全体の検証 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ZIPやISOファイル丸ごとのCRC32/SHA-256を調べたい場合は <a href={fileHashHref}>ファイルハッシュ検証ツール</a> をご利用ください。
+    </p>
+  </section>
+</GuideLayout>

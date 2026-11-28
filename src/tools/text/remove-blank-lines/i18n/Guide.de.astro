@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Leerzeilen entfernen löscht leere Reihen sowie Zeilen, die nur Tabs oder Leerzeichen enthalten, während jede Zeile mit Text getrennt bleibt.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="whitespace-normalisieren">
+    <h2>Wann Whitespace normalisieren die bessere Wahl ist <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Um mehrzeilige Daten komplett auf eine einzige Zeile zu glätten, nutze <a href={toolPathBySlug('normalize-whitespace', 'de')}>Whitespace normalisieren</a>. Für saubere Wortabstände mit Zeilenumbrüchen lies <a href={guidePathBySlug('remove-extra-spaces', 'de')}>Extra-Leerzeichen entfernen</a> und <a href={guidePathBySlug('trim-text', 'de')}>Leerzeichen trimmen</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Nicht mit Zeilenumbrüche entfernen verwechseln">
+      <p>Möchtest du tatsächlich alle Zeilen in einen einzigen Absatz ziehen, öffne <a href={toolPathBySlug('remove-line-breaks', 'de')}>Zeilenumbrüche entfernen</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

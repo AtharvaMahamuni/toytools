@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Cole um nome por linha e sorteie um ou mais vencedores sem reposição. A ferramenta verifica duplicidades ignorando maiúsculas e espaços extras e oferece remoção em um clique.</p>
+    <a href={toolHref} class="cta-link">Abrir gerador -></a>
+  </section>
+  <section id="alternativas">
+    <h2>Listas com vírgulas e outros sorteadores <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Troque vírgulas por quebras em <a href={toolPathBySlug('find-replace')}>Localizar e Substituir</a> ou use o <a href={toolPathBySlug('random-choice-picker', 'pt')}>Seletor Aleatório</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="«Ana» e «ana » contam como a mesma pessoa">
+      <p>O detector de justiça evita que a mesma pessoa concorra com dois bilhetes sem ninguém notar. Veja <a href={categoryPath(category, 'pt')}>Geradores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

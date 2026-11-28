@@ -1,0 +1,63 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const cidrGuideHref = guidePathBySlug('cidr-calculator');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      El código binario representa cada byte de texto con ocho dígitos de <code>0</code> y <code>1</code>. La letra <code>H</code> equivale a <code>01001000</code>. Pega texto para ver sus bits o pega ceros y unos para recuperar el texto original.
+    </p>
+    <a href={toolHref} class="cta-link">Probar conversor texto a binario →</a>
+  </section>
+  <section id="what-is-binary">
+    <h2>Qué es el código binario <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Los ordenadores almacenan todo como bits (0 o 1) agrupados en bytes de 8 bits (256 valores posibles). Igual que el sistema decimal cuenta en base 10, el binario cuenta en base 2. También las redes dependen de ello, como muestran las <a href={cidrGuideHref}>máscaras de subred CIDR en binario</a>.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Un byte equivale a ocho bits">
+      <p>Cada byte ASCII ocupa siempre un bloque ordenado de ocho 0s y 1s.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="multibyte">
+    <h2>Por qué un carácter puede usar varios bytes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Letras con tilde o emojis requieren entre dos y cuatro bytes en UTF-8. Así, un emoji produce cuatro grupos de 8 bits en lugar de uno solo.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Esperar ocho bits por cada símbolo visual">
+      <p>Solo los caracteres ASCII simples miden un byte; tildes y emojis ocupan múltiples bytes UTF-8.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Representación, no cifrado">
+      <p>El binario no oculta información de forma segura; todo ocurre en tu navegador.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

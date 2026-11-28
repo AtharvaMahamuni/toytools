@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const zonesHref = toolPathBySlug('heart-rate-zone-calculator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      12分間走の距離、または年齢と安静時心拍数を入力します。12分で2.4kmならクーパーテスト推定で42.4 ml/kg/minになります。両方を入力しても混合せず、手法名付きで別々に表示します。
+    </p>
+    <a href={toolHref} class="cta-link">VO2 max 計算ツールを使う →</a>
+  </section>
+  <section id="what-vo2-is">
+    <h2>VO2 max の意味 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      最大運動時の酸素摂取能力 (ml/kg/min) を指します。Cooper (1968) は12分間の走行メートルを用い、Uth (2004) は田中式最大心拍と安静時心拍の比率に15.3を掛けて推定します。
+    </p>
+  </section>
+  <section id="two-methods">
+    <h2>クーパー法と安静時心拍法の違い <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      30歳・安静時60 bpmのUth法は47.7、2.4km走のクーパー法は42.4のように5ポイント以上開く場合もあり、両方の根拠を確認できます。
+    </p>
+  </section>
+  <section id="not-fitness-age">
+    <h2>フィットネス年齢は算出しません <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      フィットネス年齢の換算は行いません。年齢に基づくトレーニング強度を確認したい場合は <a href={zonesHref}>心拍数ゾーン計算ツール</a> をご利用ください。
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="km欄へのメートル入力">
+      <p>2400などの入力は自動で拒否されます。2.4のようにキロメートル単位で入力してください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ブラウザ内で完結">
+      <p>入力された数値は端末の外に送信されません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

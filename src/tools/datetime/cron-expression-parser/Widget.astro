@@ -4,6 +4,10 @@
 // ToyTools.runDateTime.
 import DateTimeWidget from '@tools/_shared/DateTimeWidget.astro';
 import { config } from './config';
----
+import type { LocaleCode } from '@data/locales';
+import type { LocalizedToolPack } from '@lib/i18n/types';
 
-<DateTimeWidget slug={config.slug} dateTimeId="cron" config={config} craftOn="hero-note" emptyText="Enter a cron expression like */15 * * * * to see what it means and when it runs." />
+interface Props { lang?: LocaleCode; pack?: LocalizedToolPack | null; }
+const { lang = 'en', pack = null } = Astro.props;
+---
+<DateTimeWidget slug={config.slug} dateTimeId="cron" config={config} craftOn="hero-note" emptyText="Enter a cron expression like */15 * * * * to see what it means and when it runs." lang={lang} pack={pack} />

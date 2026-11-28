@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>O formato tipo frase coloca todo o conteúdo em minúsculas e capitaliza a inicial do texto e a letra logo após <code>.</code>, <code>!</code> ou <code>?</code>.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="cuidados">
+    <h2>Nomes próprios e abreviações <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Ideal para corrigir textos digitados com Caps Lock ativado ou melhorar interfaces.</p>
+    <ReferenceBlock type="common-mistake" heading="Revise marcas e nomes próprios">
+      <p>Como a regra é puramente mecânica, nomes próprios e abreviações com ponto devem ser conferidos ao final. Veja mais em <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

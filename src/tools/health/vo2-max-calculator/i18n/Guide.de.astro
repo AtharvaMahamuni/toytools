@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const zonesHref = toolPathBySlug('heart-rate-zone-calculator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Trage entweder eine 12-Minuten-Strecke oder Alter und Ruhepuls ein. 2,4 km im Cooper-Test liefern 42,4 ml/kg/min. Werden beide Methoden ausgefüllt, bleiben beide Ergebnisse mit eigenem Namen sichtbar getrennt.
+    </p>
+    <a href={toolHref} class="cta-link">VO2max-Rechner starten →</a>
+  </section>
+  <section id="what-vo2-is">
+    <h2>Was VO2max aussagt <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Der Wert beschreibt die Sauerstoffverwertung pro Kilogramm Körpergewicht pro Minute. Cooper (1968) basiert auf Metern in zwölf Minuten, Uth (2004) nutzt 15,3 mal Tanaka-Maximalpuls geteilt durch Ruhepuls.
+    </p>
+  </section>
+  <section id="two-methods">
+    <h2>Cooper-Test vs. Ruhepuls <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Bei 30 Jahren und 60 S/min liefert Uth 47,7, während 2,4 km im Cooper-Test 42,4 ergeben. Die Methoden widersprechen sich nicht aus Rechenfehlern, sondern messen unterschiedliche Aspekte.
+    </p>
+  </section>
+  <section id="not-fitness-age">
+    <h2>Kein Fitnessalter, sondern Klartext <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Die Seite berechnet kein pseudo-medizinisches Fitnessalter. Passende Pulszonen anhand deines Alters findest du im <a href={zonesHref}>Herzfrequenzzonen-Rechner</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Meter statt Kilometer">
+      <p>2400 im Kilometerfeld wird abgelehnt; gib z. B. 2,4 km ein.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Lokal im Browser">
+      <p>Der gültige Cooper-Bereich umfasst 0,8 bis 6 km. Alle Eingaben bleiben privat auf deinem Gerät.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

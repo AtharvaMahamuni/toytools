@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Quitar Tabulaciones sustituye cada carácter <code>\t</code> (U+0009) por un espacio simple sin alterar saltos ni palabras, evitando que celdas copiadas de Excel se peguen entre sí.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="espacios-dobles">
+    <h2>Tabs seguidos de espacio y código fuente <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si una tabulación estaba junto a un espacio previo quedará un doble espacio: remátalo con <a href={toolPathBySlug('remove-extra-spaces', 'es')}>Quitar Espacios Extra</a>. Consulta más herramientas en <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="1 tab = 1 espacio (no 4 espacios de código)">
+      <p>Para reindentar bloques de código fuente a 2 o 4 espacios por nivel usa la opción "Convert Indentation to Spaces" de tu editor.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

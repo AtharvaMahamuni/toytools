@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const fileHashHref = toolPathBySlug('file-hash-verifier');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      CRC32 8 हेक्स अंकों की तेज़ त्रुटि-पहचान संख्या बनाता है ताकि पता चले कि डेटा सहेजते या भेजते समय आकस्मिक रूप से बदला तो नहीं। यह सुरक्षा हैश नहीं है।
+    </p>
+    <a href={toolHref} class="cta-link">CRC32 जनरेटर आज़माएं →</a>
+  </section>
+  <section id="what-is-crc32">
+    <h2>CRC32 कैसे काम करता है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      IEEE 802.3 (<code>0xEDB88320</code>) बहुपद विभाजन से <code>hello</code> और <code>hallo</code> जैसा छोटा अंतर भी तुरंत पकड़ा जाता है।
+    </p>
+    <ReferenceBlock type="key-idea" heading="त्रुटि जांच, सुरक्षा नहीं">
+      <p>आकस्मिक खराबी पकड़ने में उत्तम; हमलावर से सुरक्षा के लिए SHA-256 उपयोग करें।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>पूरी फ़ाइलों की जाँच <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      पूरी ZIP या ISO फ़ाइल का CRC32 या SHA-256 निकालने के लिए <a href={fileHashHref}>फ़ाइल हैश सत्यापनकर्ता</a> उपयोग करें।
+    </p>
+  </section>
+</GuideLayout>

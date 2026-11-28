@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Das One-Rep-Max (1RM) ist dein Maximalgewicht für eine saubere Wiederholung. Der Rechner nutzt Epley, Brzycki, Lombardi und O'Conner gleichzeitig aus deinem letzten Arbeitssatz und erstellt sofort die passende Prozenttabelle.
+    </p>
+    <a href={toolHref} class="cta-link">1RM-Rechner starten →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>So funktioniert die Schätzung <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Etwa 90 % vom 1RM erlauben rund vier Wiederholungen, 80 % etwa acht. Jede Formel überträgt deinen harten Satz rückwärts auf eine einzelne Maximalwiederholung.
+    </p>
+  </section>
+  <section id="formulas">
+    <h2>Epley, Brzycki und vier Formeln <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Zwischen drei und fünf Wiederholungen liegen alle vier Gleichungen nah beisammen. Ab zwölf Wiederholungen entscheidet Muskelausdauer stärker als reine Maximalkraft, sodass die Ergebnisse stärker streuen.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Ideal mit 3 bis 5 Wiederholungen">
+      <p>Wenig Wiederholungen liefern die stabilste Prognose bei geringem Verletzungsrisiko.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Beispiele <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>100 kg für 5 Wdh.:</strong> Epley schätzt 117 kg, Brzycki 113 kg (Schnitt rund 115 kg; 80 % entsprechen 92 kg).</p>
+    <p><strong>60 kg für 3 Wdh.:</strong> Alle vier Werte liegen eng zwischen 64 und 66 kg.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Zu früh aufgehörter Satz">
+      <p>Bleiben Reserven im Tank, unterschätzen alle Formeln dein echtes Maximum deutlich.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Lokal auf deinem Gerät">
+      <p>Funktioniert am zuverlässigsten bei Langhantel-Grundübungen; Daten verlassen den Browser nicht.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

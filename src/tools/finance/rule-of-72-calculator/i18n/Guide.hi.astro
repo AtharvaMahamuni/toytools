@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>72 को वार्षिक ब्याज दर (%) से भाग दें: 8% वार्षिक रिटर्न पर रकम लगभग <code>72 / 8 = 9</code> वर्ष में दोगुनी हो जाती है। यह 6% से 10% के बीच सबसे सटीक है।</p>
+    <a href={toolHref} class="cta-link">कैलकुलेटर खोलें -></a>
+  </section>
+  <section id="details">
+    <h2>सटीक गणना और महंगाई पर असर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>असली निवेश प्रक्षेपण के लिए <a href={toolPathBySlug('compound-interest-calculator', 'hi')}>चक्रवृद्धि ब्याज कैलकुलेटर</a> और क्रय शक्ति तुलना के लिए <a href={toolPathBySlug('inflation-calculator', 'hi')}>मुद्रास्फीति कैलकुलेटर</a> देखें।</p>
+    <ReferenceBlock type="common-mistake" heading="दशमलव के बजाय प्रतिशत संख्या लें">
+      <p>8% के लिए हमेशा 8 से भाग दें, न कि 0.08 से। अन्य टूल <a href={categoryPath(category, 'hi')}>वित्त श्रेणी</a> में हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

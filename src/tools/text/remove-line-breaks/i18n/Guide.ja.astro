@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>改行削除はすべての改行（LF/CRLF）を1つの半角スペースに置換して前後の余白を整え、PDFやメールの途切れた行を1つの段落へ戻します。</p>
+    <a href={toolHref} class="cta-link">ツールを開く -></a>
+  </section>
+  <section id="notes">
+    <h2>空行削除との使い分け <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>箇条書きなど行構造を残したまま空白の行だけを取り除きたい場合は<a href={toolPathBySlug('remove-blank-lines', 'ja')}>空行削除ツール</a>をご利用ください。</p>
+    <ReferenceBlock type="common-mistake" heading="PDFの行末ハイフンと段落分け">
+      <p>段落分けを保ちたい長文は1段落ごとに貼り付けて処理するのが確実です。全ツール一覧は<a href={categoryPath(category, 'ja')}>テキストツール</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

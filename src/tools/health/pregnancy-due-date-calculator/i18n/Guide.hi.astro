@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>नाएगेले के नियम अनुसार 28 दिन के चक्र में पिछले पीरियड के पहले दिन से 280 दिन (40 सप्ताह) बाद संभावित डिलीवरी तिथि आती है; चक्र लंबाई अलग होने पर उतने दिन जोड़े या घटाए जाते हैं।</p>
+    <a href={toolHref} class="cta-link">कैलकुलेटर खोलें -></a>
+  </section>
+  <section id="related">
+    <h2>संबंधित टूल और अल्ट्रासाउंड जांच <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>आप दो तारीखों की गिनती <a href={toolPathBySlug('date-difference-calculator', 'hi')}>तिथि अंतर कैलकुलेटर</a> और जन्म पश्चात <a href={toolPathBySlug('age-calculator', 'hi')}>उम्र कैलकुलेटर</a> से कर सकते हैं।</p>
+    <ReferenceBlock type="common-mistake" heading="अल्ट्रासाउंड स्कैन की तारीख सबसे सटीक है">
+      <p>अनियमित मासिक धर्म में प्रारंभिक अल्ट्रासाउंड स्कैन से मिली तारीख अधिक विश्वसनीय मानी जाती है। अधिक टूल <a href={categoryPath(category, 'hi')}>स्वास्थ्य श्रेणी</a> में देखें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

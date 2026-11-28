@@ -1,0 +1,57 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      JSON-Escaping ersetzt Anführungszeichen, Backslashes und Zeilenumbrüche durch <code>\"</code>, <code>\\</code> und <code>\n</code>, sodass beliebiger Text gültig in JSON-Literale passt.
+    </p>
+    <a href={toolHref} class="cta-link">JSON Escape / Unescape starten →</a>
+  </section>
+  <section id="which-characters">
+    <h2>Pflichtzeichen nach RFC 8259 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Erforderlich sind <code>"</code>, <code>\</code> sowie U+0000..U+001F (<code>\b \f \n \r \t</code>, <code>\uXXXX</code>). Zudem werden U+2028/U+2029 für JS-Sicherheit maskiert.
+    </p>
+  </section>
+  <section id="examples">
+    <h2>Beispiele <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>Windows-Pfad:</strong> <code>C:\temp\new</code> wird <code>C:\\temp\\new</code>.</p>
+    <p><strong>Eingebettetes JSON:</strong> <code>{'{"a": "b"}'}</code> ergibt <code>{'{\"a\": \"b\"}'}</code>.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Doppeltes Escaping">
+      <p>Bei Ketten aus <code>\\\\</code> genügt einmaliges Unescapen zur Bereinigung.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Ohne äußere Anführungszeichen">
+      <p>Die Ausgabe gehört direkt zwischen bestehende Quotes und verlässt deinen Browser nicht.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

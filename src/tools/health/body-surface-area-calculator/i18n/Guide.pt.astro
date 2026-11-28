@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const lbmHref = toolPathBySlug('lean-body-mass-calculator', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Informe altura em centímetros e peso em quilos. Mosteller fica no cartão principal junto de Du Bois e da diferença entre elas. A 175 cm e 70 kg, Mosteller dá 1,84 m² e Du Bois 1,85 m².
+    </p>
+    <a href={toolHref} class="cta-link">Testar calculadora BSA →</a>
+  </section>
+  <section id="what-bsa-is">
+    <h2>Mosteller versus Du Bois <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mosteller (1987) calcula raiz de cm x kg / 3600; Du Bois (1916) usa potências fracionárias. Em 160 cm e 90 kg a diferença chega a ~0,07 m² (2,00 frente a 1,93).
+    </p>
+  </section>
+  <section id="not-a-dose">
+    <h2>Sem cálculo de dose oncológica <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Não substitui prescrição nem protocolo clínico. Para estimar massa livre de gordura com altura e peso, confira a <a href={lbmHref}>calculadora de massa magra</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Altura em metros">
+      <p>1,75 é recusado automaticamente; digite 175 em centímetros.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Processamento local">
+      <p>Os dados permanecem exclusivamente no seu navegador.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

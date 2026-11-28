@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Füge eine Option pro Zeile ein und ziehe entweder einen Gewinner oder mische alle Einträge per Fisher-Yates-Verfahren durch. Einzeilige Kommalisten bietet das Tool direkt zum Trennen an.</p>
+    <a href={toolHref} class="cta-link">Generator öffnen -></a>
+  </section>
+  <section id="verwandt">
+    <h2>Dubletten prüfen & weitere Zufallstools <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Bereinige lange Listen zuerst in <a href={toolPathBySlug('remove-duplicate-lines', 'de')}>Doppelte Zeilen entfernen</a> oder probiere <a href={toolPathBySlug('random-name-picker', 'de')}>Zufällige Namen</a> und <a href={toolPathBySlug('coin-flipper', 'de')}>Münzwurf</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Kommalisten in einer einzigen Zeile">
+      <p>Bei einer einzeiligen Liste wie „Pizza, Sushi“ klicke auf den Trennvorschlag, um echte Zeilen zu erzeugen. Übersicht: <a href={categoryPath(category, 'de')}>Generatoren</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

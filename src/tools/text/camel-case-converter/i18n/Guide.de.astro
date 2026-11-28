@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>camelCase zieht Wörter ohne Trennzeichen zusammen: Das erste Wort startet klein, jedes weitere beginnt groß (<code>user profile image</code> wird zu <code>userProfileImage</code>). Jede Zeile wird lokal im Browser umgewandelt.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="praxis-und-fehler">
+    <h2>Einsatz und typische Stolpersteine <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Standard für Variablen und JSON-Keys in JavaScript, TypeScript und Java. Akronyme werden einheitlich groß gestartet (<code>userId</code>).</p>
+    <ReferenceBlock type="common-mistake" heading="Umlaute und PascalCase nicht verwechseln">
+      <p>Umlaute und Akzente bleiben erhalten; prüfe Bezeichner für strikte ASCII-Umgebungen vorher. Alle Werkzeuge findest du unter <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

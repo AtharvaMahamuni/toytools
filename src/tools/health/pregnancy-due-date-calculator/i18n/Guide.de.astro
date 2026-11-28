@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Nach der Naegele-Regel liegt der Termin bei einem 28-Tage-Zyklus genau 280 Tage (40 Wochen) nach dem ersten Tag der letzten Blutung. Abweichende Zyklen verschieben den Geburtstermin tageweise, die Schwangerschaftswochen bleiben jedoch am Startdatum verankert.</p>
+    <a href={toolHref} class="cta-link">Rechner öffnen -></a>
+  </section>
+  <section id="hinweise">
+    <h2>Weiterführende Rechner & Ultraschall <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Für reine Tagesabstände nutze den <a href={toolPathBySlug('date-difference-calculator', 'de')}>Datumsdifferenzrechner</a> oder den <a href={toolPathBySlug('age-calculator', 'de')}>Altersrechner</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Ultraschall-Datierung geht vor">
+      <p>Bei unregelmäßigem Zyklus liefert eine frühe Ultraschallmessung in der Praxis deutlich genauere Werte. Übersicht: <a href={categoryPath(category, 'de')}>Gesundheit</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

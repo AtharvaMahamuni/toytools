@@ -1,0 +1,70 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const b64Href = toolPathBySlug('base64-encoder-decoder', 'pt');
+const urlHref = toolPathBySlug('url-encoder-decoder', 'pt');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      A codificação hex escreve cada byte usando dois dígitos de 0-9 e A-F. A palavra <code>Hello</code> vira <code>48 65 6c 6c 6f</code>. Tudo roda na hora no seu navegador.
+    </p>
+    <a href={toolHref} class="cta-link">Testar codificador Hex →</a>
+  </section>
+  <section id="what-is-hex-encoding">
+    <h2>O que é codificação Hex <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Na base 16, dois dígitos representam todos os 256 valores de um byte (<code>00</code> a <code>FF</code>), sendo quatro vezes mais compacto que binário para inspecionar pacotes, cores CSS e hashes.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Formato de leitura, não proteção">
+      <p>Hex é trivialmente reversível e nunca substitui criptografia verdadeira.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="how-it-works">
+    <h2>Como bytes viram dígitos hex <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      "A" (65) = 4 x 16 + 1 resulta em <code>41</code>. Símbolos fora do ASCII usam 2 a 4 bytes UTF-8, gerando 4 a 8 dígitos hex.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Quantidade ímpar de dígitos">
+      <p>Cada byte exige dois dígitos; o valor 9 deve ser escrito como <code>09</code>.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Ferramentas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={b64Href}>Codificador Base64</a>: mais compacto para transporte.</li>
+      <li><a href={urlHref}>Codificador URL</a>: usa pares hex com prefixo %.</li>
+      <li><a href={sha256Href}>Gerador SHA-256</a>: produz resumo de 64 dígitos hex.</li>
+    </ul>
+  </section>
+</GuideLayout>

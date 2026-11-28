@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>camelCase elimina espacios y guiones poniendo la primera palabra en minúscula y capitalizando la primera letra de cada palabra siguiente: <code>user profile image</code> pasa a <code>userProfileImage</code>. Cada línea se procesa de forma independiente en tu navegador.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="donde-se-usa">
+    <h2>Dónde se usa camelCase <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Es el estándar para variables, parámetros y métodos en JavaScript, TypeScript, Java, Swift y respuestas de APIs JSON, mientras que PascalCase se reserva para clases y componentes React.</p>
+    <ReferenceBlock type="common-mistake" heading="Errores comunes con siglas y acentos">
+      <p>Siglas largas pegadas sin espacio se interpretan como una sola palabra, y las letras con tilde se conservan tal cual: pasa el texto por Quitar Acentos si tu lenguaje exige ASCII estricto. Explora más utilidades en <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

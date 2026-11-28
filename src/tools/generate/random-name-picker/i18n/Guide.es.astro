@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Pega un nombre por línea y extrae uno o varios ganadores sin repetición. Después de cada sorteo el analizador busca duplicados ignorando mayúsculas y espacios y ofrece limpiarlos en un toque.</p>
+    <a href={toolHref} class="cta-link">Abrir generador -></a>
+  </section>
+  <section id="comas-y-alternativas">
+    <h2>Comas y herramientas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si tu listado viene separado por comas puedes convertirlas en saltos con <a href={toolPathBySlug('find-replace')}>Buscar y Reemplazar</a>, o usar el <a href={toolPathBySlug('random-choice-picker', 'es')}>Selector Aleatorio</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="«Ana» y «ana » cuentan como duplicados">
+      <p>La comprobación de justicia ignora mayúsculas y espacios extras para impedir que la misma persona ocupe dos boletos en el bombo. Más en <a href={categoryPath(category, 'es')}>Generadores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

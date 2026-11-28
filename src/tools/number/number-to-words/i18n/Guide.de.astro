@@ -1,0 +1,46 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const romanGuideHref = guidePathBySlug('roman-numeral-converter', 'de');
+const romanToolHref = toolPathBySlug('roman-numeral-converter', 'de');
+const binaryToolHref = toolPathBySlug('binary-converter', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Ziffern ergeben ausgeschriebene englische Zahlwörter (z. B. <code>4213.75</code> → <code>four thousand two hundred thirteen point seven five</code>), und umgekehrt. Kopierte Währungszeichen bereinigt das Tool auf Wunsch direkt. Siehe auch den Leitfaden für <a href={romanGuideHref}>römische Zahlen</a>.
+    </p>
+    <a href={toolHref} class="cta-link">Zahlen in Wörter umwandeln →</a>
+  </section>
+  <section id="hyphens">
+    <h2>Bindestrich und Short Scale gegen Long Scale <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Nur Zehner-Einer-Paare wie <code>twenty-one</code> erhalten einen Bindestrich. Zudem bedeutet das englische <em>billion</em> auf der Short Scale eine Milliarde (10^9), nicht eine deutsche Billion. Für andere Zahlensysteme nutze den <a href={romanToolHref}>Römische-Zahlen-Konverter</a> oder den <a href={binaryToolHref}>Binär-Konverter</a>.
+    </p>
+  </section>
+</GuideLayout>

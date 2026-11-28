@@ -1,0 +1,63 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const cidrGuideHref = guidePathBySlug('cidr-calculator');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      2進数は各バイトを8個の<code>0</code>と<code>1</code>で表記します。文字 <code>H</code> は <code>01001000</code> になります。テキストを貼れば2進数に、0と1を貼れば元の文字に戻ります。
+    </p>
+    <a href={toolHref} class="cta-link">2進数テキスト変換を使う →</a>
+  </section>
+  <section id="what-is-binary">
+    <h2>2進数 (バイナリ) とは <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      コンピュータは2進法で1バイト (8ビット＝256通り) を扱います。ネットワークアドレスでも使われており、<a href={cidrGuideHref}>CIDRサブネットマスクの2進数表現</a>も同じ考え方です。
+    </p>
+    <ReferenceBlock type="key-idea" heading="1バイト＝8ビット">
+      <p>標準ASCII文字は8桁ごとのきれいなブロックになります。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="multibyte">
+    <h2>複数バイト文字 (日本語・絵文字) <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      日本語のかな漢字や絵文字はUTF-8で3〜4バイト消費するため、1文字で複数の8ビットグループに変換されます。
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="1文字＝1バイトと決めつける">
+      <p>日本語や絵文字は必ずマルチバイトになります。文字数ではなくバイト数で数えてください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="暗号化ではありません">
+      <p>変換はすべてブラウザ内で安全に完結します。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

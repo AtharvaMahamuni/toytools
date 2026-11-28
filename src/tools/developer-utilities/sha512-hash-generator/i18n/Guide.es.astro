@@ -1,0 +1,64 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'es');
+const sha1Href = toolPathBySlug('sha1-hash-generator', 'es');
+const md5Href = toolPathBySlug('md5-hash-generator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-512 pertenece a la familia SHA-2 y produce siempre 128 caracteres hexadecimales (512 bits). En servidores de 64 bits procesa bloques grandes incluso más rápido que SHA-256 y todo corre localmente en tu navegador.
+    </p>
+    <a href={toolHref} class="cta-link">Probar generador SHA-512 →</a>
+  </section>
+  <section id="sha512-vs-sha256">
+    <h2>SHA-512 frente a SHA-256 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Ambos son seguros actualmente: SHA-256 (64 hex) destaca por compatibilidad universal, mientras SHA-512 (128 hex) aprovecha instrucciones de 64 bits en servidores o especificaciones que piden 512 bits.
+    </p>
+    <ReferenceBlock type="note" heading="Unidireccional y determinista">
+      <p>Misma entrada produce siempre idénticos 128 caracteres; nunca puede descifrarse de vuelta.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Usar SHA-512 sin sal ni coste para contraseñas">
+      <p>Por ser velocísimo en GPU, usa bcrypt o Argon2 para credenciales.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Herramientas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={sha256Href}>Generador SHA-256</a>: resumen estándar de 64 hex.</li>
+      <li><a href={sha1Href}>Generador SHA-1</a>: algoritmo heredado de 40 hex.</li>
+      <li><a href={md5Href}>Generador MD5</a>: checksum heredado de 32 hex.</li>
+    </ul>
+  </section>
+</GuideLayout>

@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Der Satzzähler wertet abschließende Satzzeichen (<code>.</code>, <code>!</code>, <code>?</code>) mit nachfolgendem Leerzeichen oder Textende als Grenze und ermittelt zugleich die mittlere Satzlänge.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="fehler">
+    <h2>Abkürzungen & verwandte Metriken <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Punkte in Abkürzungen">
+      <p>Kürzel wie <code>Dr.</code> oder <code>etc.</code> erzeugen mitunter zusätzliche Satzgrenzen. Sieh dir auch <a href={guidePathBySlug('word-counter', 'de')}>Wörterzähler</a> und <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a> an.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

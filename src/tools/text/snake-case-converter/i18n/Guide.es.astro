@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>snake_case convierte todo a minúsculas uniendo palabras con guion bajo (<code>user_profile_image</code>), el formato estándar para Python, SQL y constantes tras pasarlo a mayúsculas.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="python-sql-y-errores">
+    <h2>Python, SQL y errores comunes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Convierte cabeceras CSV o propiedades JSON camelCase en nombres de columna listos para <code>CREATE TABLE</code> sin escribir cada carácter manualmente.</p>
+    <ReferenceBlock type="common-mistake" heading="Tildes y variables .env">
+      <p>Si trabajas con bases de datos ASCII estrictas, limpia tildes previamente. Consulta todas las utilidades en <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

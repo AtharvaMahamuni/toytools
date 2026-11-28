@@ -1,0 +1,46 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const romanGuideHref = guidePathBySlug('roman-numeral-converter', 'es');
+const romanToolHref = toolPathBySlug('roman-numeral-converter', 'es');
+const binaryToolHref = toolPathBySlug('binary-converter', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Escribe dígitos para obtener el número en palabras inglesas (p. ej. <code>4213.75</code> → <code>four thousand two hundred thirteen point seven five</code>), o escribe palabras para recuperar dígitos. Si pegas un importe con <code>$</code> y comas de miles, puedes limpiarlo con un clic. Consulta también nuestra guía para <a href={romanGuideHref}>escribir números romanos</a>.
+    </p>
+    <a href={toolHref} class="cta-link">Convertir número a palabras →</a>
+  </section>
+  <section id="hyphens">
+    <h2>Regla de guiones y escala corta <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      En inglés solo llevan guion las decenas compuestas (<code>twenty-one</code>, <code>ninety-nine</code>). Además, recuerda que en escala corta inglesa un <em>billion</em> equivale a mil millones, mil veces menos que nuestro billón en español. Para otras notaciones consulta el <a href={romanToolHref}>conversor romano</a> o el <a href={binaryToolHref}>conversor binario</a>.
+    </p>
+  </section>
+</GuideLayout>

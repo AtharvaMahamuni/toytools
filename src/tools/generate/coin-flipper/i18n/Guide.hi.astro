@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>प्रत्येक उछाल ब्राउज़र के सुरक्षित Web Crypto स्रोत से बिना किसी पक्षपात के निकाला जाता है। कई उछाल होने पर नीचे सटीक सांख्यिकीय प्रतिशत दिखता है।</p>
+    <a href={toolHref} class="cta-link">जेनरेटर खोलें -></a>
+  </section>
+  <section id="related">
+    <h2>अन्य रैंडम विकल्प <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>अधिक विकल्पों के लिए <a href={toolPathBySlug('dice-roller', 'hi')}>डाइस रोलर</a> या <a href={toolPathBySlug('random-choice-picker', 'hi')}>रैंडम विकल्प चयनकर्ता</a> आज़माएँ।</p>
+    <ReferenceBlock type="common-mistake" heading="गैम्बलर्स फ़ैलेसी (जुआरी का भ्रम)">
+      <p>पिछले 4 परिणाम एक जैसे आने पर भी अगले टॉस में संभावना हमेशा 50-50 ही रहती है। अधिक टूल <a href={categoryPath(category, 'hi')}>जेनरेटर श्रेणी</a> में देखें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

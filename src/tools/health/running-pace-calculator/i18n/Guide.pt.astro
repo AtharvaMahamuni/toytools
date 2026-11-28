@@ -1,0 +1,68 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const hrHref = toolPathBySlug('heart-rate-zone-calculator', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Pace é o tempo por distância (min/km) e velocidade é a distância por tempo (km/h). Por exemplo, 5 km em 25:00 resultam em 5:00/km, 8:03/milha e 12 km/h, gerando ainda previsões para 10K, meia e maratona com o modelo de Riegel (1,06).
+    </p>
+    <a href={toolHref} class="cta-link">Usar calculadora de ritmo →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Pace versus velocidade <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Relógios mostram min/km e esteiras mostram km/h. Para alinhar esses ritmos à sua frequência cardíaca, configure suas faixas na <a href={hrHref}>calculadora de zonas cardíacas</a>.
+    </p>
+  </section>
+  <section id="riegel">
+    <h2>A fórmula de Riegel <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Tempo2 = Tempo1 x (Dist2 / Dist1)^1,06. Como o expoente supera 1, dobrar a distância multiplica o tempo por ~2,08 em vez de 2.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Confiável até 3x a distância base">
+      <p>5K projeta 10K com precisão; para estimar maratona, prefira usar uma prova recente de 10K ou meia maratona.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Exemplos práticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>5 km em 25:00:</strong> 5:00/km (12 km/h) e previsão de 10K perto de 51:50.</p>
+    <p><strong>Meia maratona em 1:45:00:</strong> 4:58/km projeta maratona em torno de 3:38:50.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Projetar maratona direto de 5K">
+      <p>Faltando volume longo específico, o tempo real nos 42 km costuma ficar bem acima da projeção curta.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cálculo local no navegador">
+      <p>Quanto menor o número do pace, mais rápido você está. Nenhum dado sai do aparelho.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

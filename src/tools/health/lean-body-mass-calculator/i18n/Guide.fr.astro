@@ -1,0 +1,67 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      La masse maigre représente le poids hors graisse. À partir de la taille, du poids et du sexe, cet outil affiche Boer, James et Hume ensemble. Pour un homme de 80 kg et 180 cm, Boer donne 61,4 kg, James 62,7 kg et Hume 57,8 kg, montrant qu'aucune équation n'est absolue.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur de masse maigre →</a>
+  </section>
+  <section id="what-lean-body-mass-is">
+    <h2>Ce que mesure la masse maigre <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Elle englobe muscles, squelette, organes et eau. Une balance ordinaire ne sépare pas perte de graisse et fonte musculaire. Ces chiffres restent des estimations statistiques, pas un examen d'impédancemétrie ou DEXA.
+    </p>
+  </section>
+  <section id="boer-james-hume">
+    <h2>Boer, James et Hume en parallèle <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Boer (1984) sert de repère principal. James (1976) intègre le carré du poids rapporté à la taille et Hume (1966) propose un autre ajustement linéaire. Garder les trois visibles évite de figer une seule valeur.
+    </p>
+  </section>
+  <section id="height-in-meters">
+    <h2>Attention aux mètres au lieu des centimètres <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Taper 1,8 au lieu de 180 fausse les calculs. Toute taille inférieure à 50 cm est donc refusée d'emblée avec un message clair.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Taille saisie en mètres">
+      <p>Indiquez toujours la taille en centimètres (180 et non 1,8).</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Usage comme posologie">
+      <p>L'écart pouvant dépasser 7 kg entre Boer et Hume, ces chiffres ne remplacent en aucun cas un calcul médical.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Traitement local">
+      <p>Vos mensurations restent uniquement sur votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

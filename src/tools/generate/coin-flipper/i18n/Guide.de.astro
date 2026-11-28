@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Jeder Wurf zieht gleichverteilt aus der Web Crypto API des Browsers. Bei Serien ab zwei Würfen zeigt der Hinweis exakt, wie häufig ein mindestens so schiefes Ergebnis bei einer echten 50/50-Münze entsteht.</p>
+    <a href={toolHref} class="cta-link">Generator öffnen -></a>
+  </section>
+  <section id="verwandt">
+    <h2>Weitere Zufallstools <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Für mehr als zwei Optionen probiere den <a href={toolPathBySlug('dice-roller', 'de')}>Würfel-Simulator</a> oder den <a href={toolPathBySlug('random-choice-picker', 'de')}>Zufallsauswahl-Generator</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Der Spielerfehlschluss">
+      <p>Die Münze besitzt kein Gedächtnis: Auch nach viermal Kopf stehen die Chancen beim nächsten Wurf exakt 50 zu 50. Alle Tools unter <a href={categoryPath(category, 'de')}>Generatoren</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

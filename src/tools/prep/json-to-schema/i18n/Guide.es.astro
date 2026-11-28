@@ -1,0 +1,52 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Pega un ejemplo JSON y obtén al instante un borrador JSON Schema con los tipos reales observados (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>object</code> y <code>array</code>), sin adivinar formatos ni marcar campos <code>required</code>.
+    </p>
+    <a href={toolHref} class="cta-link">Abrir JSON a JSON Schema →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Cómo funciona <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Los enteros generan <code>integer</code> y los decimales generan <code>number</code>. Un arreglo vacío conserva solo <code>type: array</code> sin inventar <code>items</code>. Úsalo como punto de partida técnico antes de añadir tus propias reglas contractuales.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Asumir que presencia equivale a obligatorio">
+      <p>Que una clave figure en un objeto de prueba no garantiza que siempre exista; define <code>required</code> a mano según tu contrato real.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Esperar formatos semánticos desde un texto">
+      <p>Una cadena sigue siendo simplemente <code>string</code> y todo el proceso permanece en tu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,61 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const htmlGuideHref = guidePathBySlug('html-entity-encoder-decoder', 'de');
+const urlToolHref = toolPathBySlug('url-encoder-decoder', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ROT13 dreht jeden lateinischen Buchstaben um 13 Stellen (<code>A</code> → <code>N</code>, <code>Hello</code> → <code>Uryyb</code>). Zweimal angewendet entsteht wieder das Original; ein Klick genügt für beide Richtungen.
+    </p>
+    <a href={toolHref} class="cta-link">ROT13-Tool starten →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>So funktioniert die Rotation <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Ziffern, Leerzeichen, Satzzeichen und Umlaute bleiben unverändert stehen: <code>Attack at dawn 07:00!</code> wird <code>Nggnpx ng qnja 07:00!</code>.
+    </p>
+  </section>
+  <section id="not-encryption">
+    <h2>Warum ROT13 keine Verschlüsselung ist <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Wie <a href={htmlGuideHref}>HTML-Entity-Maskierung</a> oder der <a href={urlToolHref}>URL-Encoder</a> verändert ROT13 nur die Schreibweise, nicht die Vertraulichkeit.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Tarnung statt Sicherheit">
+      <p>Ideal für Rätselantworten oder Spoiler, ungeeignet für alles Vertrauliche.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Änderung bei Zahlen erwarten">
+      <p>Jahreszahlen oder Codes bleiben im Klartext stehen und können Hinweise verraten.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

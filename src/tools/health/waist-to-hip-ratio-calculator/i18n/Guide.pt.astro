@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const bmiHref = toolPathBySlug('bmi-calculator', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Divida a cintura pelo quadril usando a mesma unidade: 80 cm por 100 cm resulta em 0,80. Para homens o corte OMS 2008 é 0,90 e para mulheres é 0,85.
+    </p>
+    <a href={toolHref} class="cta-link">Usar calculadora cintura-quadril →</a>
+  </section>
+  <section id="what-whr-is">
+    <h2>O que significa a razão <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Compara a concentração de volume abdominal frente ao quadril. 95 cm sobre 100 cm dá 0,95; 32 in sobre 40 in dá 0,80.
+    </p>
+  </section>
+  <section id="not-height">
+    <h2>Diferença para cintura-estatura <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Aqui não pedimos sua altura. Para conferir peso e estatura nas faixas gerais, acesse a <a href={bmiHref}>calculadora de IMC</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Unidades misturadas">
+      <p>Use sempre centímetros nos dois campos ou polegadas nos dois campos para não distorcer a razão.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Privacidade local">
+      <p>Seus dados permanecem no navegador sem qualquer envio externo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

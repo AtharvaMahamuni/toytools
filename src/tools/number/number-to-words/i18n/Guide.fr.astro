@@ -1,0 +1,46 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const romanGuideHref = guidePathBySlug('roman-numeral-converter', 'fr');
+const romanToolHref = toolPathBySlug('roman-numeral-converter', 'fr');
+const binaryToolHref = toolPathBySlug('binary-converter', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Saisissez des chiffres pour obtenir l'écriture anglaise en toutes lettres (<code>4213.75</code> → <code>four thousand two hundred thirteen point seven five</code>), ou inversement. L'outil nettoie aussi devises et virgules en un clic. Voir aussi le guide des <a href={romanGuideHref}>chiffres romains</a>.
+    </p>
+    <a href={toolHref} class="cta-link">Convertir un nombre en lettres →</a>
+  </section>
+  <section id="hyphens">
+    <h2>Traits d'union et échelle courte <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      En anglais, seul le couple dizaine-unité comme <code>twenty-one</code> porte un tiret. Attention aussi : le <em>billion</em> anglais vaut un milliard (10^9). Explorez aussi le <a href={romanToolHref}>convertisseur romain</a> et le <a href={binaryToolHref}>convertisseur binaire</a>.
+    </p>
+  </section>
+</GuideLayout>

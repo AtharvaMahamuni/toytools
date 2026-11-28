@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>A regra de Naegele soma 280 dias (40 semanas) ao primeiro dia da última menstruação para ciclos de 28 dias, ajustando dia a dia conforme a duração do ciclo.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="relacionados">
+    <h2>Outras ferramentas e ultrassom <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Veja também a <a href={toolPathBySlug('date-difference-calculator', 'pt')}>Diferença entre Datas</a> e a <a href={toolPathBySlug('age-calculator', 'pt')}>Calculadora de Idade</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Ultrassom de 1º trimestre tem prioridade">
+      <p>Em ciclos irregulares, a datação por ultrassonografia obstétrica oferece precisão clínica superior. Veja mais em <a href={categoryPath(category, 'pt')}>Saúde e Bem-estar</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

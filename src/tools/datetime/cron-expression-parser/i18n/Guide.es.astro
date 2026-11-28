@@ -1,0 +1,29 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Una línea crontab estándar tiene cinco campos en orden: <code>minuto (0-59)</code>, <code>hora (0-23)</code>, <code>día del mes (1-31)</code>, <code>mes (1-12)</code> y <code>día de la semana (0-6)</code>. Un asterisco significa todos los valores.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="regla-or">
+    <h2>La trampa clásica de día de mes y día de semana <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Lógica OR cuando ambos días tienen filtro">
+      <p>Si defines tanto día del mes como día de la semana (ej. <code>0 0 1 * 1</code>), cron se ejecuta tanto el día 1 de cada mes como todos los lunes. Más utilidades en <a href={categoryPath(category, 'es')}>Fecha y Hora</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

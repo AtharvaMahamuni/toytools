@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>El formato tipo oración pasa el texto a minúsculas y devuelve mayúscula únicamente al comienzo del texto y tras cada <code>.</code>, <code>!</code> o <code>?</code>.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="nombres-propios">
+    <h2>Nombres propios y abreviaturas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Es el estándar recomendado para textos largos, mensajes de interfaz y subtítulos frente a mayúsculas sostenidas.</p>
+    <ReferenceBlock type="common-mistake" heading="Revisa nombres propios tras convertir">
+      <p>La herramienta no distingue marcas o nombres propios ni abreviaturas con punto final: revisa el resultado antes de publicar. Más herramientas en <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

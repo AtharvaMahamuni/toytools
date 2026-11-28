@@ -12,6 +12,10 @@
 
 import type { Generator, GenerationResult, GeneratorOptions, GenerationNote } from '../types';
 import { shuffle } from '../utils';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 const MAX_OPTIONS = 2000;
 const MAX_PICKS = 50;
@@ -55,13 +59,17 @@ export function detectCompound(options: string[]): { parts: string[]; separator:
 }
 
 /** Say that the list is one option pretending to be several, or nothing. */
-export function compoundNote(options: string[]): GenerationNote | undefined {
+export function compoundNote(options: string[], ei: Record<string, any> = {}): GenerationNote | undefined {
   const found = detectCompound(options);
   if (!found) return undefined;
+  const sepMap = (ei.separators ?? {}) as Record<string, string>;
+  const sep = sepMap[found.separator] ?? found.separator;
   return {
-    text: `That is one option with ${found.separator} inside it, so there is nothing here to choose between.`,
+    text: ei.noteCompoundTpl
+      ? tpl(ei.noteCompoundTpl, { separator: sep })
+      : `That is one option with ${sep} inside it, so there is nothing here to choose between.`,
     fix: {
-      label: `Split into ${found.parts.length} options`,
+      label: ei.fixSplitTpl ? tpl(ei.fixSplitTpl, { n: found.parts.length }) : `Split into ${found.parts.length} options`,
       field: 'options',
       value: found.parts.join('\n'),
     },
@@ -106,12 +114,13 @@ export const choicePicker: Generator = {
     },
   ],
   generate(opts: GeneratorOptions): GenerationResult {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const options = parseOptions(String(opts.options ?? ''));
     if (!options.length) {
-      return { ok: false, kind: 'text', error: 'Add at least one option, one per line.' };
+      return { ok: false, kind: 'text', error: ei.errEmpty ?? 'Add at least one option, one per line.' };
     }
 
-    const note = compoundNote(options);
+    const note = compoundNote(options, ei);
     const order = String(opts.mode) === 'order';
     const count = order
       ? options.length
@@ -126,10 +135,10 @@ export const choicePicker: Generator = {
       lines,
       text: lines.join('\n'),
       meta: [
-        { label: 'Options', value: String(options.length) },
+        { label: ei.metaOptions ?? 'Options', value: String(options.length) },
         order
-          ? { label: 'Order', value: 'all shuffled' }
-          : { label: 'Each option', value: `1 in ${options.length}` },
+          ? { label: ei.metaOrder ?? 'Order', value: ei.valAllShuffled ?? 'all shuffled' }
+          : { label: ei.metaEach ?? 'Each option', value: ei.valRatioTpl ? tpl(ei.valRatioTpl, { n: options.length }) : `1 in ${options.length}` },
       ],
       note,
     };

@@ -1,0 +1,63 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const cidrGuideHref = guidePathBySlug('cidr-calculator');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Binário representa cada byte do texto como oito dígitos <code>0</code> e <code>1</code>. A letra <code>H</code> vira <code>01001000</code>. Cole texto para codificar ou bits para decodificar.
+    </p>
+    <a href={toolHref} class="cta-link">Usar conversor de binário →</a>
+  </section>
+  <section id="what-is-binary">
+    <h2>O que é código binário <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Na base 2, oito bits formam um byte capaz de 256 valores. Redes também usam essa representação, como mostrado nas <a href={cidrGuideHref}>máscaras de sub-rede em binário (CIDR)</a>.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Um byte, oito bits">
+      <p>Cada byte ASCII ocupa um bloco exato de oito 0s e 1s.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="multibyte">
+    <h2>Caracteres multibyte em UTF-8 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Acentos e emojis consomem dois a quatro bytes em UTF-8, gerando vários grupos de 8 bits.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Esperar 8 bits por símbolo visual">
+      <p>Somente ASCII usa um byte; conte sempre em bytes UTF-8.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Não é segredo">
+      <p>Tudo roda com privacidade diretamente no seu navegador.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

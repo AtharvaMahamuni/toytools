@@ -1,0 +1,64 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'fr');
+const sha1Href = toolPathBySlug('sha1-hash-generator', 'fr');
+const md5Href = toolPathBySlug('md5-hash-generator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-512 produit une empreinte de 512 bits sur 128 caractères hexadécimaux. Membre robuste de la famille SHA-2, il excelle sur processeurs 64 bits tout en tournant localement dans votre navigateur.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le générateur SHA-512 →</a>
+  </section>
+  <section id="sha512-vs-sha256">
+    <h2>SHA-512 contre SHA-256 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-256 (64 hex) est le choix standard sur le Web ; SHA-512 (128 hex) convient aux architectures 64 bits et cahiers des charges à 512 bits.
+    </p>
+    <ReferenceBlock type="note" heading="128 hex contre 64 hex">
+      <p>Si deux empreintes n'ont pas la même longueur, elles proviennent d'algorithmes distincts.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="SHA-512 sans sel pour les mots de passe">
+      <p>Utilisez Argon2, bcrypt ou scrypt conçus pour résister aux attaques par force brute.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Outils associés <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={sha256Href}>Générateur SHA-256</a> : 64 caractères hex.</li>
+      <li><a href={sha1Href}>Générateur SHA-1</a> : algorithme déprécié (40 hex).</li>
+      <li><a href={md5Href}>Générateur MD5</a> : condensat hérité (32 hex).</li>
+    </ul>
+  </section>
+</GuideLayout>

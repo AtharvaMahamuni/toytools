@@ -83,12 +83,17 @@ function parseField(spec: string, min: number, max: number, names?: Record<strin
 }
 
 /** Parse a 5-field cron expression. Sunday is accepted as either 0 or 7. */
-export function parseCron(expression: string): CronParse {
-  if (typeof expression !== 'string') return { ok: false, error: 'Enter a cron expression.' };
+export function parseCron(expression: string, ei: Record<string, any> = {}): CronParse {
+  const tpl = (s: string, vars: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  if (typeof expression !== 'string') return { ok: false, error: ei.errEmpty ?? 'Enter a cron expression.' };
   const parts = expression.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return { ok: false, error: 'Enter a cron expression.' };
+  if (parts.length === 0) return { ok: false, error: ei.errEmpty ?? 'Enter a cron expression.' };
   if (parts.length !== 5) {
-    return { ok: false, error: `A cron expression has 5 fields; this has ${parts.length}.` };
+    return {
+      ok: false,
+      error: ei.errFieldsTpl ? tpl(ei.errFieldsTpl, { n: parts.length }) : `A cron expression has 5 fields; this has ${parts.length}.`,
+    };
   }
 
   const [minS, hourS, domS, monthS, dowS] = parts;
@@ -99,10 +104,16 @@ export function parseCron(expression: string): CronParse {
   // Accept 7 as Sunday by parsing 0-7 then folding 7 into 0.
   const dowRaw = parseField(dowS, 0, 7, DOW_NAMES);
 
-  const fieldName = ['minute', 'hour', 'day-of-month', 'month', 'day-of-week'];
+  const defaultFields = ['minute', 'hour', 'day-of-month', 'month', 'day-of-week'];
+  const fieldName = Array.isArray(ei.cronFieldNames) && ei.cronFieldNames.length === 5 ? ei.cronFieldNames : defaultFields;
   const results = [minute, hour, dom, month, dowRaw];
   for (let i = 0; i < results.length; i++) {
-    if (results[i] === null) return { ok: false, error: `The ${fieldName[i]} field is not valid.` };
+    if (results[i] === null) {
+      return {
+        ok: false,
+        error: ei.errFieldTpl ? tpl(ei.errFieldTpl, { field: fieldName[i] }) : `The ${fieldName[i]} field is not valid.`,
+      };
+    }
   }
 
   const dow = [...new Set((dowRaw as number[]).map((n) => (n === 7 ? 0 : n)))].sort((a, b) => a - b);
@@ -160,11 +171,11 @@ export function runsPerDay(f: CronFields): number | null {
   return f.minute.length * f.hour.length;
 }
 
-function listPhrase(values: number[], labels: string[]): string {
+function listPhrase(values: number[], labels: string[], andWord = 'and'): string {
   const named = values.map((v) => labels[v]);
   if (named.length === 1) return named[0];
-  if (named.length === 2) return `${named[0]} and ${named[1]}`;
-  return `${named.slice(0, -1).join(', ')}, and ${named[named.length - 1]}`;
+  if (named.length === 2) return `${named[0]} ${andWord} ${named[1]}`;
+  return `${named.slice(0, -1).join(', ')}, ${andWord} ${named[named.length - 1]}`;
 }
 
 /** Is a numeric set a simple arithmetic step from its minimum across the whole range? */
@@ -182,7 +193,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** A plain-English description of the schedule. Pragmatic: neat phrases for common shapes, else a
  * field-by-field sentence. */
-export function describeCron(f: CronFields): string {
+export function describeCron(f: CronFields, ei: Record<string, any> = {}): string {
+  const tpl = (s: string, vars: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
   const everyMinute = f.minute.length === 60;
   const everyHour = f.hour.length === 24;
   const minStep = stepOf(f.minute, 0, 59);
@@ -190,27 +203,40 @@ export function describeCron(f: CronFields): string {
 
   let time: string;
   if (everyMinute && everyHour) {
-    time = 'Every minute';
+    time = ei.cronEveryMinute ?? 'Every minute';
   } else if (minStep !== null && everyHour) {
-    time = `Every ${minStep} minutes`;
+    time = ei.cronEveryMinStepTpl ? tpl(ei.cronEveryMinStepTpl, { step: minStep }) : `Every ${minStep} minutes`;
   } else if (everyMinute && f.hour.length === 1) {
-    time = `Every minute during ${pad2(f.hour[0])}:00`;
+    time = ei.cronEveryMinHourTpl ? tpl(ei.cronEveryMinHourTpl, { hh: pad2(f.hour[0]) }) : `Every minute during ${pad2(f.hour[0])}:00`;
   } else if (hourStep !== null && f.minute.length === 1) {
-    time = `Every ${hourStep} hours at minute ${f.minute[0]}`;
+    time = ei.cronEveryHourStepTpl ? tpl(ei.cronEveryHourStepTpl, { step: hourStep, m: f.minute[0] }) : `Every ${hourStep} hours at minute ${f.minute[0]}`;
   } else if (f.minute.length === 1 && everyHour) {
-    time = `At minute ${f.minute[0]} of every hour`;
+    time = ei.cronAtMinEveryHourTpl ? tpl(ei.cronAtMinEveryHourTpl, { m: f.minute[0] }) : `At minute ${f.minute[0]} of every hour`;
   } else if (f.minute.length === 1 && f.hour.length === 1) {
-    time = `At ${pad2(f.hour[0])}:${pad2(f.minute[0])}`;
+    time = ei.cronAtTimeTpl ? tpl(ei.cronAtTimeTpl, { hh: pad2(f.hour[0]), mm: pad2(f.minute[0]) }) : `At ${pad2(f.hour[0])}:${pad2(f.minute[0])}`;
   } else if (f.hour.length === 1) {
-    time = `At minutes ${f.minute.join(', ')} past ${pad2(f.hour[0])}:00`;
+    time = ei.cronAtMinsPastTpl ? tpl(ei.cronAtMinsPastTpl, { mins: f.minute.join(', '), hh: pad2(f.hour[0]) }) : `At minutes ${f.minute.join(', ')} past ${pad2(f.hour[0])}:00`;
   } else {
-    time = `At minute ${f.minute.join(',')} of hour ${f.hour.join(',')}`;
+    time = ei.cronAtMinHourTpl ? tpl(ei.cronAtMinHourTpl, { mins: f.minute.join(','), hours: f.hour.join(',') }) : `At minute ${f.minute.join(',')} of hour ${f.hour.join(',')}`;
   }
 
+  const dowLabels = Array.isArray(ei.weekdays) && ei.weekdays.length === 7 ? ei.weekdays : DOW_LABELS;
+  const monthLabels = Array.isArray(ei.months) && ei.months.length === 12 ? ei.months : MONTH_LABELS;
+  const andWord = ei.wordAnd ?? 'and';
+
   const quals: string[] = [];
-  if (!f.dowStar) quals.push(`on ${listPhrase(f.dow, DOW_LABELS)}`);
-  if (!f.domStar) quals.push(`on day ${f.dom.join(', ')} of the month`);
-  if (f.month.length !== 12) quals.push(`in ${listPhrase(f.month.map((m) => m - 1), MONTH_LABELS)}`);
+  if (!f.dowStar) {
+    const list = listPhrase(f.dow, dowLabels, andWord);
+    quals.push(ei.cronOnDowTpl ? tpl(ei.cronOnDowTpl, { list }) : `on ${list}`);
+  }
+  if (!f.domStar) {
+    const list = f.dom.join(', ');
+    quals.push(ei.cronOnDomTpl ? tpl(ei.cronOnDomTpl, { list }) : `on day ${list} of the month`);
+  }
+  if (f.month.length !== 12) {
+    const list = listPhrase(f.month.map((m) => m - 1), monthLabels, andWord);
+    quals.push(ei.cronInMonthTpl ? tpl(ei.cronInMonthTpl, { list }) : `in ${list}`);
+  }
 
   return quals.length ? `${time} ${quals.join(', ')}` : time;
 }

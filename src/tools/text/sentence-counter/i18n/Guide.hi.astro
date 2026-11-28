@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>वाक्य काउंटर हर अंतिम चिह्न (<code>.</code>, <code>!</code>, <code>?</code>) के बाद आने वाले स्पेस या अंत से वाक्य गिनता है और प्रति वाक्य औसत शब्दों की गणना करता है।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="notes">
+    <h2>संक्षिप्त रूप और अन्य टूल्स <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="संक्षिप्त रूप (Dr., etc.) संख्या बढ़ा सकते हैं">
+      <p>बिंदु वाले संक्षिप्त रूपों को कई बार सिस्टम वाक्य का अंत समझ लेता है। साथ ही <a href={guidePathBySlug('word-counter', 'hi')}>शब्द काउंटर</a> और <a href={categoryPath(category, 'hi')}>टेक्स्ट यूटिलिटीज</a> देखें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

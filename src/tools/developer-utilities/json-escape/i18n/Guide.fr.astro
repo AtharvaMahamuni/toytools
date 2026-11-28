@@ -1,0 +1,57 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      L'échappement JSON remplace guillemets, antislashs et retours par <code>\"</code>, <code>\\</code> et <code>\n</code> afin que votre texte s'intègre proprement dans un document JSON conforme RFC 8259.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer JSON Escape / Unescape →</a>
+  </section>
+  <section id="which-characters">
+    <h2>Caractères obligatoires <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Seuls <code>"</code>, <code>\</code> et les contrôles U+0000 à U+001F (<code>\b \f \n \r \t</code>, <code>\uXXXX</code>) exigent un antislash ; U+2028/U+2029 sont aussi protégés pour JavaScript.
+    </p>
+  </section>
+  <section id="examples">
+    <h2>Exemples <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>Chemin Windows :</strong> <code>C:\temp\new</code> devient <code>C:\\temp\\new</code>.</p>
+    <p><strong>JSON imbriqué :</strong> <code>{'{"a": "b"}'}</code> produit <code>{'{\"a\": \"b\"}'}</code>.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Double échappement">
+      <p>Des séries <code>\\\\</code> indiquent deux passes ; déséchappez une fois.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Sans guillemets externes">
+      <p>Collez directement entre les guillemets de votre fichier ; tout reste dans votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

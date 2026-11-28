@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const accentsGuideHref = guidePathBySlug('remove-accents', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Punycode traduce nombres de dominio en cualquier idioma al alfabeto ASCII que admite el DNS: <code>münchen.de</code> pasa a <code>xn--mnchen-3ya.de</code> y se revierte al instante.
+    </p>
+    <a href={toolHref} class="cta-link">Probar conversor Punycode →</a>
+  </section>
+  <section id="per-label">
+    <h2>Se aplica por etiqueta, no a toda la URL <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Cada parte separada por puntos se procesa aparte. En <code>café.example.com</code> solo cambia <code>café</code> a <code>xn--caf-dma</code>. Si necesitas limpiar nombres o usuarios sin mantener tildes, puedes <a href={accentsGuideHref}>eliminar los acentos directamente</a>.
+    </p>
+  </section>
+  <section id="security">
+    <h2>Dominios homógrafos y suplantación <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Decodificar dominios sospechosos con <code>xn--</code> expone caracteres cirílicos o griegos disfrazados de letras latinas como en ataques phishing.
+    </p>
+    <ReferenceBlock type="note" heading="Solo en tu navegador">
+      <p>Todo se procesa localmente sin enviar URLs ni consultas externas.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,61 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const htmlGuideHref = guidePathBySlug('html-entity-encoder-decoder', 'hi');
+const urlToolHref = toolPathBySlug('url-encoder-decoder', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ROT13 हर लैटिन अक्षर को 13 स्थान खिसकाता है (<code>A</code> → <code>N</code>, <code>Hello</code> → <code>Uryyb</code>)। दो बार चलाने पर मूल पाठ वापस मिलता है, इसलिए एक ही पास दोनों दिशाएं पूरी करता है।
+    </p>
+    <a href={toolHref} class="cta-link">ROT13 टूल आज़माएं →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>यह कैसे काम करता है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      अंक, स्पेस, विराम चिह्न और गैर-लैटिन अक्षर नहीं बदलते: <code>Attack at dawn 07:00!</code> बन जाता है <code>Nggnpx ng qnja 07:00!</code>।
+    </p>
+  </section>
+  <section id="not-encryption">
+    <h2>ROT13 सुरक्षा क्यों नहीं है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      <a href={htmlGuideHref}>HTML एस्केपिंग</a> या <a href={urlToolHref}>URL एन्कोडिंग</a> की तरह यह केवल लिखने का तरीका बदलता है, गोपनीयता नहीं देता।
+    </p>
+    <ReferenceBlock type="key-idea" heading="सुरक्षा नहीं, केवल आवरण">
+      <p>स्पॉइलर या उत्तर छिपाने के लिए उपयोगी; पासवर्ड या गोपनीय डेटा के लिए अनुपयुक्त।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="अंकों के बदलने की उम्मीद करना">
+      <p>तारीखें और नंबर बिना बदले सीधे पढ़े जा सकते हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

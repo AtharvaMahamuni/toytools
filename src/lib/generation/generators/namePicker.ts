@@ -11,6 +11,10 @@
 
 import type { Generator, GenerationResult, GeneratorOptions, GenerationNote } from '../types';
 import { shuffle } from '../utils';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 const MAX_NAMES = 2000;
 const MAX_PICKS = 100;
@@ -55,21 +59,30 @@ export function findDuplicates(names: string[]): DuplicateReport {
 }
 
 /** Say who the list is quietly favouring, or nothing when it favours nobody. */
-export function duplicateNote(names: string[]): GenerationNote | undefined {
+export function duplicateNote(names: string[], ei: Record<string, any> = {}): GenerationNote | undefined {
   const { repeats, extra, deduped } = findDuplicates(names);
   if (!repeats.length) return undefined;
 
   const top = repeats[0];
   const others = repeats.length - 1;
-  const who =
-    others === 0
-      ? `${top.name} is on the list ${top.count} times`
-      : `${top.name} is on the list ${top.count} times, and ${others} other ${others === 1 ? 'name is' : 'names are'} repeated too`;
+  let text: string;
+  if (others === 0) {
+    text = ei.noteDupSingleTpl
+      ? tpl(ei.noteDupSingleTpl, { name: top.name, count: top.count, total: names.length })
+      : `${top.name} is on the list ${top.count} times, so ${top.name} has ${top.count} chances in ${names.length} while everyone else has 1.`;
+  } else {
+    const key = others === 1 ? 'noteDupManyOneTpl' : 'noteDupManyOtherTpl';
+    text = ei[key]
+      ? tpl(ei[key], { name: top.name, count: top.count, others, total: names.length })
+      : `${top.name} is on the list ${top.count} times, and ${others} other ${others === 1 ? 'name is' : 'names are'} repeated too, so ${top.name} has ${top.count} chances in ${names.length} while everyone else has 1.`;
+  }
 
   return {
-    text: `${who}, so ${top.name} has ${top.count} chances in ${names.length} while everyone else has 1.`,
+    text,
     fix: {
-      label: extra === 1 ? 'Remove 1 duplicate' : `Remove ${extra} duplicates`,
+      label: extra === 1
+        ? (ei.fixDupOne ?? 'Remove 1 duplicate')
+        : (ei.fixDupManyTpl ? tpl(ei.fixDupManyTpl, { n: extra }) : `Remove ${extra} duplicates`),
       field: 'names',
       value: deduped.join('\n'),
     },
@@ -110,9 +123,10 @@ export const namePicker: Generator = {
     },
   ],
   generate(opts: GeneratorOptions): GenerationResult {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const names = parseNames(String(opts.names ?? ''));
     if (!names.length) {
-      return { ok: false, kind: 'text', error: 'Add at least one name, one per line.' };
+      return { ok: false, kind: 'text', error: ei.errEmpty ?? 'Add at least one name, one per line.' };
     }
 
     const unique = opts.unique !== false;
@@ -130,12 +144,15 @@ export const namePicker: Generator = {
     const lines = count === 1 ? picks : picks.map((n, i) => `${i + 1}. ${n}`);
 
     const meta = [
-      { label: 'Names', value: String(names.length) },
-      { label: 'Picked', value: String(count) },
-      { label: 'Each name', value: `1 in ${names.length}` },
+      { label: ei.metaNames ?? 'Names', value: String(names.length) },
+      { label: ei.metaPicked ?? 'Picked', value: String(count) },
+      { label: ei.metaEach ?? 'Each name', value: ei.valRatioTpl ? tpl(ei.valRatioTpl, { n: names.length }) : `1 in ${names.length}` },
     ];
     if (unique && requested > names.length) {
-      meta.push({ label: 'Capped', value: `list holds ${names.length}` });
+      meta.push({
+        label: ei.metaCapped ?? 'Capped',
+        value: ei.valHoldsTpl ? tpl(ei.valHoldsTpl, { n: names.length }) : `list holds ${names.length}`,
+      });
     }
 
     return {
@@ -144,7 +161,7 @@ export const namePicker: Generator = {
       lines,
       text: lines.join('\n'),
       meta,
-      note: duplicateNote(names),
+      note: duplicateNote(names, ei),
     };
   },
 };

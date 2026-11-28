@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Supprimer les Accents emploie la forme Unicode <code>NFD</code> pour dissocier chaque accent ou cédille de sa lettre de base et ne supprimer que le diacritique.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="limites">
+    <h2>Cas particuliers (ß, ø, æ) et Slugify <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Pour obtenir un identifiant URL en minuscules à tirets, passez à <a href={guidePathBySlug('slugify-text', 'fr')}>Générateur de Slugs</a>. Tous les outils sont dans <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Lettres non décomposables">
+      <p>Des caractères comme <code>ß</code>, <code>ø</code>, <code>æ</code> ou <code>ł</code> ne possèdent pas de diacritique combinable séparable en NFD et demeurent intacts.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

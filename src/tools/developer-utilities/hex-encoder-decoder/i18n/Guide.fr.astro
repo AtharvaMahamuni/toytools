@@ -1,0 +1,70 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const b64Href = toolPathBySlug('base64-encoder-decoder', 'fr');
+const urlHref = toolPathBySlug('url-encoder-decoder', 'fr');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      L'hexadécimal écrit chaque octet en deux caractères 0-9 et A-F : <code>Hello</code> donne <code>48 65 6c 6c 6f</code>. L'encodage comme le décodage s'exécutent instantanément sur votre navigateur.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer l'encodeur Hex →</a>
+  </section>
+  <section id="what-is-hex-encoding">
+    <h2>À quoi sert l'hexadécimal <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Quatre fois plus court que le binaire, il rend visibles les 256 valeurs d'octet (de <code>00</code> à <code>FF</code>) pour analyser paquets, couleurs CSS ou hachages.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Un format d'affichage, pas un coffre">
+      <p>L'hexadécimal n'apporte aucune sécurité ; utilisez un chiffrement tel qu'AES pour vos secrets.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="how-it-works">
+    <h2>Comment les octets deviennent de l'hex <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ASCII "A" (65) = 4 x 16 + 1 donne <code>41</code>. Les caractères hors ASCII occupent 2 à 4 octets UTF-8, soit 4 à 8 chiffres hex.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Nombre impair de chiffres hex">
+      <p>Chaque octet exige deux chiffres : écrivez <code>09</code> et jamais <code>9</code> seul.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Outils liés <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={b64Href}>Encodeur Base64</a> : encodage plus compact pour le transport.</li>
+      <li><a href={urlHref}>Encodeur URL</a> : encodage pourcent utilisant des paires hex.</li>
+      <li><a href={sha256Href}>Générateur SHA-256</a> : produit 64 chiffres hexadécimaux.</li>
+    </ul>
+  </section>
+</GuideLayout>

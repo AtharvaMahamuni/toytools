@@ -1,0 +1,67 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Magermasse bezeichnet dein Körpergewicht ohne Fettanteil. Der Rechner zeigt Boer, James und Hume gleichzeitig an. Bei einem Mann mit 80 kg und 180 cm liefert Boer 61,4 kg, James 62,7 kg und Hume 57,8 kg, sodass die Spanne sofort erkennbar bleibt.
+    </p>
+    <a href={toolHref} class="cta-link">Magermasse-Rechner starten →</a>
+  </section>
+  <section id="what-lean-body-mass-is">
+    <h2>Was Magermasse umfasst <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Zur Magermasse zählen Muskeln, Knochen, Organe und Körperwasser. Eine Personenwaage unterscheidet Muskel- und Fettverlust nicht. Diese Schätzungen geben lediglich einen Orientierungsrahmen ohne Körperanalyse-Scan.
+    </p>
+  </section>
+  <section id="boer-james-hume">
+    <h2>Boer, James und Hume im Vergleich <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Boer (1984) bildet den Hauptwert. James (1976) quadriert das Verhältnis von Gewicht zu Größe in Zentimetern, Hume (1966) nutzt ein älteres lineares Modell. Durch den direkten Vergleich fällt eine große Spanne sofort auf.
+    </p>
+  </section>
+  <section id="height-in-meters">
+    <h2>Warum Zentimeter Pflicht sind <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Eine Eingabe wie 1,8 statt 180 zerstört alle drei Formeln. Werte unter 50 cm werden daher automatisch abgelehnt, damit keine unsinnigen Zahlen ausgegeben werden.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Größe in Metern">
+      <p>1,8 m statt 180 cm führt zu völlig falschen Ergebnissen. Größe immer in vollen Zentimetern eintragen.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Als Dosierung nutzen">
+      <p>Boer und Hume können über 7 kg auseinanderliegen; diese Schätzungen ersetzen niemals medizinische Dosierprotokolle.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Direkt auf deinem Gerät">
+      <p>Alle Berechnungen finden lokal im Browser statt und verlassen dein Gerät nicht.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

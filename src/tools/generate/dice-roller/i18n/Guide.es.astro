@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Escribe notación estándar como <code>2d6</code>, <code>d20</code> o <code>4d8+3</code>: el primer número indica cuántos dados, el segundo las caras y el sufijo el modificador al total.</p>
+    <a href={toolHref} class="cta-link">Abrir generador -></a>
+  </section>
+  <section id="comparativa">
+    <h2>2d6 frente a 1d12 y herramientas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si solo necesitas elegir entre opciones o monedas prueba <a href={toolPathBySlug('coin-flipper', 'es')}>Cara o Cruz</a> o <a href={toolPathBySlug('random-choice-picker', 'es')}>Selector Aleatorio</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Misma amplitud no significa misma probabilidad">
+      <p>1d12 da exactamente 1 entre 12 al 12 y al 7; 2d6 da seis veces más sietes que doces. Consulta <a href={categoryPath(category, 'es')}>Generadores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

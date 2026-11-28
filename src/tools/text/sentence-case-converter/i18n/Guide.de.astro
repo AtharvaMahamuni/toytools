@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Die Satzschreibweise setzt alles auf Kleinbuchstaben herab und kapitalisiert den ersten Buchstaben nach jedem Satzende (<code>.</code>, <code>!</code>, <code>?</code>).</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="besonderheiten">
+    <h2>Eigennamen & UI-Texte <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Perfekt, um versehentliche CAPS-LOCK-Absätze zu retten oder englische Interface-Copy zu glätten.</p>
+    <ReferenceBlock type="common-mistake" heading="Kein Wörterbuch für Namen und Substantive">
+      <p>Deutsche Substantive sowie Eigennamen müssen nach diesem ersten Bereinigungsschritt manuell großgesetzt werden. Alle Tools unter <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

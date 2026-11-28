@@ -1,0 +1,61 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const htmlGuideHref = guidePathBySlug('html-entity-encoder-decoder', 'fr');
+const urlToolHref = toolPathBySlug('url-encoder-decoder', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ROT13 décale chaque lettre latine de 13 rangs (<code>A</code> → <code>N</code>, <code>Hello</code> → <code>Uryyb</code>). Le passer deux fois restitue l'original, donc un seul passage suffit.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer l'outil ROT13 →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Fonctionnement <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Chiffres, ponctuation, espaces et accents restent inchangés : <code>Attack at dawn 07:00!</code> devient <code>Nggnpx ng qnja 07:00!</code>.
+    </p>
+  </section>
+  <section id="not-encryption">
+    <h2>Pourquoi ROT13 n'est pas sécurisé <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Comme <a href={htmlGuideHref}>l'échappement HTML</a> ou le <a href={urlToolHref}>codage URL</a>, ROT13 change uniquement l'écriture sans verrouiller l'accès.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Obfuscation, pas confidentialité">
+      <p>Idéal pour ne pas gâcher une réponse, inutile pour protéger des secrets.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Croire que les chiffres bougent">
+      <p>Les dates et nombres restent lisibles en clair au milieu du texte pivoté.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

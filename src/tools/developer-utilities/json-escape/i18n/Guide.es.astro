@@ -1,0 +1,57 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Escapar JSON reemplaza comillas dobles, barras invertidas y saltos de línea por <code>\"</code>, <code>\\</code> y <code>\n</code> para que encajen dentro de un string JSON válido sin romper el parser.
+    </p>
+    <a href={toolHref} class="cta-link">Probar JSON Escape / Unescape →</a>
+  </section>
+  <section id="which-characters">
+    <h2>Caracteres obligatorios en RFC 8259 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Debes escapar la comilla doble <code>"</code>, la barra <code>\</code> y los controles U+0000 a U+001F (<code>\b \f \n \r \t</code> o <code>\uXXXX</code>). La herramienta también escapa U+2028/U+2029 para compatibilidad segura en JavaScript.
+    </p>
+  </section>
+  <section id="examples">
+    <h2>Ejemplos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>Rutas de Windows:</strong> <code>C:\temp\new</code> pasa a <code>C:\\temp\\new</code> para que <code>\t</code> y <code>\n</code> no se malinterpreten.</p>
+    <p><strong>JSON anidado:</strong> <code>{'{"a": "b"}'}</code> escapado queda <code>{'{\"a\": \"b\"}'}</code>.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Escapar dos veces">
+      <p>Si ves <code>\\\\</code> repetidas, aplicaste una capa extra; desescapa una vez para recuperar el original.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Sin comillas exteriores">
+      <p>La salida es el cuerpo interno para pegar entre tus comillas existentes. Todo queda en tu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

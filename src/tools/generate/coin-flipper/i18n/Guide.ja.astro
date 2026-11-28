@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Web Crypto APIを用いて完全に独立した公平なコイントスを実行します。複数回投げた際は、同じくらい偏った結果が統計上何%で起こるかをリアルタイムに表示します。</p>
+    <a href={toolHref} class="cta-link">ジェネレーターを開く -></a>
+  </section>
+  <section id="related">
+    <h2>関連のランダム抽選ツール <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>3通り以上の選択肢には<a href={toolPathBySlug('dice-roller', 'ja')}>サイコロツール</a>や<a href={toolPathBySlug('random-choice-picker', 'ja')}>ランダム選択ツール</a>も使えます。</p>
+    <ReferenceBlock type="common-mistake" heading="ギャンブラーの誤謬に注意">
+      <p>前に何度同じ面が続いても次の1回は毎回50%です。その他のツールは<a href={categoryPath(category, 'ja')}>ジェネレーター一覧</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

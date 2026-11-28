@@ -1,0 +1,70 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const b64Href = toolPathBySlug('base64-encoder-decoder', 'es');
+const urlHref = toolPathBySlug('url-encoder-decoder', 'es');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      La codificación hexadecimal convierte cada byte en dos dígitos de 0-9 y A-F. Así, <code>Hello</code> pasa a <code>48 65 6c 6c 6f</code>. Funciona en ambos sentidos al instante dentro de tu navegador.
+    </p>
+    <a href={toolHref} class="cta-link">Probar codificador y decodificador Hex →</a>
+  </section>
+  <section id="what-is-hex-encoding">
+    <h2>Qué es la codificación hexadecimal <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Trabaja en base 16 para hacer visibles bytes de 0 a 255 sin caracteres invisibles. Es cuatro veces más compacto que escribir ocho bits en binario y se usa en colores CSS, volcados de paquetes y hashes criptográficos.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Hex es formato visual, no protección">
+      <p>Cualquiera puede revertir una cadena hex al instante; no reemplaza el cifrado real.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="how-it-works">
+    <h2>Cómo se representan los bytes en hex <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      La "A" vale 65 en decimal: 4 x 16 + 1 = <code>41</code>. Al decodificar, cada par vuelve a su byte UTF-8. Caracteres ASCII usan 2 dígitos y emojis usan hasta 8 dígitos.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Número impar de dígitos hex">
+      <p>Cada byte requiere dos dígitos; un valor como 9 debe escribirse <code>09</code>.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Herramientas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={b64Href}>Codificador Base64</a>: más compacto para transportar datos binarios.</li>
+      <li><a href={urlHref}>Codificador URL</a>: codificación porcentual usando pares hex tras %.</li>
+      <li><a href={sha256Href}>Generador SHA-256</a>: devuelve resúmenes de 64 dígitos hex.</li>
+    </ul>
+  </section>
+</GuideLayout>

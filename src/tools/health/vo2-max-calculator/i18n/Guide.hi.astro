@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const zonesHref = toolPathBySlug('heart-rate-zone-calculator', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      12-मिनट की दूरी या उम्र और रेस्टिंग पल्स भरें। 2.4 किमी की दौड़ कूपर अनुमान से 42.4 ml/kg/min देती है। दोनों भरने पर प्रत्येक कार्ड अपनी अलग पहचान बनाए रखता है।
+    </p>
+    <a href={toolHref} class="cta-link">VO2 मैक्स कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="what-vo2-is">
+    <h2>VO2 मैक्स क्या है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      यह कठिन अभ्यास के समय प्रति किलो ऑक्सीजन उपयोग बताता है। कूपर (1968) दौड़ मीटर का उपयोग करता है जबकि उथ (2004) तनाका मैक्स HR बटा रेस्टिंग पल्स लेता है।
+    </p>
+  </section>
+  <section id="two-methods">
+    <h2>कूपर टेस्ट बनाम रेस्टिंग पल्स <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      30 वर्ष और 60 bpm पर उथ 47.7 देता है जबकि 2.4 किमी कूपर 42.4 देता है; दोनों अलग प्रकार की माप हैं।
+    </p>
+  </section>
+  <section id="not-fitness-age">
+    <h2>फिटनेस उम्र की गणना नहीं <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      यह पेज फिटनेस आयु नहीं गिनता। उम्र के अनुसार ट्रेनिंग ज़ोन जानने के लिए <a href={zonesHref}>हार्ट रेट ज़ोन कैलकुलेटर</a> देखें।
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="किलोमीटर बॉक्स में मीटर लिखना">
+      <p>2400 जैसी संख्या अस्वीकृत कर दी जाती है; 2.4 किमी दर्ज करें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="डिवाइस पर सुरक्षित">
+      <p>सारा डेटा आपके ब्राउज़र में ही रहता है।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

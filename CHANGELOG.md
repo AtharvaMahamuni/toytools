@@ -2,6 +2,14 @@
 
 All notable changes to ToyTools are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [alpha-v16.0] - 2026-11-28
+
+### Added
+
+- **Multilingual support Phase 4: 6 languages (`/es/`, `/de/`, `/fr/`, `/ja/`, `/pt/`, `/hi/`) expanded from 60 to 100 flagship tools (~2,048 static HTML pages).**
+  - Localized 40 additional flagship tools across Text Cleanup & Case, Finance/Family DateTime, Cron & Generators, Health & Fitness (completing 100% of `WellnessWidget` tools), Encoding/Hashing, Number Words, and JSON Schema (`camel-case-converter`, `kebab-case-converter`, `snake-case-converter`, `sentence-case-converter`, `trim-text`, `remove-blank-lines`, `normalize-whitespace`, `remove-line-breaks`, `remove-tabs`, `remove-accents`, `remove-emoji`, `paragraph-counter`, `sentence-counter`, `emergency-fund-calculator`, `rule-of-72-calculator`, `ovulation-calculator`, `pregnancy-due-date-calculator`, `cron-expression-parser`, `coin-flipper`, `dice-roller`, `random-choice-picker`, `random-name-picker`, `random-string-generator`, `heart-rate-zone-calculator`, `lean-body-mass-calculator`, `one-rep-max-calculator`, `running-pace-calculator`, `vo2-max-calculator`, `waist-to-hip-ratio-calculator`, `body-surface-area-calculator`, `binary-text-converter`, `hex-encoder-decoder`, `rot13-encoder-decoder`, `punycode-converter`, `json-escape`, `sha1-hash-generator`, `sha512-hash-generator`, `crc32-hash-generator`, `number-to-words`, `json-to-schema`; 240 `.ts` tool packs + 234 full `Guide.*.astro` pages).
+  - Wired `#tt-i18n` localization across `src/lib/text/notice.ts`, `finance`, `datetime` (ovulation, pregnancy, cron), `generation` (`coinFlip`, `dice`, `choicePicker`, `namePicker`, `randomString`), all remaining `wellness` calculators, and `encoding` (`binary`, `hex`, `rot13`, `punycode`, `jsonEscape`, `numberWords`).
+
 ## [alpha-v15.0] - 2026-11-28
 
 ### Added
