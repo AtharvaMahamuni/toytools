@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>段落数カウンターは完全な空行（Enter 2回分）を境界としてテキストを分割し、連続したまとまりを1段落として計上します。連続した空行も1つの区切りとして扱われます。</p>
+    <a href={toolHref} class="cta-link">ツールを開く -></a>
+  </section>
+  <section id="word-paste">
+    <h2>Word貼り付け時の注意・関連指標 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="単一改行と空行の違いに注意">
+      <p>Wordの改行が1行改行として貼り付くと複数段落が1つに合算されます。<a href={guidePathBySlug('word-counter', 'ja')}>単語数カウンター</a>や<a href={categoryPath(category, 'ja')}>テキストツール一覧</a>もご活用ください。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

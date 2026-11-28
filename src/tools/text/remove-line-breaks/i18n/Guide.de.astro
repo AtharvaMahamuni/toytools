@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Zeilenumbrüche entfernen ersetzt jeden LF/CRLF-Umbruch samt Rand-Leerzeichen durch genau ein Leerzeichen und verwandelt zerrissene PDF-Absätze in glatten Fließtext.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="vergleich">
+    <h2>Abgrenzung zu Leerzeilen entfernen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Wenn jede Zeile weiterhin auf ihrer eigenen Zeile bleiben soll und nur leere Reihen wegfallen müssen, wechsle zu <a href={toolPathBySlug('remove-blank-lines', 'de')}>Leerzeilen entfernen</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="PDF-Silbentrennung prüfen">
+      <p>Bei PDFs mit Silbentrennung am Zeilenende bleibt der Trennstrich vor dem neuen Leerzeichen stehen und kann per Suchen & Ersetzen bereinigt werden. Übersicht unter <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

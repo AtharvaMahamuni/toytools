@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>kebab-case setzt alles klein und verbindet Wörter per Bindestrich (<code>user-profile-image</code>). Ideal für CSS, HTML, CLI-Flags und Dateinamen.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="einsatz">
+    <h2>Verwendung & Grenzen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>In Code-Variablen gilt der Bindestrich meist als Minuszeichen, dort greifen camelCase oder snake_case.</p>
+    <ReferenceBlock type="common-mistake" heading="Umlaute bleiben bestehen">
+      <p>Für reine ASCII-URLs nutze Akzente entfernen oder den Slugifier. Übersicht unter <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

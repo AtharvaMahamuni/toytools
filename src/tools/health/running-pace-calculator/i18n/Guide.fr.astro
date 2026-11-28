@@ -1,0 +1,68 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const hrHref = toolPathBySlug('heart-rate-zone-calculator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      L'allure exprime le temps par unité de distance (min/km), la vitesse la distance par heure (km/h). Par exemple, 5 km en 25:00 donnent 5:00/km, 8:03/mile et 12 km/h. L'exposant 1,06 de Riegel projette aussi vos temps sur 10 km, semi-marathon et marathon.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur d'allure →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Allure et vitesse <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Les coureurs lisent leur montre en min/km tandis que le tapis affiche des km/h. Pour associer chaque allure à l'intensité cardiaque, consultez le <a href={hrHref}>calculateur de zones cardiaques</a>.
+    </p>
+  </section>
+  <section id="riegel">
+    <h2>La formule de Riegel <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Temps2 = Temps1 x (Dist2 / Dist1)^1,06. Doubler la distance multiplie donc le chrono par environ 2,08 plutôt que 2.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Fiable jusqu'à 3 fois la distance">
+      <p>Un 5 km prédit très bien un 10 km ; pour estimer un marathon, appuyez-vous de préférence sur un 10 km ou un semi-marathon.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Exemples <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>5 km en 25:00 :</strong> 5:00/km (12 km/h) et une projection d'environ 51:50 sur 10 km.</p>
+    <p><strong>Semi-marathon en 1:45:00 :</strong> 4:58/km projette le marathon autour de 3:38:50.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Projeter un marathon depuis un 5 km">
+      <p>L'endurance spécifique des 42 km ne se déduit pas d'un effort court de 20 à 25 minutes.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Calcul privé local">
+      <p>Plus l'allure chiffrée baisse, plus vous courez vite. Tout reste traité dans votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

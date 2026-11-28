@@ -7,6 +7,7 @@
 
 import type { Generator, GenerationResult, GeneratorOptions } from '../types';
 import { secureInt, entropyBits, strengthFromEntropy } from '../utils';
+import { readClientI18n } from '@lib/i18n/client';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
@@ -49,6 +50,7 @@ export const randomString: Generator = {
     },
   ],
   generate(opts: GeneratorOptions): GenerationResult {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const length = Math.max(1, Math.min(256, Math.round(Number(opts.length) || 24)));
     const custom = typeof opts.custom === 'string' ? dedupe(opts.custom.trim()) : '';
 
@@ -61,7 +63,7 @@ export const randomString: Generator = {
       if (bool(opts.symbols, false)) sets += SYMBOLS;
       pool = sets;
     }
-    if (!pool) return { ok: false, kind: 'text', error: 'Enable a character set or enter a custom one.' };
+    if (!pool) return { ok: false, kind: 'text', error: ei.errNoSet ?? 'Enable a character set or enter a custom one.' };
 
     const poolArr = [...pool];
     let out = '';
@@ -74,9 +76,9 @@ export const randomString: Generator = {
       text: out,
       strength: strengthFromEntropy(bits),
       meta: [
-        { label: 'Entropy', value: `${bits} bits` },
-        { label: 'Length', value: String(length) },
-        { label: 'Pool', value: `${poolArr.length} chars` },
+        { label: ei.metaEntropy ?? 'Entropy', value: ei.bitsTpl ? String(ei.bitsTpl).replace('{bits}', String(bits)) : `${bits} bits` },
+        { label: ei.metaLength ?? 'Length', value: String(length) },
+        { label: ei.metaPool ?? 'Pool', value: ei.charsTpl ? String(ei.charsTpl).replace('{n}', String(poolArr.length)) : `${poolArr.length} chars` },
       ],
     };
   },

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Remover Tabulações converte cada caractere <code>\t</code> (U+0009) em um espaço simples sem colar palavras nem alterar quebras de linha.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="ajustes">
+    <h2>Espaços duplos e recuo de código <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Caso um espaço prévio se junte ao espaço recém-criado, finalize em <a href={toolPathBySlug('remove-extra-spaces', 'pt')}>Remover Espaços Extras</a>. Explore outros em <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="1 tab = 1 espaço">
+      <p>Para converter indentação de código em 2 ou 4 espaços por nível, use o recurso nativo do seu editor.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

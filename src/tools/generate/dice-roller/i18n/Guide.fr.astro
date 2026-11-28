@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Utilisez la syntaxe classique (<code>2d6</code>, <code>d20</code>, <code>4d8+3</code>). Le nombre avant le <code>d</code> donne les dés, celui d’après les faces, suivi du bonus global.</p>
+    <a href={toolHref} class="cta-link">Ouvrir le générateur -></a>
+  </section>
+  <section id="comparaison">
+    <h2>2d6 vs 1d12 et outils voisins <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Retrouvez aussi <a href={toolPathBySlug('coin-flipper', 'fr')}>Pile ou Face</a> et le <a href={toolPathBySlug('random-choice-picker', 'fr')}>Sélecteur Aléatoire</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Même plafond, distribution différente">
+      <p>Avec 1d12 chaque chiffre sort à 8,3 %, tandis qu’avec 2d6 la somme 7 sort six fois plus souvent que 12. Voir <a href={categoryPath(category, 'fr')}>Générateurs</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Der geschätzte Eisprung liegt <code>Zykluslänge − Lutealphase</code> Tage nach Beginn der letzten Periode. Das fruchtbare Fenster umfasst die 5 Tage davor plus den Eisprungtag.</p>
+    <a href={toolHref} class="cta-link">Rechner öffnen -></a>
+  </section>
+  <section id="hinweise">
+    <h2>Geburtstermin & Hinweise <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Für eine Schwangerschaftsrechnung öffne den <a href={toolPathBySlug('pregnancy-due-date-calculator', 'de')}>Geburtsterminrechner</a> oder zähle Tage im <a href={toolPathBySlug('date-difference-calculator', 'de')}>Datumsdifferenzrechner</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Keine Verhütungsmethode">
+      <p>Bei schwankenden Zyklen oder PCOS kann der reale Eisprung erheblich abweichen. Mehr im Bereich <a href={categoryPath(category, 'de')}>Gesundheit</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

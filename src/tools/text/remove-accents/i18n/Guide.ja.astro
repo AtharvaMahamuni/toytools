@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Unicodeの <code>NFD</code> 正規化によって文字を基本アルファベットと結合記号へ分解し、ダイアクリティカルマーク（U+0300〜U+036F）だけを取り除きます。</p>
+    <a href={toolHref} class="cta-link">ツールを開く -></a>
+  </section>
+  <section id="notes">
+    <h2>分解されない文字とSlugifyとの違い <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>URL用の小文字ハイフン形式にしたい場合は<a href={guidePathBySlug('slugify-text', 'ja')}>Slugifyガイド</a>をご覧ください。全一覧は<a href={categoryPath(category, 'ja')}>テキストツール</a>へ。</p>
+    <ReferenceBlock type="common-mistake" heading="ß・ø・æ・łなどの例外">
+      <p><code>ß</code> や <code>ø</code>、<code>æ</code>、<code>ł</code> のような独立文字は結合アクセントを持たないためそのまま出力されます。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

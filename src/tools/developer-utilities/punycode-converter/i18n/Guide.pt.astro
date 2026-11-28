@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const accentsGuideHref = guidePathBySlug('remove-accents', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Punycode traduz domínios com acentos para o alfabeto ASCII aceito no DNS: <code>münchen.de</code> vira <code>xn--mnchen-3ya.de</code> e retorna ao original instantaneamente.
+    </p>
+    <a href={toolHref} class="cta-link">Testar conversor Punycode →</a>
+  </section>
+  <section id="per-label">
+    <h2>Aplica-se por rótulo, não à URL inteira <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Apenas segmentos não-ASCII recebem <code>xn--</code>. Se você só deseja limpar diacríticos em textos simples, veja também como <a href={accentsGuideHref}>remover acentos</a>.
+    </p>
+  </section>
+  <section id="security">
+    <h2>Identificando domínios falsos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Decodificar links suspeitos com <code>xn--</code> mostra na hora letras cirílicas ou gregas disfarçadas.
+    </p>
+    <ReferenceBlock type="note" heading="Execução local">
+      <p>Tudo acontece direto no seu navegador sem enviar consultas externas.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

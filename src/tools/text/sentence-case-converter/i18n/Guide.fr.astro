@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>La casse de phrase convertit en minuscules puis ajoute une majuscule au tout début du texte et après chaque <code>.</code>, <code>!</code> ou <code>?</code>.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="limites">
+    <h2>Noms propres et interface <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Idéal pour sauver un bloc écrit avec Verr. Maj. ou homogénéiser des boutons UI.</p>
+    <ReferenceBlock type="common-mistake" heading="Abréviations et noms propres">
+      <p>Les noms propres sont passés en minuscules lors du premier passage : pensez à les restaurer avant publication. Voir <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

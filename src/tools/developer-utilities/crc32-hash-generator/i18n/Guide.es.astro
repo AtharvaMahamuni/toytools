@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const fileHashHref = toolPathBySlug('file-hash-verifier');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Un checksum CRC32 resume tus datos en ocho dígitos hexadecimales para detectar cambios accidentales. Compáralo antes y después de mover texto o datos; recuerda que no sirve como protección criptográfica.
+    </p>
+    <a href={toolHref} class="cta-link">Probar generador CRC32 →</a>
+  </section>
+  <section id="what-is-crc32">
+    <h2>Cómo detecta fallos CRC32 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Usa división polinómica (IEEE 802.3, <code>0xEDB88320</code>, igual que ZIP y PNG): un solo carácter cambiado (<code>hello</code> vs. <code>hallo</code>) produce un resultado distinto al instante.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Detección de errores, no seguridad">
+      <p>Excelente frente a fallos aleatorios; inútil contra manipulación deliberada.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Ejemplos y verificación de archivos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Para calcular el CRC32 o SHA-256 de archivos binarios completos como un ZIP o una ISO, usa el <a href={fileHashHref}>verificador de hashes de archivos</a>. Todos los cálculos quedan en tu dispositivo.
+    </p>
+  </section>
+</GuideLayout>

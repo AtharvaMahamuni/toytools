@@ -1,0 +1,78 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const paceGuideHref = guidePathBySlug('running-pace-calculator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Les zones cardiaques répartissent l'effort en cinq plages de battements par minute. Elles partent de votre FC max estimée par l'âge via 220 moins âge ou Tanaka. Ajoutez votre pouls au repos pour activer la méthode de Karvonen, qui cale vos plages sur votre réserve cardiaque. La Zone 2 (60 à 70 %) reste la base confortable de l'endurance.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur de zones cardiaques →</a>
+  </section>
+  <section id="the-zones">
+    <h2>Signification de chaque zone <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Zone 1 (50-60 %) sert à la récupération. Zone 2 (60-70 %) reste en aisance respiratoire. Zone 3 (70-80 %) soutient un tempo modéré, Zone 4 (80-90 %) sollicite le seuil et Zone 5 (90-100 %) couvre les efforts maximaux courts. Pour relier ces plages à vos temps cibles en course, voyez les <a href={paceGuideHref}>prédictions d'allure de course</a>.
+    </p>
+  </section>
+  <section id="max-heart-rate">
+    <h2>Estimer la fréquence cardiaque maximale <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Les formules par âge comportent une incertitude d'environ dix battements. La règle classique 220 moins âge reste utile pour débuter, tandis que Tanaka (208 - 0,7 x âge) ajuste mieux la courbe avec l'âge. Un test encadré ou un capteur thoracique reste seul capable de mesurer votre vrai maximum.
+    </p>
+  </section>
+  <section id="karvonen">
+    <h2>Affiner avec la méthode de Karvonen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Un simple pourcentage du maximum ignore votre niveau de forme. Karvonen calcule la réserve cardiaque (FC max moins repos), y applique le pourcentage de zone et rajoute le pouls au repos. Un cœur plus entraîné et plus lent au repos obtient des zones réajustées automatiquement.
+    </p>
+    <ReferenceBlock type="key-idea" heading="La majorité du volume reste facile">
+      <p>Les plans d'endurance efficaces gardent la grande majorité des séances en Zone 2 et réservent les efforts intenses à quelques créneaux ciblés.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Exemples chiffrés <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>40 ans, 220 moins âge :</strong> FC max de 180 bpm, soit une Zone 2 autour de 108 à 126 bpm.</p>
+    <p><strong>40 ans, Tanaka :</strong> 208 moins 0,7 x 40 donne aussi 180 bpm ici, mais les deux formules divergent ensuite avec l'âge.</p>
+    <p><strong>Avec 55 bpm au repos :</strong> Karvonen place la Zone 2 entre 130 et 143 bpm grâce à une réserve cardiaque plus large.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs courantes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Prendre la formule pour exacte">
+      <p>Si votre cardio affiche régulièrement des pics supérieurs lors d'efforts intenses, fiez-vous à cette mesure réelle plutôt qu'à l'âge théorique.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Courir trop vite les jours faciles">
+      <p>Dériver systématiquement en Zone 3 freine la récupération et empêche d'accumuler le bon volume en Zone 2.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Calcul privé sur votre appareil">
+      <p>Saisissez votre pouls matinal au repos pour passer sur Karvonen. Tout reste exécuté localement dans votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const accentsGuideHref = guidePathBySlug('remove-accents', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      प्यूनीकोड किसी भी भाषा के डोमेन को DNS-योग्य ASCII रूप में बदलता है: <code>münchen.de</code> बनता है <code>xn--mnchen-3ya.de</code> और तुरंत वापस पढ़ा जा सकता है।
+    </p>
+    <a href={toolHref} class="cta-link">प्यूनीकोड कन्वर्टर आज़माएं →</a>
+  </section>
+  <section id="per-label">
+    <h2>लेबल-दर-लेबल रूपांतरण <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      केवल गैर-ASCII भागों पर <code>xn--</code> जुड़ता है। यदि आप सामान्य टेक्स्ट से मात्राएं या एक्सेंट हटाना चाहते हैं तो <a href={accentsGuideHref}>एक्सेंट हटाने का टूल</a> देखें।
+    </p>
+  </section>
+  <section id="security">
+    <h2>नकली होमोग्राफ डोमेन पहचानें <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      संदिग्ध <code>xn--</code> लिंक को डीकोड करने पर दिखने में समान पर भिन्न लिपि के अक्षर तुरंत सामने आ जाते हैं।
+    </p>
+    <ReferenceBlock type="note" heading="ब्राउज़र पर निजी">
+      <p>कोई भी डोमेन आपके डिवाइस से बाहर नहीं भेजा जाता।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

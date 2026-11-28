@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const bmiHref = toolPathBySlug('bmi-calculator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Teile Taillen- durch Hüftumfang bei gleicher Einheit: 80 cm durch 100 cm ergibt 0,80. Für Männer liegt der WHO-2008-Schwellenwert bei 0,90, für Frauen bei 0,85.
+    </p>
+    <a href={toolHref} class="cta-link">WHR-Rechner starten →</a>
+  </section>
+  <section id="what-whr-is">
+    <h2>Bedeutung des Verhältnisses <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Der Quotient beschreibt die Fettverteilung zwischen Rumpf und Hüfte. 95 cm zu 100 cm beim Mann liefern 0,95 (über 0,90); 32 in zu 40 in bei der Frau liefern 0,80 (unter 0,85).
+    </p>
+  </section>
+  <section id="not-height">
+    <h2>Unterschied zu Taille-zu-Größe <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Hier fließt keine Körpergröße ein. Um Gewicht und Größe über Standardbereiche einzuordnen, nutze den <a href={bmiHref}>BMI-Rechner</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Gemischte Einheiten">
+      <p>Zoll durch Zentimeter ergibt unplausible Werte wie 0,31. Miss beide Umfänge immer in cm oder immer in Zoll.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Lokal im Browser">
+      <p>Alle Werte bleiben ausschließlich auf deinem Gerät.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

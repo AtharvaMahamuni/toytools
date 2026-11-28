@@ -1,0 +1,46 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const romanGuideHref = guidePathBySlug('roman-numeral-converter', 'hi');
+const romanToolHref = toolPathBySlug('roman-numeral-converter', 'hi');
+const binaryToolHref = toolPathBySlug('binary-converter', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      अंक लिखें और अंग्रेजी शब्दों में परिणाम पाएं (जैसे <code>4213.75</code> → <code>four thousand two hundred thirteen point seven five</code>), या शब्द लिखकर वापस अंक पाएं। मुद्रा चिह्न एक क्लिक में साफ होते हैं। <a href={romanGuideHref}>रोमन अंक गाइड</a> भी देखें।
+    </p>
+    <a href={toolHref} class="cta-link">संख्या को शब्दों में बदलें →</a>
+  </section>
+  <section id="hyphens">
+    <h2>हाइफ़न नियम और शॉर्ट स्केल <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      केवल <code>twenty-one</code> जैसे यौगिक दहाई शब्दों में हाइफ़न आता है। अधिक संख्या प्रणालियों के लिए <a href={romanToolHref}>रोमन अंक कन्वर्टर</a> और <a href={binaryToolHref}>बाइनरी कन्वर्टर</a> देखें।
+    </p>
+  </section>
+</GuideLayout>

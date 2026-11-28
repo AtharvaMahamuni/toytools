@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>सेंटेंस केस पूरे टेक्स्ट को छोटे अक्षरों में बदलकर केवल शुरुआत तथा <code>.</code>, <code>!</code> या <code>?</code> के बाद आने वाले अक्षर को बड़ा करता है।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="notes">
+    <h2>सावधानियाँ और उपयोग <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>गलती से CAPS LOCK में टाइप किए गए टेक्स्ट को ठीक करने के लिए बेहद उपयोगी।</p>
+    <ReferenceBlock type="common-mistake" heading="ब्रांड नाम और संक्षिप्त रूप जांचें">
+      <p>व्यक्तिवाचक संज्ञाएँ और संक्षिप्त अक्षर यांत्रिक रूप से छोटे हो जाते हैं, इसलिए प्रकाशन से पहले उन्हें देख लें। अन्य टूल्स <a href={categoryPath(category, 'hi')}>टेक्स्ट यूटिलिटीज</a> में हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

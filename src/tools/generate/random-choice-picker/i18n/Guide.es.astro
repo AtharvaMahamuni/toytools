@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Pega una opción por línea, elige si quieres extraer uno o varios ganadores o poner toda la lista en orden aleatorio mediante mezcla Fisher-Yates segura. Si pegas todo separado por comas en una sola fila, la herramienta ofrece dividirla en un toque.</p>
+    <a href={toolHref} class="cta-link">Abrir generador -></a>
+  </section>
+  <section id="duplicados">
+    <h2>Duplicados y herramientas afines <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si sospechas de entradas repetidas pásalo por <a href={toolPathBySlug('remove-duplicate-lines', 'es')}>Quitar Líneas Duplicadas</a>. Para sorteos nominales o moneda tienes <a href={toolPathBySlug('random-name-picker', 'es')}>Sorteo de Nombres</a> y <a href={toolPathBySlug('coin-flipper', 'es')}>Cara o Cruz</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Lista en una sola línea separada por comas">
+      <p>Pegar «Pizza, Sushi, Tacos» sin saltos de línea crea 1 sola opción; pulsa el botón de división automática si aparece o coloca cada opción en su línea. Más en <a href={categoryPath(category, 'es')}>Generadores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

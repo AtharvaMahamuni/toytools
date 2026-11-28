@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Supprimer les Tabulations remplace chaque <code>\t</code> (U+0009) par un espace simple pour séparer proprement les cellules collées depuis Excel sans coller les mots.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="suite">
+    <h2>Espaces doublés et code source <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si un double espace apparaît après conversion, enchaînez avec <a href={toolPathBySlug('remove-extra-spaces', 'fr')}>Espaces en Trop</a>. Autres outils dans <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="1 tabulation = 1 espace">
+      <p>Pour réindenter du code sur 2 ou 4 espaces fixes, utilisez la commande dédiée de votre éditeur de code.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

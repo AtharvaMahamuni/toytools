@@ -10,8 +10,11 @@
 
 import type { Generator, GenerationResult, GeneratorOptions, GenerationNote } from '../types';
 import { secureInt } from '../utils';
+import { readClientI18n } from '@lib/i18n/client';
 
 const MAX_FLIPS = 500;
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 const FACE_SETS: Record<string, [string, string]> = {
   'heads-tails': ['Heads', 'Tails'],
@@ -51,10 +54,10 @@ export function evenSplitChance(n: number): number {
   return binomialPmf(n, n / 2);
 }
 
-function pct(p: number): string {
+function pct(p: number, ei: Record<string, any> = {}): string {
   const v = p * 100;
-  if (v > 0 && v < 1) return 'under 1';
-  if (v < 100 && v > 99.5) return 'over 99';
+  if (v > 0 && v < 1) return ei.pctUnder1 ?? 'under 1';
+  if (v < 100 && v > 99.5) return ei.pctOver99 ?? 'over 99';
   return String(Math.round(v));
 }
 
@@ -62,6 +65,7 @@ function pct(p: number): string {
 export function streakNote(
   faces: [string, string],
   flips: string[],
+  ei: Record<string, any> = {},
 ): GenerationNote | undefined {
   const n = flips.length;
   if (n < 2) return undefined;
@@ -71,12 +75,18 @@ export function streakNote(
   const lowTails = faces[1].toLowerCase();
 
   if (heads === tails) {
+    const p = pct(evenSplitChance(n), ei);
     return {
-      text: `${heads} ${low} and ${tails} ${lowTails}. A dead-even split is the single likeliest result of ${n} flips and it still only turns up ${pct(evenSplitChance(n))}% of the time.`,
+      text: ei.noteEvenTpl
+        ? tpl(ei.noteEvenTpl, { heads, low, tails, lowTails, n, pct: p })
+        : `${heads} ${low} and ${tails} ${lowTails}. A dead-even split is the single likeliest result of ${n} flips and it still only turns up ${p}% of the time.`,
     };
   }
+  const p = pct(lopsidedness(n, heads), ei);
   return {
-    text: `${heads} ${low}, ${tails} ${lowTails}. A split at least this uneven turns up in ${pct(lopsidedness(n, heads))}% of ${n}-flip runs, so it is what a fair coin looks like.`,
+    text: ei.noteUnevenTpl
+      ? tpl(ei.noteUnevenTpl, { heads, low, tails, lowTails, n, pct: p })
+      : `${heads} ${low}, ${tails} ${lowTails}. A split at least this uneven turns up in ${p}% of ${n}-flip runs, so it is what a fair coin looks like.`,
   };
 }
 
@@ -110,8 +120,11 @@ export const coinFlip: Generator = {
     },
   ],
   generate(opts: GeneratorOptions): GenerationResult {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const n = Math.max(1, Math.min(MAX_FLIPS, Math.round(Number(opts.flips) || 1)));
-    const faces = FACE_SETS[String(opts.faces)] ?? FACE_SETS['heads-tails'];
+    const key = String(opts.faces) in FACE_SETS ? String(opts.faces) : 'heads-tails';
+    const customFaces = (ei.faces ?? {}) as Record<string, [string, string]>;
+    const faces = customFaces[key] ?? FACE_SETS[key];
 
     const flips = Array.from({ length: n }, () => faces[secureInt(2)]);
     const heads = flips.filter((f) => f === faces[0]).length;
@@ -127,19 +140,20 @@ export const coinFlip: Generator = {
       text = rows.join('\n');
     }
 
+    const flipsLbl = ei.metaFlips ?? 'Flips';
     return {
       ok: true,
       kind: 'text',
       text,
       meta:
         n === 1
-          ? [{ label: 'Flips', value: '1' }]
+          ? [{ label: flipsLbl, value: '1' }]
           : [
               { label: faces[0], value: String(heads) },
               { label: faces[1], value: String(n - heads) },
-              { label: 'Flips', value: String(n) },
+              { label: flipsLbl, value: String(n) },
             ],
-      note: streakNote(faces, flips),
+      note: streakNote(faces, flips, ei),
     };
   },
 };

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Multiplica tus gastos mensuales esenciales (vivienda, alimentación, suministros y pagos mínimos) por el número de meses que quieres cubrir: 3 a 6 meses para ingresos estables y 6 a 12 si eres autónomo.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="construir-fondo">
+    <h2>Cómo completarlo y siguiente paso <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Calcula cuánto apartar cada mes con la <a href={toolPathBySlug('savings-goal-calculator', 'es')}>Calculadora de Meta de Ahorro</a> y proyecta el capital excedente en <a href={toolPathBySlug('compound-interest-calculator', 'es')}>Interés Compuesto</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="No uses tu salario bruto como base">
+      <p>Tu objetivo debe cubrir lo que realmente gastas para vivir en un bache temporal, no el ingreso total previo a impuestos y ocio. Más herramientas en <a href={categoryPath(category, 'es')}>Finanzas</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

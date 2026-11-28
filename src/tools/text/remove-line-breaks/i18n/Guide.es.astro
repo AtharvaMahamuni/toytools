@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Quitar Saltos de Línea reemplaza cada salto (LF/CRLF) y espacio circundante por un único espacio limpio, reconstruyendo frases divididas por los márgenes de un PDF o correo.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="comparativa-y-errores">
+    <h2>Diferencia con Quitar Líneas en Blanco <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si deseas borrar únicamente renglones vacíos manteniendo tus elementos en filas separadas, abre <a href={toolPathBySlug('remove-blank-lines', 'es')}>Quitar Líneas en Blanco</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Limpia párrafo por párrafo si necesitas mantener bloques">
+      <p>Como cada salto se sustituye por espacio, pegar varios párrafos juntos los une en uno solo; limpia cada párrafo por separado o revisa <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

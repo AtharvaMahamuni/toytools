@@ -1,0 +1,63 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const cidrGuideHref = guidePathBySlug('cidr-calculator');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      बाइनरी आपके टेक्स्ट के प्रत्येक बाइट को आठ <code>0</code> और <code>1</code> में लिखता है। <code>H</code> अक्षर <code>01001000</code> बनता है। बदलने के लिए टेक्स्ट या बिट्स पेस्ट करें।
+    </p>
+    <a href={toolHref} class="cta-link">बाइनरी टेक्स्ट कन्वर्टर आज़माएं →</a>
+  </section>
+  <section id="what-is-binary">
+    <h2>बाइनरी क्या है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      बेस-2 प्रणाली में आठ बिट्स मिलकर एक बाइट बनाते हैं। नेटवर्क सबनेटिंग भी इसी पर टिकी है, जैसा <a href={cidrGuideHref}>बाइनरी CIDR सबनेट मास्क गाइड</a> में दिखता है।
+    </p>
+    <ReferenceBlock type="key-idea" heading="एक बाइट, आठ बिट">
+      <p>हर मानक ASCII वर्ण 8-बिट ब्लॉक के रूप में दिखता है।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="multibyte">
+    <h2>मल्टीबाइट अक्षर (हिंदी और इमोजी) <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      देवनागरी अक्षर या इमोजी UTF-8 में 3 या 4 बाइट लेते हैं, इसलिए कई 8-बिट समूह बनते हैं।
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="हर वर्ण के लिए एक बाइट मान लेना">
+      <p>अक्षरों की नहीं, बल्कि UTF-8 बाइट्स की संख्या के हिसाब से 8-बिट समूह गिनें।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="सुरक्षा नहीं, केवल प्रारूप">
+      <p>पूरी प्रक्रिया आपके ब्राउज़र में निजी रहती है।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

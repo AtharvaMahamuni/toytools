@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Remover Acentos aplica normalização Unicode <code>NFD</code> separando cada marca diacrítica da letra base e mantendo intactas maiúsculas, pontuação e espaços.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="excecoes">
+    <h2>Letras não decomponíveis e Slugify <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Para transformar também em URL minúscula com hífens, acesse <a href={guidePathBySlug('slugify-text', 'pt')}>Slugify Text</a>. Veja mais ferramentas em <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Exceções fora do bloco U+0300-U+036F">
+      <p>Caracteres independentes como <code>ß</code>, <code>ø</code>, <code>æ</code> ou <code>ł</code> não se decompõem em NFD e continuam iguais.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,57 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      O escape JSON substitui aspas, barras e quebras por <code>\"</code>, <code>\\</code> e <code>\n</code> para caber dentro de qualquer valor textual JSON válido.
+    </p>
+    <a href={toolHref} class="cta-link">Usar JSON Escape / Unescape →</a>
+  </section>
+  <section id="which-characters">
+    <h2>Caracteres exigidos pela RFC 8259 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Exige escapar <code>"</code>, <code>\</code> e controles U+0000 a U+001F (<code>\b \f \n \r \t</code> e <code>\uXXXX</code>), além de U+2028/U+2029 para segurança em JavaScript.
+    </p>
+  </section>
+  <section id="examples">
+    <h2>Exemplos práticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>Caminho Windows:</strong> <code>C:\temp\new</code> vira <code>C:\\temp\\new</code>.</p>
+    <p><strong>JSON dentro de JSON:</strong> <code>{'{"a": "b"}'}</code> produz <code>{'{\"a\": \"b\"}'}</code>.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Escapar duas vezes">
+      <p>Se surgirem sequências <code>\\\\</code>, desescape uma vez para corrigir.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Sem aspas externas">
+      <p>Cole entre as aspas já existentes no documento. Tudo fica privado no dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

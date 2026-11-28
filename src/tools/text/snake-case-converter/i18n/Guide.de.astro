@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>snake_case setzt alles klein und verbindet Wörter mit Unterstrichen (<code>user_profile_image</code>): die Konvention für Python, SQL und <code>.env</code>-Variablen.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="anwendung">
+    <h2>Einsatz in Code & Datenbanken <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Ideal, um ganze Listen von CSV-Spalten in gültige SQL-Bezeichner zu übersetzen.</p>
+    <ReferenceBlock type="common-mistake" heading="Umlaute & Konstanten">
+      <p>Für reine ASCII-Spalten zuvor Akzente entfernen. Mehr Tools unter <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

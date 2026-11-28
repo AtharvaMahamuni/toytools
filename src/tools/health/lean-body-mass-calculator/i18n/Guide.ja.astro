@@ -1,0 +1,67 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      除脂肪体重は体重から脂肪を除いた重さです。本ツールはBoer・James・Humeの3式を同時に計算します。身長180cm・体重80kgの男性ならBoer 61.4kg、James 62.7kg、Hume 57.8kgとなり、単一数値に頼らず差を確認できます。
+    </p>
+    <a href={toolHref} class="cta-link">除脂肪体重計算ツールを使う →</a>
+  </section>
+  <section id="what-lean-body-mass-is">
+    <h2>除脂肪体重とは <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      筋肉・骨・内臓・水分の合計にあたります。通常の体重計では脂肪減と筋肉減が区別できません。ここではスキャン計測の代わりではなく目安値としてご活用ください。
+    </p>
+  </section>
+  <section id="boer-james-hume">
+    <h2>3式の違いと意味 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Boer (1984) を主表示に、James (1976) とHume (1966) を並記しています。研究対象の違いにより数kgの差が出るため、式の名前ごと比較する設計です。
+    </p>
+  </section>
+  <section id="height-in-meters">
+    <h2>身長をメートルで入力したときの注意 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      180cmの代わりに1.8と入力すると計算が破綻します。50cm未満の入力はエラーでブロックされ、センチ入力を促します。
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="メートル単位の誤入力">
+      <p>1.8ではなく180のように必ずセンチメートルで入力してください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="投薬量としての流用">
+      <p>体重が大きいと7kg以上の差が生じます。医療用投薬計算には絶対に使用しないでください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="端末内で完結">
+      <p>入力された数値はお使いのブラウザ外へ送信されません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

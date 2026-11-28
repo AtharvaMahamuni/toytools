@@ -1,0 +1,52 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Cole um exemplo JSON para gerar na hora um rascunho de JSON Schema com os tipos reais (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>), sem inventar campos <code>required</code>.
+    </p>
+    <a href={toolHref} class="cta-link">Abrir JSON para JSON Schema →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Como funciona <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Inteiros viram <code>integer</code> e decimais viram <code>number</code>. Um array vazio mantém só <code>type: array</code> sem <code>items</code>.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Tratar presença como obrigatoriedade">
+      <p>Estar em um exemplo não prova que é obrigatório; adicione <code>required</code> conforme sua especificação.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Uma string continua apenas string">
+      <p>Nenhum formato semântico é inferido e nenhum dado deixa seu aparelho.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

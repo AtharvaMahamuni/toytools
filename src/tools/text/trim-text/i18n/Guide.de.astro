@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Leerzeichen trimmen entfernt alle Tabs und Leerzeichen am Anfang und Ende jeder einzelnen Zeile, ohne innere Abstände wie bei <a href={guidePathBySlug('remove-extra-spaces', 'de')}>Extra-Leerzeichen entfernen</a> zu verändern.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="praxis">
+    <h2>Unsichtbares Trailing-Whitespace <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Verhindert fehlerhafte String-Vergleiche in Datenbanken und entfernt kopierte Code-Einrückungen sauber.</p>
+    <ReferenceBlock type="common-mistake" heading="Nur Ränder werden beschnitten">
+      <p>Für leere Zeilen oder Lücken innerhalb eines Satzes stehen spezialisierte Tools unter <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a> bereit.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

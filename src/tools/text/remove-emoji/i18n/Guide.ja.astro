@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>絵文字一括削除ツールは、国旗や肌色差分、複数の絵文字をつなぐZWJ結合文字・異体字セレクタまで漏れなく取り除きつつ、日本語や欧文文字を完全に保護します。</p>
+    <a href={toolHref} class="cta-link">ツールを開く -></a>
+  </section>
+  <section id="safety">
+    <h2>アクセント除去との違い・制御文字の注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>欧文のアクセント記号を落としたい場合は<a href={guidePathBySlug('remove-accents', 'ja')}>アクセント削除ガイド</a>をご参照ください。他のツールは<a href={categoryPath(category, 'ja')}>テキストツール一覧</a>へ。</p>
+    <ReferenceBlock type="common-mistake" heading="ZWJ（U+200D）等の見えないゴミに注意">
+      <p>不完全な手動削除では絵文字を繋いでいたゼロ幅接合子などがテキスト内に残り、CSV検索や完全一致の妨げになります。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

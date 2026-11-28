@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Recortar Texto elimina cualquier espacio o tabulación al inicio y al final de cada línea por separado sin tocar los espacios entre palabras, a diferencia de <code>TRIM()</code> en Excel o <a href={guidePathBySlug('remove-extra-spaces', 'es')}>Quitar Espacios Extra</a>.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="cuando-falla-coincidencia">
+    <h2>Por qué un espacio final rompe coincidencias <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Un espacio invisible al final de una celda o código postal hace fallar búsquedas y validaciones estrictas.</p>
+    <ReferenceBlock type="common-mistake" heading="No colapsa espacios internos ni borra líneas vacías">
+      <p>Recortar deja los extremos limpios pero mantiene saltos de línea y huecos internos. Consulta más en <a href={categoryPath(category, 'es')}>Utilidades de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      O 1RM é a maior carga possível para uma repetição limpa. Esta ferramenta aplica Epley, Brzycki, Lombardi e O'Conner sobre uma série real e exibe na hora a tabela de percentuais para o treino.
+    </p>
+    <a href={toolHref} class="cta-link">Testar calculadora de 1RM →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Como funciona a estimativa <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Por volta de 90% do máximo cabem 4 repetições e com 80% cabem 8. Cada equação projeta esse esforço até uma única repetição máxima.
+    </p>
+  </section>
+  <section id="formulas">
+    <h2>Epley, Brzycki e quatro equações <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      De 3 a 5 reps todas ficam muito próximas; a partir de 12 reps a resistência pesa mais e os números abrem diferença.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Estime entre 3 e 5 reps">
+      <p>Séries curtas próximas à falha entregam o resultado mais fiel sem risco excessivo.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Exemplos práticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>100 kg para 5 reps:</strong> Epley dá 117 kg e Brzycki 113 kg (média ~115 kg; 80% vale 92 kg).</p>
+    <p><strong>60 kg para 3 reps:</strong> As quatro fórmulas pousam entre 64 e 66 kg.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Parar o set muito longe da falha">
+      <p>Repetições sobrando derrubam o 1RM calculado e toda a tabela seguinte.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Privado no navegador">
+      <p>Mais fiel em grandes lifts compostos; nenhuma informação sai do dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

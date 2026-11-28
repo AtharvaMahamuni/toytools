@@ -1,0 +1,52 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Collez un exemple JSON pour générer aussitôt une ébauche de JSON Schema reflétant les types observés (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>), sans inventer de contraintes.
+    </p>
+    <a href={toolHref} class="cta-link">Ouvrir JSON vers JSON Schema →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Fonctionnement <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Les entiers produisent <code>integer</code>, les décimaux <code>number</code>, et un tableau vide reste simplement <code>type: array</code> sans <code>items</code>.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Confondre présence et obligation">
+      <p>La présence dans un exemple ne prouve pas <code>required</code> ; ajoutez les champs obligatoires selon votre contrat.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Une chaîne reste une chaîne">
+      <p>Aucun format sémantique n'est deviné, et rien ne quitte votre appareil.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

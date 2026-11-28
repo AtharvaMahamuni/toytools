@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const zonesHref = toolPathBySlug('heart-rate-zone-calculator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Cómo estimar el VO2 máx aquí <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Introduce una distancia recorrida en doce minutos o tu edad junto con tu pulso en reposo. Con 2,4 km en doce minutos el test de Cooper estima 42,4 ml/kg/min. Si rellenas ambos métodos, cada uno conserva su tarjeta y nombre propio.
+    </p>
+    <a href={toolHref} class="cta-link">Probar calculadora de VO2 máx →</a>
+  </section>
+  <section id="what-vo2-is">
+    <h2>Qué es el VO2 máx <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Indica cuántos mililitros de oxígeno por kilo de peso corporal aprovechas por minuto en esfuerzo máximo. Cooper (1968) parte de metros en doce minutos menos 504,9 dividido entre 44,73; Uth (2004) usa 15,3 por FC máx de Tanaka entre pulso en reposo.
+    </p>
+  </section>
+  <section id="two-methods">
+    <h2>Test de Cooper frente a pulso en reposo <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      A los 30 años con 60 lpm en reposo, Uth marca 47,7 mientras una carrera de 2,4 km marca 42,4. Es normal que difieran 5 puntos o más porque miden cosas distintas.
+    </p>
+  </section>
+  <section id="not-fitness-age">
+    <h2>Por qué no calcula edad fitness <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Aquí solo obtienes ml/kg/min sin edades comerciales inventadas. Si buscas bandas de entrenamiento por edad y pulsaciones, usa la <a href={zonesHref}>calculadora de zonas cardíacas</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Escribir metros en el campo de kilómetros">
+      <p>Teclear 2400 en vez de 2,4 se rechaza automáticamente con aviso claro para evitar errores de escala.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cálculo privado en el navegador">
+      <p>El test de Cooper acepta recorridos entre 0,8 km y 6 km; todos tus datos permanecen en tu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

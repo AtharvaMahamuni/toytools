@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>A ovulação é estimada em <code>duração do ciclo - fase lútea</code> dias após o primeiro dia da última menstruação, com janela fértil nos cinco dias anteriores mais o dia da ovulação.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="limites">
+    <h2>Data do parto e limitações <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Confira também a <a href={toolPathBySlug('pregnancy-due-date-calculator', 'pt')}>Calculadora Data do Parto</a> ou conte intervalos exatos em <a href={toolPathBySlug('date-difference-calculator', 'pt')}>Diferença entre Datas</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Não substitui contraceptivos ou exames">
+      <p>Em ciclos irregulares ou SOP a data real pode variar uma semana ou mais. Veja todas as ferramentas em <a href={categoryPath(category, 'pt')}>Saúde e Bem-estar</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

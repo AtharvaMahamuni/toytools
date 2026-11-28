@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Füge einen Namen pro Zeile ein und ziehe faire Gewinner ohne Wiederholung. Nach jedem Zug prüft das Tool automatisch auf Groß-/Kleinschreibungs-Dubletten und bietet die Bereinigung per Klick an.</p>
+    <a href={toolHref} class="cta-link">Generator öffnen -></a>
+  </section>
+  <section id="verwandt">
+    <h2>Kommalisten & verwandte Helfer <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Kommagetrennte Listen lassen sich in <a href={toolPathBySlug('find-replace')}>Suchen & Ersetzen</a> in Zeilen umbrechen, oder nutze den <a href={toolPathBySlug('random-choice-picker', 'de')}>Zufallsauswahl-Generator</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Großschreibung und Leerzeichen bei Dubletten">
+      <p>„Anna“ und „anna “ werden als dieselbe Person erkannt, damit niemand unbemerkt doppelte Lose im Topf hält. Alle Tools unter <a href={categoryPath(category, 'de')}>Generatoren</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

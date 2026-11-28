@@ -1,0 +1,52 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      JSONサンプルを貼ると、観測された実際の型 (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>object</code>, <code>array</code>) から JSON Schema 雛形を生成します。<code>required</code> や形式の勝手な推測は行いません。
+    </p>
+    <a href={toolHref} class="cta-link">JSON から JSON Schema を開く →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>判定の仕組み <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      整数は <code>integer</code>、小数は <code>number</code>、要素なしの配列は <code>items</code> なしの <code>array</code> として出力します。検証用の土台としてご活用ください。
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="サンプルに含まれる＝必須 (required) ではない">
+      <p>1つの例だけでは省略可能かどうか判断できません。実仕様に合わせて手動で <code>required</code> を追記してください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="意味的なフォーマットは推測しない">
+      <p>文字列はあくまで <code>string</code> のみとなり、全処理はお使いの端末内で完結します。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

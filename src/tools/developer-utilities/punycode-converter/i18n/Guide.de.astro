@@ -1,0 +1,54 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const accentsGuideHref = guidePathBySlug('remove-accents', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Punycode übersetzt Domains mit Umlauten oder fremden Schriften für das DNS: <code>münchen.de</code> wird als <code>xn--mnchen-3ya.de</code> übertragen und sofort wieder lesbar angezeigt.
+    </p>
+    <a href={toolHref} class="cta-link">Punycode-Konverter testen →</a>
+  </section>
+  <section id="per-label">
+    <h2>Kodierung gilt je Label, nicht für ganze URLs <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Nur nicht-ASCII-Labels zwischen Punkten ändern sich. Sollen Akzente stattdessen dauerhaft verschwinden, kannst du alternativ einfach <a href={accentsGuideHref}>Akzente entfernen</a>.
+    </p>
+  </section>
+  <section id="security">
+    <h2>Homograph-Domains enttarnen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Fremde Buchstaben wie ein kyrillisches "а" sehen lateinisch aus; das Dekodieren von <code>xn--</code> legt echte Zeichen offen.
+    </p>
+    <ReferenceBlock type="note" heading="Lokal im Browser">
+      <p>Alle Domains werden privat auf deinem Gerät verarbeitet.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

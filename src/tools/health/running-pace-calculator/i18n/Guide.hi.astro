@@ -1,0 +1,68 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const hrHref = toolPathBySlug('heart-rate-zone-calculator', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      पेस समय प्रति दूरी (मिनट/किमी) है और स्पीड दूरी प्रति समय (किमी/घंटा)। जैसे 25:00 में 5 किमी का अर्थ 5:00/किमी, 8:03/मील और 12 km/h है। रीगल मॉडल (1.06) इससे 10K, हाफ और फुल मैराथन का अनुमान भी देता है।
+    </p>
+    <a href={toolHref} class="cta-link">रनिंग पेस कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>पेस बनाम स्पीड <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      धावक घड़ी पर मिनट/किमी देखते हैं जबकि ट्रेडमिल km/h दिखाती है। इन गतियों के साथ अपनी तीव्रता मिलाने के लिए <a href={hrHref}>हार्ट रेट ज़ोन कैलकुलेटर</a> का उपयोग करें।
+    </p>
+  </section>
+  <section id="riegel">
+    <h2>रीगल फ़ॉर्मूला <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      पीटर रीगल के अनुसार अनुमानित समय = ज्ञात समय x (नई दूरी / पुरानी दूरी)^1.06। इसलिए दूरी दोगुनी होने पर समय 2 के बजाय लगभग 2.08 गुना बढ़ता है।
+    </p>
+    <ReferenceBlock type="key-idea" heading="तीन गुना दूरी तक सबसे भरोसेमंद">
+      <p>5K से 10K का अनुमान सटीक रहता है; मैराथन योजना के लिए कम से कम 10K या हाफ मैराथन का समय चुनें।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>उदाहरण <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>25:00 में 5 किमी:</strong> 5:00/km (12 km/h) और लगभग 51:50 का 10K अनुमान।</p>
+    <p><strong>1:45:00 में हाफ मैराथन:</strong> 4:58/km पेस लगभग 3:38:50 का मैराथन दर्शाता है।</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="5K से सीधे मैराथन मान लेना">
+      <p>लंबी दौड़ की तैयारी के बिना 42 किमी रेस अनुमान से काफी धीमी पड़ सकती है।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="कम पेस मतलब तेज़ दौड़">
+      <p>पूरी गणना आपके डिवाइस में सुरक्षित रहती है और बाहर नहीं भेजी जाती।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

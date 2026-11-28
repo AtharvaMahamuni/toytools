@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const lbmHref = toolPathBySlug('lean-body-mass-calculator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Indiquez taille en centimètres et poids en kilos. Mosteller s'affiche en repère principal à côté de Du Bois et de leur écart. À 175 cm et 70 kg, Mosteller donne 1,84 m² et Du Bois 1,85 m².
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur BSA →</a>
+  </section>
+  <section id="what-bsa-is">
+    <h2>Mosteller face à Du Bois <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mosteller (1987) prend la racine de cm x kg / 3600 tandis que Du Bois (1916) applique des exposants empiriques. À 160 cm et 90 kg, l'écart atteint environ 0,07 m² (2,00 contre 1,93).
+    </p>
+  </section>
+  <section id="not-a-dose">
+    <h2>Pas un calcul de dosage médical <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      L'outil ne remplace aucun protocole clinique. Pour estimer la masse non grasse, essayez plutôt le <a href={lbmHref}>calculateur de masse maigre</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Taille en mètres">
+      <p>1,75 est refusé ; saisissez 175 en centimètres.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Calcul privé local">
+      <p>Rien ne quitte votre appareil.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

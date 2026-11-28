@@ -13,6 +13,10 @@ import { inToCm, kgToLb, lbToKg, type Sex } from '../models';
 import { num1, weight as fmtWeight } from '../format';
 import { positiveField, selectField } from '../validation';
 import { assumption, decisions, insight, toolDecision } from '../story';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 const UNITS = ['metric', 'imperial'] as const;
 /** The shortest accepted height. Anything lower is almost always metres or feet typed by mistake. */
@@ -48,10 +52,10 @@ function clampDisplayed(raw: number, weightKg: number): { shown: number; clamped
   return { shown: Math.min(weightKg - floor, Math.max(floor, raw)), clamped: true };
 }
 
-function listNames(names: string[]): string {
+function listNames(names: string[], andWord = 'and'): string {
   if (names.length === 1) return names[0]!;
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (names.length === 2) return `${names[0]} ${andWord} ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} ${andWord} ${names[names.length - 1]}`;
 }
 
 export const leanBodyMassCalculator: WellnessCalculator = {
@@ -98,16 +102,19 @@ export const leanBodyMassCalculator: WellnessCalculator = {
     },
   ],
 
-  calculate(input, _opts) {
-    const unit = selectField(input, 'unit', 'your unit system', UNITS);
+  calculate(input, opts) {
+    const loc = opts?.locale && opts.locale !== 'en' ? opts.locale : '';
+    const ei = loc ? (readClientI18n().engine ?? {}) as Record<string, any> : {};
+
+    const unit = selectField(input, 'unit', ei.fieldUnit ?? 'your unit system', UNITS);
     if (!unit.ok) return unit.result;
-    const sex = selectField(input, 'sex', 'a sex for the formulas', SEXES);
+    const sex = selectField(input, 'sex', ei.fieldSex ?? 'a sex for the formulas', SEXES);
     if (!sex.ok) return sex.result;
     const isMetric = unit.value === 'metric';
 
-    const w = positiveField(input, 'weight', 'your weight', { max: isMetric ? 500 : 1100 });
+    const w = positiveField(input, 'weight', ei.fieldWeight ?? 'your weight', { max: isMetric ? 500 : 1100 });
     if (!w.ok) return w.result;
-    const h = positiveField(input, 'height', 'your height', { max: isMetric ? 260 : 102 });
+    const h = positiveField(input, 'height', ei.fieldHeight ?? 'your height', { max: isMetric ? 260 : 102 });
     if (!h.ok) return h.result;
 
     // Below these no adult stands, and the usual cause is metres or feet typed into the field, which
@@ -116,8 +123,8 @@ export const leanBodyMassCalculator: WellnessCalculator = {
     if (h.value < minHeight) {
       return validationError(
         isMetric
-          ? `Your height must be at least ${MIN_HEIGHT_CM} cm. Not metres? Enter centimetres, so 1.8 m is 180.`
-          : `Your height must be at least ${MIN_HEIGHT_IN} in. Not feet? Enter total inches, so 5 ft 11 in is 71.`,
+          ? (ei.errHeightCmTpl ? tpl(ei.errHeightCmTpl, { min: MIN_HEIGHT_CM }) : `Your height must be at least ${MIN_HEIGHT_CM} cm. Not metres? Enter centimetres, so 1.8 m is 180.`)
+          : (ei.errHeightInTpl ? tpl(ei.errHeightInTpl, { min: MIN_HEIGHT_IN }) : `Your height must be at least ${MIN_HEIGHT_IN} in. Not feet? Enter total inches, so 5 ft 11 in is 71.`),
       );
     }
 
@@ -135,7 +142,6 @@ export const leanBodyMassCalculator: WellnessCalculator = {
     const spreadKg = Math.max(boer, james, hume) - Math.min(boer, james, hume);
     const fat = ((weightKg - boerCard.shown) / weightKg) * 100;
     const fmt = (kg: number) => fmtWeight(kg, unit.value);
-    // The spread is a difference, so it converts by the factor alone and reads in the chosen unit.
     const spreadShown = `${num1(isMetric ? spreadKg : kgToLb(spreadKg))} ${isMetric ? 'kg' : 'lb'}`;
 
     const clamped: string[] = [];
@@ -143,65 +149,80 @@ export const leanBodyMassCalculator: WellnessCalculator = {
     if (jamesCard.clamped) clamped.push('James');
     if (humeCard.clamped) clamped.push('Hume');
 
-    const hero = card('boer', 'Lean body mass', fmt(boerCard.shown), {
+    const hero = card('boer', ei.heroLabel ?? 'Lean body mass', fmt(boerCard.shown), {
       raw: boerCard.shown,
       emphasis: 'hero',
-      note: 'Boer formula',
+      note: ei.heroNote ?? 'Boer formula',
     });
 
     const metrics: ResultCard[] = [
-      card('james', 'James formula', fmt(jamesCard.shown), { raw: jamesCard.shown }),
-      card('hume', 'Hume formula', fmt(humeCard.shown), { raw: humeCard.shown }),
-      card('spread', 'Formula spread', spreadShown, {
+      card('james', ei.cardJames ?? 'James formula', fmt(jamesCard.shown), { raw: jamesCard.shown }),
+      card('hume', ei.cardHume ?? 'Hume formula', fmt(humeCard.shown), { raw: humeCard.shown }),
+      card('spread', ei.cardSpread ?? 'Formula spread', spreadShown, {
         raw: isMetric ? spreadKg : kgToLb(spreadKg),
         emphasis: 'primary',
-        note: clamped.length > 0 ? 'raw gap, before the limit' : 'max minus min',
+        note: clamped.length > 0 ? (ei.noteRawGap ?? 'raw gap, before the limit') : (ei.noteMaxMin ?? 'max minus min'),
       }),
-      card('implied-fat', 'Implied fat from Boer', `${num1(fat)}%`, { raw: fat }),
+      card('implied-fat', ei.cardImpliedFat ?? 'Implied fat from Boer', `${num1(fat)}%`, { raw: fat }),
     ];
 
     const insights = [
       insight(
-        `Boer is ${fmt(boerCard.shown)}, James is ${fmt(jamesCard.shown)}, and Hume is ${fmt(humeCard.shown)}. The spread is ${spreadShown}.`,
+        ei.insCompareTpl
+          ? tpl(ei.insCompareTpl, { boer: fmt(boerCard.shown), james: fmt(jamesCard.shown), hume: fmt(humeCard.shown), spread: spreadShown })
+          : `Boer is ${fmt(boerCard.shown)}, James is ${fmt(jamesCard.shown)}, and Hume is ${fmt(humeCard.shown)}. The spread is ${spreadShown}.`,
       ),
       insight(
-        `Implied fat from Boer is ${num1(fat)} percent of body weight. That line is not a measured body fat.`,
+        ei.insFatTpl
+          ? tpl(ei.insFatTpl, { fat: num1(fat) })
+          : `Implied fat from Boer is ${num1(fat)} percent of body weight. That line is not a measured body fat.`,
       ),
       insight(
-        'These formulas estimate lean mass from height, weight and sex. They are not a measurement, and they are not a drug dose.',
+        ei.insCaution ?? 'These formulas estimate lean mass from height, weight and sex. They are not a measurement, and they are not a drug dose.',
         'caution',
       ),
     ];
     if (clamped.length > 0) {
       insights.push(
         insight(
-          `${listNames(clamped)} landed outside body weight, so the card holds that figure inside the range. The spread of ${spreadShown} is the raw gap before the limit.`,
+          ei.insClampedTpl
+            ? tpl(ei.insClampedTpl, { names: listNames(clamped, ei.wordAnd ?? 'and'), spread: spreadShown })
+            : `${listNames(clamped)} landed outside body weight, so the card holds that figure inside the range. The spread of ${spreadShown} is the raw gap before the limit.`,
           'caution',
         ),
       );
     }
+
+    const decMap: Record<string, string | undefined> = {
+      'body-fat-calculator': ei.decBodyFat,
+      'ideal-weight-calculator': ei.decIdealWeight,
+      'bmi-calculator': ei.decBmi,
+    };
 
     return successResult({
       hero,
       metrics,
       insights,
       assumptions: [
-        assumption('Units', isMetric ? 'metric (kg, cm)' : 'imperial (lb, in)'),
-        assumption('Sex', s === 'male' ? 'male' : 'female'),
-        assumption('Formulas', 'Boer 1984, James 1976, Hume 1966'),
-        assumption('Hero', 'Boer, the clinical default'),
+        assumption(ei.asmUnits ?? 'Units', isMetric ? (ei.valMetric ?? 'metric (kg, cm)') : (ei.valImperial ?? 'imperial (lb, in)')),
+        assumption(ei.asmSex ?? 'Sex', s === 'male' ? (ei.valMale ?? 'male') : (ei.valFemale ?? 'female')),
+        assumption(ei.asmFormulas ?? 'Formulas', 'Boer 1984, James 1976, Hume 1966'),
+        assumption(ei.asmHero ?? 'Hero', ei.valHero ?? 'Boer, the clinical default'),
       ],
       decisions: decisions([
         toolDecision('Estimate body fat, which these formulas do not measure', 'body-fat-calculator'),
         toolDecision('See ideal weight from height and sex', 'ideal-weight-calculator'),
         toolDecision('Check BMI for the same height and weight', 'bmi-calculator'),
-      ]),
+      ]).map((d) => {
+        const label = d.tool?.slug ? decMap[d.tool.slug] : undefined;
+        return label ? { ...d, label } : d;
+      }),
       nextQuestions: [
-        'What is lean body mass?',
-        'Why do the three formulas disagree?',
-        'Is this a drug dose?',
+        ei.q1 ?? 'What is lean body mass?',
+        ei.q2 ?? 'Why do the three formulas disagree?',
+        ei.q3 ?? 'Is this a drug dose?',
       ],
-      explanation:
+      explanation: ei.explanation ??
         'Lean body mass is body weight minus fat mass. Boer (1984), James (1976), and Hume (1966) each estimate it from height, weight, and sex. Boer is the hero number because it is the usual clinical default. James squares weight divided by height, and that height stays in centimetres rather than metres. Hume is a second linear fit. The three stay on screen together so one unlabeled number cannot be copied as the only answer. Implied fat percent is weight minus the Boer figure, divided by weight. It is not a measured body fat, and none of these figures is a drug dose.',
       meta: { boer: boerCard.shown, james: jamesCard.shown, hume: humeCard.shown, spread: spreadKg, fat },
     });

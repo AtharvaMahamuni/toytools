@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+const zonesHref = toolPathBySlug('heart-rate-zone-calculator', 'fr');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="fr"
+>
+<section id="quick-answer">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Indiquez une distance courue en douze minutes ou votre âge avec votre pouls au repos. Avec 2,4 km sur Cooper, la VO2 max estimée est de 42,4 ml/kg/min. Si vous remplissez les deux, chaque méthode garde son nom distinct.
+    </p>
+    <a href={toolHref} class="cta-link">Essayer le calculateur de VO2 max →</a>
+  </section>
+  <section id="what-vo2-is">
+    <h2>Définition de la VO2 max <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Elle exprime l'oxygène utilisé par kilogramme et par minute à plein régime. Cooper (1968) emploie les mètres sur 12 minutes tandis qu'Uth (2004) rapporte le maximum de Tanaka à votre pouls au repos.
+    </p>
+  </section>
+  <section id="two-methods">
+    <h2>Cooper face au pouls au repos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      À 30 ans avec 60 bpm au repos, Uth indique 47,7 contre 42,4 pour un Cooper de 2,4 km : ces deux chiffres reflètent des mesures différentes et restent volontairement séparés.
+    </p>
+  </section>
+  <section id="not-fitness-age">
+    <h2>Pas d'âge fitness inventé <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      L'outil ne calcule aucun âge biologique. Pour vos plages de fréquence cardiaque d'entraînement, ouvrez le <a href={zonesHref}>calculateur de zones cardiaques</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Erreurs fréquentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Mètres dans le champ kilomètres">
+      <p>Saisir 2400 au lieu de 2,4 est automatiquement bloqué pour protéger la cohérence du calcul.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Calcul privé sur appareil">
+      <p>Vos données restent uniquement dans votre navigateur.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

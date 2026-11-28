@@ -1,0 +1,63 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const cidrGuideHref = guidePathBySlug('cidr-calculator');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Binär schreibt jedes Text-Byte als Folge von acht Nullen und Einsen. Aus <code>H</code> wird <code>01001000</code>. Text einfügen zum Kodieren oder Bits einfügen zum Rückübersetzen.
+    </p>
+    <a href={toolHref} class="cta-link">Text-Binär-Konverter testen →</a>
+  </section>
+  <section id="what-is-binary">
+    <h2>Was Binärcode bedeutet <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Computer arbeiten im Zweiersystem (Basis 2) mit Bits und 8-Bit-Bytes. Auch Netzmasken beruhen darauf, wie <a href={cidrGuideHref}>binäre Subnetzmasken bei CIDR</a> zeigen.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Ein Byte gleich acht Bits">
+      <p>Standardzeichen belegen je einen sauberen 8-Bit-Block.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="multibyte">
+    <h2>Mehrbyte-Zeichen in UTF-8 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Umlaute und Emojis verbrauchen zwei bis vier Bytes und erscheinen deshalb als mehrere 8-Bit-Blöcke.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Genau 8 Bits je sichtbarem Zeichen erwarten">
+      <p>Nur ASCII braucht 1 Byte; Sonderzeichen benötigen mehrere UTF-8-Bytes.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Darstellung, keine Geheimschrift">
+      <p>Die Umwandlung läuft vollständig lokal in deinem Browser.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

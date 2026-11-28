@@ -1,0 +1,78 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const paceGuideHref = guidePathBySlug('running-pace-calculator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      心拍数ゾーンは運動のきつさを5段階の拍数帯に分けます。年齢から220引く年齢または田中式で最大心拍数を推定し、安静時心拍数を入力するとカルボーネン法に切り替わって体力に応じた範囲を出します。60〜70%のゾーン2は持久力の土台づくりに適した楽な強度です。
+    </p>
+    <a href={toolHref} class="cta-link">心拍数ゾーン計算ツールを使う →</a>
+  </section>
+  <section id="the-zones">
+    <h2>各ゾーンの役割 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ゾーン1 (50-60%) は回復走、ゾーン2 (60-70%) は会話できるペースの有酸素基礎、ゾーン3 (70-80%) はやや速め、ゾーン4 (80-90%) は乳酸性閾値付近、ゾーン5 (90-100%) は短時間の全力疾走です。目標心拍に対応するランニングペースを調べたい場合は <a href={paceGuideHref}>ランニングペース予測ガイド</a> もご活用ください。
+    </p>
+  </section>
+  <section id="max-heart-rate">
+    <h2>最大心拍数の推定 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      年齢式にはおよそ±10 bpmの個人差があります。古典的な220引く年齢に比べ、田中式 (208 - 0.7 x 年齢) は中高年層でも誤差が小さい傾向があります。普段の目安には十分ですが、胸ストラップ心拍計の実測値には及びません。
+    </p>
+  </section>
+  <section id="karvonen">
+    <h2>カルボーネン法での調整 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      単純な％計算は安静時心拍の低さを考慮しません。カルボーネン法は「最大心拍 - 安静時心拍」の予備能から算出するため、心肺機能が高い人ほどゾーンが適切に引き上がります。
+    </p>
+    <ReferenceBlock type="key-idea" heading="基本は無理のないゾーン2で">
+      <p>毎回きつい中強度で走ると疲労が抜けません。週の大半を楽なゾーン2に保ち、高強度は一部に絞るのが定石です。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>計算例 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>40歳・220引く年齢：</strong> 最大180 bpmとなり、ゾーン2は約108〜126 bpmです。</p>
+    <p><strong>40歳・田中式：</strong> 208 - 0.7 x 40 も180 bpmですが、年齢が高いほど両式に差が出ます。</p>
+    <p><strong>安静時心拍55を追加：</strong> カルボーネン法ではゾーン2が130〜143 bpmへ個別最適化されます。</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="推定値を絶対視しない">
+      <p>ハードな運動中に計測器が推定値を超えるなら、ご自身の測定値を基準に調整してください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="イージー走を速くしすぎる">
+      <p>ゾーン2は余裕を持って会話できる感覚が目安です。ゾーン3へ入り続けると回復が追いつきません。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ブラウザ内で完結">
+      <p>朝の安静時心拍を入れるだけでカルボーネン法に切り替わります。入力値は端末外へ送信されません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>各行の先頭・末尾の空白とタブだけを削除し、行内部のスペースは変更しません。文中の連続空白もまとめたい場合は<a href={guidePathBySlug('remove-extra-spaces', 'ja')}>余分なスペース削除ガイド</a>をご確認ください。</p>
+    <a href={toolHref} class="cta-link">ツールを開く -></a>
+  </section>
+  <section id="details">
+    <h2>見えない末尾スペースによる不具合 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>表計算のセル一致ミスや開発時のLinter警告の多くは、行末に残った1文字の見えない空白が原因です。</p>
+    <ReferenceBlock type="common-mistake" heading="空行や行内スペースは残ります">
+      <p>両端のみを対象とするため行数自体は変わりません。他のツールは<a href={categoryPath(category, 'ja')}>テキストツール一覧</a>をご覧ください。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

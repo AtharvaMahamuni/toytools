@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Cada string vem da <code>Web Crypto API</code> sem viés com cálculo de entropia em tempo real. Para tokens e chaves secretas recomenda-se 128 bits ou mais (22+ caracteres alfanuméricos).</p>
+    <a href={toolHref} class="cta-link">Abrir gerador -></a>
+  </section>
+  <section id="alternativas">
+    <h2>Senhas e UUIDs <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Para senhas humanas acesse o <a href={toolPathBySlug('password-generator', 'pt')}>Gerador de Senhas</a>; para identificadores universais fixos use o <a href={toolPathBySlug('uuid-generator', 'pt')}>Gerador UUID</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Caracteres duplicados no alfabeto manual">
+      <p>Repetições no campo personalizado são removidas internamente para que a entropia mostrada reflita as escolhas reais. Mais em <a href={categoryPath(category, 'pt')}>Geradores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

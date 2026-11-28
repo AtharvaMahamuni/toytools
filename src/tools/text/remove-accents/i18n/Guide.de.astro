@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Akzente entfernen nutzt Unicode-Normalisierung (<code>NFD</code>), spaltet diakritische Zeichen (U+0300 bis U+036F) ab und belässt alle Basisbuchstaben sowie Satzzeichen intakt.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="ausnahmen">
+    <h2>Ausnahmen (ß, ø, æ) & Slugify <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Für URL-Slugs in Kleinbuchstaben und Bindestrichen wechsle zu <a href={guidePathBySlug('slugify-text', 'de')}>Text zu Slug konvertieren</a>. Übersicht: <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Eigenständige Sonderbuchstaben">
+      <p>Buchstaben wie <code>ß</code>, <code>ø</code>, <code>æ</code> oder <code>ł</code> bestehen nicht aus Basis + Akzent und werden unverändert übernommen.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

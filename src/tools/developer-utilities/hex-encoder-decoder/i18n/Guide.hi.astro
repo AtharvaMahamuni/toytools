@@ -1,0 +1,70 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const b64Href = toolPathBySlug('base64-encoder-decoder', 'hi');
+const urlHref = toolPathBySlug('url-encoder-decoder', 'hi');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      हेक्स एन्कोडिंग प्रत्येक बाइट को 0-9 और A-F के दो अक्षरों में बदलती है: <code>Hello</code> बनता है <code>48 65 6c 6c 6f</code>। दोनों दिशाएं ब्राउज़र में तुरंत चलती हैं।
+    </p>
+    <a href={toolHref} class="cta-link">हेक्स कन्वर्टर आज़माएं →</a>
+  </section>
+  <section id="what-is-hex-encoding">
+    <h2>हेक्स एन्कोडिंग क्या है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      बेस-16 में दो अंक <code>00</code> से <code>FF</code> तक सभी 256 बाइट मान दिखाते हैं। यह बाइनरी से चार गुना छोटा है और पैकेट डंप, CSS रंगों व हैश में उपयोगी है।
+    </p>
+    <ReferenceBlock type="key-idea" heading="यह सुरक्षा नहीं, केवल प्रदर्शन प्रारूप है">
+      <p>कोई भी हेक्स को वापस पढ़ सकता है; गोपनीय डेटा के लिए असली एन्क्रिप्शन अपनाएं।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="how-it-works">
+    <h2>बाइट्स हेक्स में कैसे दिखते हैं <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      "A" (65) = 4 x 16 + 1 बराबर <code>41</code> होता है। हिंदी या इमोजी UTF-8 में 3-4 बाइट लेते हैं, यानी 6-8 हेक्स अंक।
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="विषम हेक्स अंक">
+      <p>मान 9 को हमेशा <code>09</code> लिखें, अकेले <code>9</code> से डीकोडिंग त्रुटि आएगी।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>संबंधित टूल <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={b64Href}>Base64 कन्वर्टर</a>: ट्रांसपोर्ट के लिए अधिक कॉम्पैक्ट प्रारूप।</li>
+      <li><a href={urlHref}>URL कन्वर्टर</a>: % के साथ हेक्स जोड़ों का उपयोग करता है।</li>
+      <li><a href={sha256Href}>SHA-256 जनरेटर</a>: 64 हेक्स अंकों का हैश बनाता है।</li>
+    </ul>
+  </section>
+</GuideLayout>

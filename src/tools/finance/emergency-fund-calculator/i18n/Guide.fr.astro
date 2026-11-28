@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Multipliez vos dépenses vitales mensuelles (logement, nourriture, factures) par 3 à 6 mois en emploi stable, ou jusqu’à 12 mois si vos revenus varient.</p>
+    <a href={toolHref} class="cta-link">Ouvrir le calculateur -></a>
+  </section>
+  <section id="suite">
+    <h2>Construire sa réserve puis investir <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Fixez votre versement mensuel via le <a href={toolPathBySlug('savings-goal-calculator', 'fr')}>Calculateur d’Objectif d’Épargne</a> puis simulez vos placements dans <a href={toolPathBySlug('compound-interest-calculator', 'fr')}>Intérêts Composés</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Basez-vous sur vos charges, pas le brut">
+      <p>L’objectif doit refléter uniquement le coût mensuel minimal pour vivre sereinement en transition. Voir tous les outils <a href={categoryPath(category, 'fr')}>Finances</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

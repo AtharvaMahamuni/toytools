@@ -1,0 +1,67 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      La masa corporal magra es el peso sin grasa. A partir de altura, peso y sexo, este cálculo muestra juntas las fórmulas de Boer, James y Hume. Para un hombre de 80 kg y 180 cm, Boer da 61,4 kg, James 62,7 kg y Hume 57,8 kg, dejando claro que ninguna es una medición directa.
+    </p>
+    <a href={toolHref} class="cta-link">Probar calculadora de masa magra →</a>
+  </section>
+  <section id="what-lean-body-mass-is">
+    <h2>Qué es la masa corporal magra <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Incluye músculo, huesos, órganos y agua. Una báscula normal solo muestra un número total y no distingue si pierdes grasa o masa muscular. Aquí no se mide grasa directamente; usa las ecuaciones como referencia aproximada.
+    </p>
+  </section>
+  <section id="boer-james-hume">
+    <h2>Diferencia entre Boer, James y Hume <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Boer (1984) es lineal y se muestra como tarjeta principal. James (1976) eleva al cuadrado la relación peso-altura y Hume (1966) usa otro ajuste lineal histórico. Mantener las tres a la vista evita tomar una cifra aislada como verdad absoluta.
+    </p>
+  </section>
+  <section id="height-in-meters">
+    <h2>Qué ocurre si pones la altura en metros <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      El campo requiere centímetros. Escribir 1,8 en vez de 180 distorsiona todas las fórmulas; por seguridad, alturas por debajo de 50 cm se rechazan automáticamente con aviso claro para evitar resultados absurdos.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Altura en metros">
+      <p>Introducir 1,8 en lugar de 180 rompe la ecuación. Escribe siempre la medida en centímetros totales.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Usar una fórmula como dosis">
+      <p>En pesos altos Boer y Hume se alejan más de 7 kg. Estas estimaciones nunca sustituyen protocolos farmacológicos médicos.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cálculo local y privado">
+      <p>Tus datos se procesan exclusivamente en tu dispositivo y no se envían a ningún servidor.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

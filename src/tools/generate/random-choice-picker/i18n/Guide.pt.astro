@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Cole uma opção por linha e escolha sortear vencedores ou embaralhar toda a lista via Fisher-Yates com Web Crypto. Listas com vírgulas numa linha ganham botão de divisão automática.</p>
+    <a href={toolHref} class="cta-link">Abrir gerador -></a>
+  </section>
+  <section id="relacionados">
+    <h2>Duplicatas e outros sorteios <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Remova repetições em <a href={toolPathBySlug('remove-duplicate-lines', 'pt')}>Remover Linhas Duplicadas</a> ou use <a href={toolPathBySlug('random-name-picker', 'pt')}>Sorteio de Nomes</a> e <a href={toolPathBySlug('coin-flipper', 'pt')}>Cara ou Coroa</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Lista inteira com vírgulas na mesma linha">
+      <p>Se colar tudo separado por vírgula sem quebras de linha, toque no botão de correção para separar cada item na hora. Veja <a href={categoryPath(category, 'pt')}>Geradores</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

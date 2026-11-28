@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>O contador localiza sinais terminais (<code>.</code>, <code>!</code>, <code>?</code>) seguidos de espaço ou final do texto e calcula a média de palavras por frase.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="abrev">
+    <h2>Abreviações e ferramentas relacionadas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Pontos em abreviações">
+      <p>Termos como <code>Dr.</code> ou <code>etc.</code> costumam somar quebras extras de frase. Veja também <a href={guidePathBySlug('word-counter', 'pt')}>Contador de Palavras</a> e <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

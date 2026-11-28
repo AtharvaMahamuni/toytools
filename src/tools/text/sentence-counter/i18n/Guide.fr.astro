@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Le compteur repère les ponctuations finales (<code>.</code>, <code>!</code>, <code>?</code>) suivies d’un blanc ou de la fin de texte et divise le total de mots pour afficher la moyenne par phrase.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="erreurs">
+    <h2>Abréviations et outils liés <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Abréviations terminées par un point">
+      <p>Des abréviations telles que <code>Dr.</code> ou <code>etc.</code> peuvent gonfler légèrement le total. Explorez aussi <a href={guidePathBySlug('word-counter', 'fr')}>Compteur de Mots</a> et <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

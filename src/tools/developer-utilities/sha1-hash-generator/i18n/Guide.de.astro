@@ -1,0 +1,62 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'de');
+const md5Href = toolPathBySlug('md5-hash-generator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-1 erzeugt stets eine 40-stellige Hex-Ausgabe (160 Bit). Seit der praktischen Kollision 2017 dient er nicht mehr für Zertifikate oder Signaturen, sondern nur noch Alt-Prüfsummen.
+    </p>
+    <a href={toolHref} class="cta-link">SHA-1-Generator testen →</a>
+  </section>
+  <section id="what-is-sha1">
+    <h2>Was SHA-1 leistet <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      1995 standardisiert, wurde SHA-1 ab 2017 nach dem SHAttered-PDF-Kollisionsbeweis aus Browsern verbannt. SHA-1 und SHA-2 sind getrennte Algorithmen-Familien.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Veraltet, aber noch verbreitet">
+      <p>Für reine Alt-Kompatibilität oder unkritische Prüfsummen nutzbar, niemals für neue Sicherheitsfunktionen.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="SHA-1 für Signaturen oder Passwörter">
+      <p>Wechsle für Integrität auf <a href={sha256Href}>SHA-256</a> und nutze für Passwörter Argon2 oder bcrypt.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Verwandte Tools <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={sha256Href}>SHA-256-Generator</a>: heutiger Sicherheitsstandard.</li>
+      <li><a href={md5Href}>MD5-Generator</a>: kürzerer 128-Bit-Altalgorithmus.</li>
+    </ul>
+  </section>
+</GuideLayout>

@@ -9,6 +9,10 @@ import { inToCm, lbToKg } from '../models';
 import { positiveField, selectField } from '../validation';
 import { assumption, decisions, insight, toolDecision } from '../story';
 import { duBoisM2, mostellerM2 } from '../body';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 const UNITS = ['metric', 'imperial'] as const;
 const MIN_HEIGHT_CM = 50;
@@ -60,22 +64,25 @@ export const bodySurfaceAreaCalculator: WellnessCalculator = {
     },
   ],
 
-  calculate(input, _opts) {
-    const unit = selectField(input, 'unit', 'your unit system', UNITS);
+  calculate(input, opts) {
+    const loc = opts?.locale && opts.locale !== 'en' ? opts.locale : '';
+    const ei = loc ? (readClientI18n().engine ?? {}) as Record<string, any> : {};
+
+    const unit = selectField(input, 'unit', ei.fieldUnit ?? 'your unit system', UNITS);
     if (!unit.ok) return unit.result;
     const isMetric = unit.value === 'metric';
 
-    const h = positiveField(input, 'height', 'your height', { max: isMetric ? 260 : 102 });
+    const h = positiveField(input, 'height', ei.fieldHeight ?? 'your height', { max: isMetric ? 260 : 102 });
     if (!h.ok) return h.result;
-    const w = positiveField(input, 'weight', 'your weight', { max: isMetric ? 500 : 1100 });
+    const w = positiveField(input, 'weight', ei.fieldWeight ?? 'your weight', { max: isMetric ? 500 : 1100 });
     if (!w.ok) return w.result;
 
     const minHeight = isMetric ? MIN_HEIGHT_CM : MIN_HEIGHT_IN;
     if (h.value < minHeight) {
       return validationError(
         isMetric
-          ? `Your height must be at least ${MIN_HEIGHT_CM} cm. Not metres? Enter centimetres, so 1.8 m is 180.`
-          : `Your height must be at least ${MIN_HEIGHT_IN} in. Not feet? Enter total inches, so 5 ft 11 in is 71.`,
+          ? (ei.errHeightCmTpl ? tpl(ei.errHeightCmTpl, { min: MIN_HEIGHT_CM }) : `Your height must be at least ${MIN_HEIGHT_CM} cm. Not metres? Enter centimetres, so 1.8 m is 180.`)
+          : (ei.errHeightInTpl ? tpl(ei.errHeightInTpl, { min: MIN_HEIGHT_IN }) : `Your height must be at least ${MIN_HEIGHT_IN} in. Not feet? Enter total inches, so 5 ft 11 in is 71.`),
       );
     }
 
@@ -85,47 +92,58 @@ export const bodySurfaceAreaCalculator: WellnessCalculator = {
     const dubois = duBoisM2(heightCm, weightKg);
     const spread = mosteller - dubois;
 
-    const hero = card('mosteller', 'Body surface area', area(mosteller), {
+    const hero = card('mosteller', ei.heroLabel ?? 'Body surface area', area(mosteller), {
       raw: mosteller,
       emphasis: 'hero',
-      note: 'Mosteller formula',
+      note: ei.heroNote ?? 'Mosteller formula',
     });
 
     const metrics: ResultCard[] = [
-      card('dubois', 'Du Bois formula', area(dubois), { raw: dubois }),
-      card('spread', 'Formula spread', signedSpread(spread), {
+      card('dubois', ei.cardDubois ?? 'Du Bois formula', area(dubois), { raw: dubois }),
+      card('spread', ei.cardSpread ?? 'Formula spread', signedSpread(spread), {
         raw: spread,
         emphasis: 'primary',
-        note: 'Mosteller minus Du Bois',
+        note: ei.noteSpread ?? 'Mosteller minus Du Bois',
       }),
     ];
+
+    const decMap: Record<string, string | undefined> = {
+      'bmi-calculator': ei.decBmi,
+      'lean-body-mass-calculator': ei.decLeanMass,
+      'ideal-weight-calculator': ei.decIdealWeight,
+    };
 
     return successResult({
       hero,
       metrics,
       insights: [
-        insight(`Mosteller is ${area(mosteller)} and Du Bois is ${area(dubois)}. Mosteller minus Du Bois is ${signedSpread(spread)}.`),
+        insight(ei.insCompareTpl
+          ? tpl(ei.insCompareTpl, { mosteller: area(mosteller), dubois: area(dubois), spread: signedSpread(spread) })
+          : `Mosteller is ${area(mosteller)} and Du Bois is ${area(dubois)}. Mosteller minus Du Bois is ${signedSpread(spread)}.`),
         insight(
-          'Both formulas estimate surface area from height and weight. Neither figure is a chemotherapy dose, a cardiac index, or a paediatric dose.',
+          ei.insCaution ?? 'Both formulas estimate surface area from height and weight. Neither figure is a chemotherapy dose, a cardiac index, or a paediatric dose.',
           'caution',
         ),
       ],
       assumptions: [
-        assumption('Units', isMetric ? 'metric (kg, cm)' : 'imperial (lb, in)'),
-        assumption('Formulas', 'Mosteller 1987 and Du Bois 1916'),
-        assumption('Hero', 'Mosteller'),
+        assumption(ei.asmUnits ?? 'Units', isMetric ? (ei.valMetric ?? 'metric (kg, cm)') : (ei.valImperial ?? 'imperial (lb, in)')),
+        assumption(ei.asmFormulas ?? 'Formulas', ei.valFormulas ?? 'Mosteller 1987 and Du Bois 1916'),
+        assumption(ei.asmHero ?? 'Hero', 'Mosteller'),
       ],
       decisions: decisions([
         toolDecision('Check BMI for the same height and weight', 'bmi-calculator'),
         toolDecision('Compare lean mass formulas', 'lean-body-mass-calculator'),
         toolDecision('See ideal weight from height and sex', 'ideal-weight-calculator'),
-      ]),
+      ]).map((d) => {
+        const label = d.tool?.slug ? decMap[d.tool.slug] : undefined;
+        return label ? { ...d, label } : d;
+      }),
       nextQuestions: [
-        'What is body surface area?',
-        'What is the Mosteller formula?',
-        'Does this calculate a chemotherapy dose?',
+        ei.q1 ?? 'What is body surface area?',
+        ei.q2 ?? 'What is the Mosteller formula?',
+        ei.q3 ?? 'Does this calculate a chemotherapy dose?',
       ],
-      explanation:
+      explanation: ei.explanation ??
         'Body surface area is estimated here by two published formulas. Mosteller (New England Journal of Medicine, 1987) is the square root of height in centimetres times weight in kilograms, divided by 3600. Du Bois and Du Bois (Archives of Internal Medicine, 1916) is 0.007184 times height to the power 0.725 times weight to the power 0.425. Mosteller is the hero because it is the formula people copy. Du Bois stays beside it, with the signed spread, so an unlabeled square-metre figure still names its formula. The page does not compute a chemotherapy dose.',
       meta: { mosteller, dubois, spread },
     });

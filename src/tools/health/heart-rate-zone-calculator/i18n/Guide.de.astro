@@ -1,0 +1,78 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const paceGuideHref = guidePathBySlug('running-pace-calculator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Herzfrequenzzonen gliedern dein Training in fünf Bereiche vom leichten Warm-up bis zum Vollsprint. Ausgangsbasis ist dein Maximalpuls aus dem Alter per 220 minus Alter oder Tanaka. Mit deinem Ruhepuls schaltet der Rechner auf die Karvonen-Methode um und rechnet über deine Herzfrequenzreserve. Zone 2 (60 bis 70 %) bildet die entspannte Grundlage für den Großteil des Ausdauertrainings.
+    </p>
+    <a href={toolHref} class="cta-link">Herzfrequenzzonen-Rechner starten →</a>
+  </section>
+  <section id="the-zones">
+    <h2>Bedeutung der fünf Zonen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Zone 1 (50-60 %) dient Erholung und Aufwärmen. Zone 2 (60-70 %) bleibt gesprächsfähig und stärkt die Grundlagenausdauer. Zone 3 (70-80 %) ist zügiger Dauerlauf, Zone 4 (80-90 %) trainiert nahe der Laktatschwelle und Zone 5 (90-100 %) deckt kurze Spitzenintervalle ab. Um Rennzeiten in Zieltempi zu übersetzen, hilft der Blick auf die <a href={paceGuideHref}>Laufpace-Vorhersage</a>.
+    </p>
+  </section>
+  <section id="max-heart-rate">
+    <h2>Maximalpuls abschätzen <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Da jede Zone vom Maximum abhängt, lohnt der Vergleich zweier Formeln. 220 minus Alter ist leicht zu merken, streut aber um etwa zehn Schläge pro Minute. Tanaka (208 - 0,7 x Alter) bildet ältere Jahrgänge oft etwas realistischer ab. Für die tägliche Trainingssteuerung genügt beides, einen Brustgurt bei maximaler Ausbelastung ersetzt keine Formel.
+    </p>
+  </section>
+  <section id="karvonen">
+    <h2>Mit der Karvonen-Methode verfeinern <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Reine Prozentwerte vom Maximum ignorieren deinen Trainingszustand. Karvonen zieht vom Maximalpuls deinen Ruhepuls ab, nimmt den Zonen-Anteil dieser Reserve und addiert den Ruhepuls wieder dazu. Wer durch Training einen niedrigeren Ruhepuls erreicht, erhält automatisch passendere Zielbereiche.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Die Basis bleibt locker">
+      <p>Häufig wird im moderaten Mittelbereich zu hart gelaufen. Gute Ausdauerpläne halten die meisten Einheiten bewusst ruhig in Zone 2.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Rechenbeispiele <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>40 Jahre, 220 minus Alter:</strong> Maximalpuls 180 S/min, Zone 2 liegt bei 108 bis 126 S/min.</p>
+    <p><strong>40 Jahre, Tanaka:</strong> 208 minus 0,7 x 40 ergibt ebenfalls 180 S/min; bei höherem Alter weichen beide Formeln stärker ab.</p>
+    <p><strong>Mit Ruhepuls 55:</strong> Karvonen verschiebt Zone 2 durch die größere Reserve nach oben auf rund 130 bis 143 S/min.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Formelwerte für exakt halten">
+      <p>Altersformeln können zehn Schläge danebenliegen. Zeigt dein Brustgurt bei harten Läufen verlässlich höhere Werte, nutze deinen gemessenen Maximalpuls.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="common-mistake" heading="Lockere Tage zu schnell laufen">
+      <p>Zone 2 sollte sich wirklich leicht anfühlen. Ständiges Training in Zone 3 bremst die Regeneration aus.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Direkt im Browser">
+      <p>Mit deinem morgendlichen Ruhepuls nutzt du automatisch Karvonen. Alle Eingaben bleiben ausschließlich auf deinem Gerät.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

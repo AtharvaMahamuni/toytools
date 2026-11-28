@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>snake_case deixa tudo em minúsculas ligando as palavras por underline (<code>user_profile_image</code>). É o padrão principal em Python e SQL.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="uso">
+    <h2>Python, SQL e boas práticas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Converta colunas de planilhas ou propriedades camelCase diretamente para schemas SQL.</p>
+    <ReferenceBlock type="common-mistake" heading="Acentos e .env">
+      <p>Use Remover Acentos quando o destino exigir ASCII estrito. Explore mais em <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

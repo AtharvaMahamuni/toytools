@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>選択肢を1行ずつ入力し、当選を1〜50個引くか全候補をランダム順へ並び替えます。Web Crypto APIを用いた偏りのないFisher-Yates方式です。</p>
+    <a href={toolHref} class="cta-link">ジェネレーターを開く -></a>
+  </section>
+  <section id="related">
+    <h2>重複の整理と関連ツール <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>重複を除くなら<a href={toolPathBySlug('remove-duplicate-lines', 'ja')}>重複行削除</a>、人名抽選には<a href={toolPathBySlug('random-name-picker', 'ja')}>ランダム名前抽選</a>や<a href={toolPathBySlug('coin-flipper', 'ja')}>コイントス</a>も活用できます。</p>
+    <ReferenceBlock type="common-mistake" heading="1行カンマ区切りは1候補扱いになります">
+      <p>「ピザ, 寿司」のように1行で入力した際は、表示されるワンタップ分割ボタンを押すと自動的に各行へ展開できます。全一覧は<a href={categoryPath(category, 'ja')}>ジェネレーター一覧</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

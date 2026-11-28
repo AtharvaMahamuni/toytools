@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const bmiHref = toolPathBySlug('bmi-calculator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Cómo leer el índice cintura-cadera <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Divide el contorno de cintura entre el de cadera en la misma unidad. Por ejemplo, 80 cm entre 100 cm da 0,80. En hombres el corte OMS 2008 es 0,90 y en mujeres es 0,85.
+    </p>
+    <a href={toolHref} class="cta-link">Probar calculadora cintura-cadera →</a>
+  </section>
+  <section id="what-whr-is">
+    <h2>Qué mide este índice <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Refleja la distribución relativa de volumen entre abdomen y caderas. Un hombre con 95 cm / 100 cm obtiene 0,95 (por encima de 0,90); una mujer con 32 in / 40 in obtiene 0,80 (por debajo de 0,85).
+    </p>
+  </section>
+  <section id="not-height">
+    <h2>Cintura-cadera frente a cintura-estatura <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Esta herramienta no solicita la estatura y no calcula cintura-altura. Para contrastar altura y peso en bandas estándar, visita la <a href={bmiHref}>calculadora de IMC</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Unidades mezcladas">
+      <p>Dividir pulgadas entre centímetros produce cocientes imposibles como 0,31. Asegúrate de medir ambos contornos en cm o ambos en pulgadas.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cribado en tu dispositivo">
+      <p>Tus medidas se procesan localmente y no salen de tu navegador.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

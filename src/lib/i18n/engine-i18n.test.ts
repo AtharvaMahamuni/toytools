@@ -10,7 +10,10 @@ import {
   validateEncoding,
 } from '@lib/engines/encoding/registry';
 import { runStructuredData } from '@lib/engines/structured-data/registry';
+import { runGeneration } from '@lib/generation/registry';
 import { textHandoff } from '@lib/text/handoff';
+import { analyzeText } from '@lib/text/analysis';
+import { textNotice } from '@lib/text/notice';
 
 import { pack as ciEs } from '../../tools/finance/compound-interest-calculator/i18n/es';
 import { pack as loanEs } from '../../tools/finance/loan-calculator/i18n/es';
@@ -38,6 +41,33 @@ import { pack as jtcEs } from '../../tools/developer-utilities/json-to-csv-conve
 import { pack as revEs } from '../../tools/text/reverse-text/i18n/es';
 import { pack as resEs } from '../../tools/text/remove-extra-spaces/i18n/es';
 import { pack as rdlEs } from '../../tools/text/remove-duplicate-lines/i18n/es';
+
+import { pack as efEs } from '../../tools/finance/emergency-fund-calculator/i18n/es';
+import { pack as r72Es } from '../../tools/finance/rule-of-72-calculator/i18n/es';
+import { pack as ovEs } from '../../tools/health/ovulation-calculator/i18n/es';
+import { pack as pregEs } from '../../tools/health/pregnancy-due-date-calculator/i18n/es';
+import { pack as cronEs } from '../../tools/datetime/cron-expression-parser/i18n/es';
+import { pack as coinEs } from '../../tools/generate/coin-flipper/i18n/es';
+import { pack as diceEs } from '../../tools/generate/dice-roller/i18n/es';
+import { pack as choiceEs } from '../../tools/generate/random-choice-picker/i18n/es';
+import { pack as nameEs } from '../../tools/generate/random-name-picker/i18n/es';
+import { pack as rstrEs } from '../../tools/generate/random-string-generator/i18n/es';
+import { pack as hrzEs } from '../../tools/health/heart-rate-zone-calculator/i18n/es';
+import { pack as lbmEs } from '../../tools/health/lean-body-mass-calculator/i18n/es';
+import { pack as ormEs } from '../../tools/health/one-rep-max-calculator/i18n/es';
+import { pack as rpEs } from '../../tools/health/running-pace-calculator/i18n/es';
+import { pack as vo2Es } from '../../tools/health/vo2-max-calculator/i18n/es';
+import { pack as whrEs } from '../../tools/health/waist-to-hip-ratio-calculator/i18n/es';
+import { pack as bsaEs } from '../../tools/health/body-surface-area-calculator/i18n/es';
+import { pack as btxtEs } from '../../tools/developer-utilities/binary-text-converter/i18n/es';
+import { pack as hexEs } from '../../tools/developer-utilities/hex-encoder-decoder/i18n/es';
+import { pack as rot13Es } from '../../tools/developer-utilities/rot13-encoder-decoder/i18n/es';
+import { pack as punyEs } from '../../tools/developer-utilities/punycode-converter/i18n/es';
+import { pack as jescEs } from '../../tools/developer-utilities/json-escape/i18n/es';
+import { pack as numwEs } from '../../tools/number/number-to-words/i18n/es';
+import { pack as wordEs } from '../../tools/text/word-counter/i18n/es';
+import { pack as paraEs } from '../../tools/text/paragraph-counter/i18n/es';
+import { pack as sentEs } from '../../tools/text/sentence-counter/i18n/es';
 
 let activeUi: Record<string, any> = {};
 
@@ -181,5 +211,166 @@ describe('localized Phase 3 client engine coverage and template parity', () => {
 
     usePack(rdlEs);
     assertNoTemplateLeaks(textHandoff('removeDuplicateLines', 'Foo \nFoo\nfoo', 'Foo \nFoo\nfoo'));
+  });
+});
+
+describe('localized Phase 4 client engine coverage and template parity', () => {
+  it('runs Emergency Fund and Rule of 72 finance calculators with Spanish pack UI', () => {
+    const opts = { currency: 'USD' as const, locale: 'es' };
+
+    usePack(efEs);
+    assertNoTemplateLeaks(runFinance('emergency-fund', { expenses: 3000, months: 6, saved: 5000 }, opts));
+    assertNoTemplateLeaks(runFinance('emergency-fund', { expenses: 3000, months: 6, saved: 20000 }, opts));
+    assertNoTemplateLeaks(runFinance('emergency-fund', { expenses: 3000, months: 6, saved: 0 }, opts));
+    assertNoTemplateLeaks(runFinance('emergency-fund', { expenses: 0, months: 6, saved: 0 }, opts));
+
+    usePack(r72Es);
+    assertNoTemplateLeaks(runFinance('rule-of-72', { rate: 8 }, opts));
+    assertNoTemplateLeaks(runFinance('rule-of-72', { rate: 0.5 }, opts));
+    assertNoTemplateLeaks(runFinance('rule-of-72', { rate: 30 }, opts));
+    assertNoTemplateLeaks(runFinance('rule-of-72', { rate: 0 }, opts));
+  });
+
+  it('runs Ovulation, Pregnancy, and Cron datetime calculators with Spanish pack UI', () => {
+    const opts = { locale: 'es' };
+
+    usePack(ovEs);
+    assertNoTemplateLeaks(runDateTime('ovulation', { lmp: '2026-10-01', cycle: 28, luteal: 14, asOf: '2026-10-12' }, opts));
+    assertNoTemplateLeaks(runDateTime('ovulation', { lmp: '2026-10-01', cycle: 30, luteal: 14, asOf: '2026-10-01' }, opts));
+    assertNoTemplateLeaks(runDateTime('ovulation', { lmp: '2026-10-01', cycle: 18, luteal: 14, asOf: '2026-10-12' }, opts));
+    assertNoTemplateLeaks(runDateTime('ovulation', { lmp: '', cycle: 28, luteal: 14 }, opts));
+
+    usePack(pregEs);
+    assertNoTemplateLeaks(runDateTime('pregnancy', { lmp: '2026-08-01', cycle: 28, asOf: '2026-10-15' }, opts));
+    assertNoTemplateLeaks(runDateTime('pregnancy', { lmp: '2026-08-01', cycle: 32, asOf: '2026-11-28' }, opts));
+    assertNoTemplateLeaks(runDateTime('pregnancy', { lmp: '', cycle: 28 }, opts));
+
+    usePack(cronEs);
+    for (const expr of [
+      '',
+      'bad expr',
+      '* * * * *',
+      '0 * * * *',
+      '30 14 * * *',
+      '*/5 * * * *',
+      '0 */2 * * 1-5',
+      '15 9 1 * *',
+      '0 0 1 1 0',
+      '@daily',
+      '60 * * * *',
+    ]) {
+      assertNoTemplateLeaks(runDateTime('cron', { expression: expr }, opts));
+    }
+  });
+
+  it('runs all 5 Phase 4 generators with Spanish pack UI', () => {
+    usePack(coinEs);
+    assertNoTemplateLeaks(runGeneration('coin-flip', { flips: 1, faces: 'heads-tails' }));
+    assertNoTemplateLeaks(runGeneration('coin-flip', { flips: 5, faces: 'yes-no' }));
+
+    usePack(diceEs);
+    assertNoTemplateLeaks(runGeneration('dice', { notation: '2d6+3', rolls: 1, breakdown: true }));
+    assertNoTemplateLeaks(runGeneration('dice', { notation: '1d20', rolls: 3, breakdown: false }));
+    assertNoTemplateLeaks(runGeneration('dice', { notation: 'invalid', rolls: 1, breakdown: true }));
+
+    usePack(choiceEs);
+    assertNoTemplateLeaks(runGeneration('choice-picker', { options: 'A\nB\nC', mode: 'unique', count: 2 }));
+    assertNoTemplateLeaks(runGeneration('choice-picker', { options: 'A\nA\nB', mode: 'repeat', count: 2 }));
+    assertNoTemplateLeaks(runGeneration('choice-picker', { options: '', mode: 'unique', count: 1 }));
+
+    usePack(nameEs);
+    assertNoTemplateLeaks(runGeneration('name-picker', { names: 'Ana\nLuis\nMarta', count: 2, unique: true }));
+    assertNoTemplateLeaks(runGeneration('name-picker', { names: 'Ana\nAna', count: 2, unique: false }));
+    assertNoTemplateLeaks(runGeneration('name-picker', { names: '', count: 1, unique: true }));
+
+    usePack(rstrEs);
+    assertNoTemplateLeaks(runGeneration('random-string', { length: 16, uppercase: true, lowercase: true, numbers: true, symbols: true }));
+    assertNoTemplateLeaks(runGeneration('random-string', { length: 8, uppercase: false, lowercase: false, numbers: false, symbols: false, custom: '' }));
+  });
+
+  it('runs all 7 Wellness Phase 4 calculators with Spanish pack UI', () => {
+    const opts = { locale: 'es' };
+
+    usePack(hrzEs);
+    assertNoTemplateLeaks(runWellness('heart-rate-zones', { age: 35, method: 'tanaka', resting: 58 }, opts));
+    assertNoTemplateLeaks(runWellness('heart-rate-zones', { age: 35, method: 'simple', resting: 0 }, opts));
+    assertNoTemplateLeaks(runWellness('heart-rate-zones', { age: 35, method: 'simple', resting: 195 }, opts));
+
+    usePack(lbmEs);
+    assertNoTemplateLeaks(runWellness('lean-body-mass', { unit: 'metric', sex: 'male', weight: 80, height: 180 }, opts));
+    assertNoTemplateLeaks(runWellness('lean-body-mass', { unit: 'metric', sex: 'female', weight: 220, height: 155 }, opts));
+    assertNoTemplateLeaks(runWellness('lean-body-mass', { unit: 'metric', sex: 'male', weight: 80, height: 1.8 }, opts));
+    assertNoTemplateLeaks(runWellness('lean-body-mass', { unit: 'imperial', sex: 'female', weight: 150, height: 5.5 }, opts));
+
+    usePack(ormEs);
+    assertNoTemplateLeaks(runWellness('one-rep-max', { unit: 'kg', weight: 100, reps: 5 }, opts));
+    assertNoTemplateLeaks(runWellness('one-rep-max', { unit: 'kg', weight: 140, reps: 1 }, opts));
+    assertNoTemplateLeaks(runWellness('one-rep-max', { unit: 'lb', weight: 185, reps: 12 }, opts));
+
+    usePack(rpEs);
+    assertNoTemplateLeaks(runWellness('running-pace', { unit: 'km', distance: 5, hours: 0, minutes: 25, seconds: 0 }, opts));
+    assertNoTemplateLeaks(runWellness('running-pace', { unit: 'mi', distance: 6.2, hours: 0, minutes: 50, seconds: 0 }, opts));
+
+    usePack(vo2Es);
+    assertNoTemplateLeaks(runWellness('vo2-max', { unit: 'km', distance: 2.4, age: 30, resting: 60 }, opts));
+    assertNoTemplateLeaks(runWellness('vo2-max', { unit: 'km', age: 30, resting: 60 }, opts));
+    assertNoTemplateLeaks(runWellness('vo2-max', { unit: 'km', distance: 2400 }, opts));
+
+    usePack(whrEs);
+    assertNoTemplateLeaks(runWellness('waist-to-hip-ratio', { unit: 'metric', sex: 'male', waist: 80, hip: 100 }, opts));
+    assertNoTemplateLeaks(runWellness('waist-to-hip-ratio', { unit: 'imperial', sex: 'female', waist: 34, hip: 38 }, opts));
+
+    usePack(bsaEs);
+    assertNoTemplateLeaks(runWellness('body-surface-area', { unit: 'metric', height: 175, weight: 70 }, opts));
+    assertNoTemplateLeaks(runWellness('body-surface-area', { unit: 'metric', height: 1.75, weight: 70 }, opts));
+  });
+
+  it('runs all 6 Phase 4 encoding engines and textNotice with Spanish pack UI', () => {
+    usePack(btxtEs);
+    assertNoTemplateLeaks(detectEncoding('binary', '01001000 01101001'));
+    assertNoTemplateLeaks(validateEncoding('binary', 'decode', '0102'));
+    assertNoTemplateLeaks(validateEncoding('binary', 'decode', '0101'));
+    assertNoTemplateLeaks(encodingMeta('binary', 'Hi', '01001000 01101001', 'encode'));
+    assertNoTemplateLeaks(recoverEncoding('binary', 'decode', '0b01001000'));
+
+    usePack(hexEs);
+    assertNoTemplateLeaks(detectEncoding('hex', '48 69'));
+    assertNoTemplateLeaks(validateEncoding('hex', 'decode', '48GG'));
+    assertNoTemplateLeaks(validateEncoding('hex', 'decode', '486'));
+    assertNoTemplateLeaks(encodingMeta('hex', 'Hi', '48 69', 'encode'));
+    assertNoTemplateLeaks(recoverEncoding('hex', 'decode', '0x48:69'));
+
+    usePack(rot13Es);
+    assertNoTemplateLeaks(detectEncoding('rot13', 'Hello!'));
+    assertNoTemplateLeaks(encodingMeta('rot13', 'Hello 123', 'Uryyb 123', 'encode'));
+
+    usePack(punyEs);
+    assertNoTemplateLeaks(detectEncoding('punycode', 'münchen.de'));
+    assertNoTemplateLeaks(validateEncoding('punycode', 'decode', 'xn--invalid---zzz'));
+    assertNoTemplateLeaks(recoverEncoding('punycode', 'decode', 'mnchen-3ya'));
+
+    usePack(jescEs);
+    assertNoTemplateLeaks(detectEncoding('json-escape', '"hello\\nworld"'));
+    assertNoTemplateLeaks(validateEncoding('json-escape', 'decode', 'bad"quote'));
+    assertNoTemplateLeaks(encodingMeta('json-escape', 'a\nb', 'a\\nb', 'encode'));
+    assertNoTemplateLeaks(recoverEncoding('json-escape', 'decode', 'line1\nline2'));
+
+    usePack(numwEs);
+    assertNoTemplateLeaks(detectEncoding('number-words', '4213'));
+    assertNoTemplateLeaks(detectEncoding('number-words', 'twenty-one'));
+    assertNoTemplateLeaks(validateEncoding('number-words', 'encode', '$4,213'));
+    assertNoTemplateLeaks(encodingMeta('number-words', '42', 'forty-two', 'encode'));
+    assertNoTemplateLeaks(recoverEncoding('number-words', 'encode', '$4,213'));
+
+    usePack(wordEs);
+    const sample = 'Line one.   \n\tDr. Smith runs.\n\nSecond paragraph!';
+    const an = analyzeText(sample);
+    for (const id of ['space-counter', 'letter-counter', 'character-counter', 'line-counter', 'word-frequency-counter', 'reading-time-calculator'] as const) {
+      assertNoTemplateLeaks(textNotice(id, sample, an));
+    }
+    usePack(paraEs);
+    assertNoTemplateLeaks(textNotice('paragraph-counter', 'Line one\nLine two', analyzeText('Line one\nLine two')));
+    usePack(sentEs);
+    assertNoTemplateLeaks(textNotice('sentence-counter', 'Dr. Smith went home.', analyzeText('Dr. Smith went home.')));
   });
 });

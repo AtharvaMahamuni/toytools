@@ -1,0 +1,29 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Standard-Cron besitzt fünf Felder: <code>Minute (0–59)</code>, <code>Stunde (0–23)</code>, <code>Monatstag (1–31)</code>, <code>Monat (1–12)</code> und <code>Wochentag (0–6)</code>.</p>
+    <a href={toolHref} class="cta-link">Rechner öffnen -></a>
+  </section>
+  <section id="oder-regel">
+    <h2>Die ODER-Falle bei Tag & Wochentag <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Beide Tagesfelder eingeschränkt = ODER">
+      <p>Bei <code>0 0 1 * 1</code> startet der Job am 1. jedes Monats UND jeden Montag. Mehr Tools unter <a href={categoryPath(category, 'de')}>Datum & Zeit</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

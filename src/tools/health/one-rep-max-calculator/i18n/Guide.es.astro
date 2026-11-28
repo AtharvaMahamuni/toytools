@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      La repetición máxima (1RM) es el peso máximo que puedes mover una vez con buena técnica. Este cálculo usa Epley, Brzycki, Lombardi y O'Conner a la vez desde una serie real y te entrega la tabla de porcentajes de entrenamiento lista para aplicar.
+    </p>
+    <a href={toolHref} class="cta-link">Probar calculadora de 1RM →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Cómo funciona la estimación <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Alrededor del 90 % del máximo permite unas cuatro repeticiones y el 80 % unas ocho. Cada fórmula invierte esa curva desde peso y repeticiones reales, por eso la serie debe acercarse al fallo muscular.
+    </p>
+  </section>
+  <section id="formulas">
+    <h2>Epley frente a Brzycki y cuatro fórmulas <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Entre tres y cinco repeticiones las cuatro ecuaciones apenas difieren. A doce o más repeticiones se separan hasta un 10 % porque la fatiga metabólica pesa más que la fuerza máxima.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Estima con 3 a 5 repeticiones">
+      <p>Pocas repeticiones apenas extrapolan y mantienen el margen de error mínimo.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>Ejemplos prácticos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>100 kg a 5 reps:</strong> Epley estima 117 kg y Brzycki 113 kg (promedio cercano a 115 kg; el 80 % equivale a 92 kg).</p>
+    <p><strong>60 kg a 3 reps:</strong> Todas las fórmulas quedan agrupadas entre 64 y 66 kg.</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Detener la serie demasiado pronto">
+      <p>Dejar varias repeticiones en recámara subestima el 1RM y reduce toda tu tabla de porcentajes.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cálculo privado en tu navegador">
+      <p>Funciona mejor en básicos con barra; tus cargas no salen de tu dispositivo.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

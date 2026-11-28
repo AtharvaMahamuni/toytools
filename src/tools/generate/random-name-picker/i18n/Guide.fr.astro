@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Collez un nom par ligne pour tirer un ou plusieurs gagnants sans remise. L’outil inspecte automatiquement la liste pour signaler tout doublon (même avec une casse différente) et propose de le supprimer en un clic.</p>
+    <a href={toolHref} class="cta-link">Ouvrir le générateur -></a>
+  </section>
+  <section id="outils-lies">
+    <h2>Listes à virgules et outils liés <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Convertissez des virgules en retours à la ligne avec <a href={toolPathBySlug('find-replace')}>Rechercher & Remplacer</a>, ou essayez le <a href={toolPathBySlug('random-choice-picker', 'fr')}>Sélecteur Aléatoire</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Doublons masqués par la casse">
+      <p>« Ana » et « ana » sont détectés comme la même personne pour garantir une tombola juste. Tous nos outils dans <a href={categoryPath(category, 'fr')}>Générateurs</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

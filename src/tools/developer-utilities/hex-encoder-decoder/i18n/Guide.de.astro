@@ -1,0 +1,70 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const b64Href = toolPathBySlug('base64-encoder-decoder', 'de');
+const urlHref = toolPathBySlug('url-encoder-decoder', 'de');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Hex-Kodierung wandelt jedes Byte in zwei Zeichen aus 0-9 und A-F um. Aus <code>Hello</code> wird <code>48 65 6c 6c 6f</code>. Beide Richtungen laufen live lokal im Browser.
+    </p>
+    <a href={toolHref} class="cta-link">Hex-Encoder testen →</a>
+  </section>
+  <section id="what-is-hex-encoding">
+    <h2>Was Hex-Kodierung leistet <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Statt acht Bits wie in Binär braucht Hex nur zwei Zeichen pro Byte für alle Werte von <code>00</code> bis <code>FF</code>. Darum begegnet es dir in CSS-Farben, Paketmitschnitten und Hashes.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Darstellungsformat, kein Schutz">
+      <p>Jeder kann Hex direkt zurücklesen; echte Geheimhaltung erfordert Verschlüsselung wie AES.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="how-it-works">
+    <h2>Wie Bytes in Hex dargestellt werden <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ASCII "A" = 65 = 4 x 16 + 1 ergibt <code>41</code>. Mehrfach-Byte-Zeichen in UTF-8 erzeugen 4 bis 8 Hex-Ziffern.
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Ungerade Ziffernanzahl">
+      <p>Führende Null nicht vergessen: Bytewert 9 heißt <code>09</code>, nicht <code>9</code>.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Verwandte Tools <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={b64Href}>Base64-Encoder</a>: kompakter für Datentransport.</li>
+      <li><a href={urlHref}>URL-Encoder</a>: Prozent-Kodierung mit Hex-Paaren.</li>
+      <li><a href={sha256Href}>SHA-256-Hash-Generator</a>: 64-stelliger Hex-Digest.</li>
+    </ul>
+  </section>
+</GuideLayout>

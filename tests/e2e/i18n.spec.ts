@@ -142,11 +142,41 @@ test.describe('i18n multilingual routes and switcher', () => {
     await expect(page.locator('main')).not.toContainText('{cycle}');
     await expect(page.locator('main')).not.toContainText('{latency}');
 
+    // Phase 4 interactive workflows
+    await page.goto('/es/tool/text/camel-case-converter/');
+    await page.fill('#camel-case-converter-input', 'hello_world_test');
+    await expect(page.locator('#camel-case-converter-output')).toHaveValue('helloWorldTest');
+
+    await page.goto('/es/tool/text/normalize-whitespace/');
+    await expect(page.locator('a[href*="/es/guide/text/how-to-remove-blank-lines/"]').first()).toBeAttached();
+
+    await page.goto('/de/tool/finance/emergency-fund-calculator/');
+    await expect(page.locator('#emergency-fund-calculator-hero')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('{months}');
+
+    await page.goto('/fr/tool/generate/dice-roller/');
+    await expect(page.locator('h1')).toContainText('Lanceur de Dés');
+    await page.click('#dice-roller-regenerate');
+    await expect(page.locator('#dice-roller-text')).toBeVisible();
+
+    await page.goto('/ja/tool/health/heart-rate-zone-calculator/');
+    await page.fill('#heart-rate-zone-calculator-f-age', '32');
+    await expect(page.locator('#heart-rate-zone-calculator-hero')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('{maxHr}');
+
+    await page.goto('/pt/tool/developer-utilities/hex-encoder-decoder/');
+    await page.fill('#hex-encoder-decoder-input', 'Hi');
+    await expect(page.locator('#hex-encoder-decoder-output')).toHaveValue('48 69');
+
+    await page.goto('/hi/tool/prep/json-to-schema/');
+    await page.fill('#json-to-schema-input', '{"ok":true}');
+    await expect(page.locator('#json-to-schema-output')).toContainText('"boolean"');
+
     expect(errors).toEqual([]);
   });
 
   test('does not advertise alternate locale links on unlocalized English tools', async ({ page }) => {
-    await page.goto('/tool/developer-utilities/hex-encoder-decoder/');
+    await page.goto('/tool/design/color-contrast-checker/');
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(0);
     await expect(page.locator('link[rel="alternate"][hreflang="ja"]')).toHaveCount(0);
     await expect(page.locator('link[rel="alternate"][hreflang="hi"]')).toHaveCount(0);

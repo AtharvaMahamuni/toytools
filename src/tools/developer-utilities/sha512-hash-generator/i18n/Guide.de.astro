@@ -1,0 +1,64 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'de');
+const sha1Href = toolPathBySlug('sha1-hash-generator', 'de');
+const md5Href = toolPathBySlug('md5-hash-generator', 'de');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="de"
+>
+<section id="quick-answer">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-512 liefert eine 512-Bit-Prüfsumme mit immer 128 Hex-Zeichen aus der SHA-2-Familie. Auf 64-Bit-CPUs verarbeitet er große Eingaben oft schneller als SHA-256 - komplett lokal im Browser.
+    </p>
+    <a href={toolHref} class="cta-link">SHA-512-Generator testen →</a>
+  </section>
+  <section id="sha512-vs-sha256">
+    <h2>SHA-512 vs. SHA-256 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-256 (64 Hex) ist im Web am weitesten verbreitet; SHA-512 (128 Hex) empfiehlt sich bei 64-Bit-Servern oder expliziten 512-Bit-Vorgaben.
+    </p>
+    <ReferenceBlock type="note" heading="Einwegfunktion, keine Verschlüsselung">
+      <p>128 Hex-Zeichen gegenüber 64 bei SHA-256: bei abweichender Länge vergleichst du zwei verschiedene Verfahren.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Häufige Fehler <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Rohes SHA-512 für Passwörter">
+      <p>Hohe Hashgeschwindigkeit hilft Brute-Force-Angreifern; nutze Argon2, bcrypt oder scrypt.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>Verwandte Tools <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={sha256Href}>SHA-256-Generator</a>: 64-stelliger SHA-2-Standard.</li>
+      <li><a href={sha1Href}>SHA-1-Generator</a>: veralteter 40-Zeichen-Digest.</li>
+      <li><a href={md5Href}>MD5-Generator</a>: älterer 32-Zeichen-Digest.</li>
+    </ul>
+  </section>
+</GuideLayout>

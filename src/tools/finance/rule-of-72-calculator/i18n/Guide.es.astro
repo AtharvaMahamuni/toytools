@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Divide 72 entre la rentabilidad anual en porcentaje: al 8 % anual tu dinero tarda cerca de <code>72 / 8 = 9</code> años en duplicarse. Funciona mejor entre el 6 % y el 10 %.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="exacta-e-inflacion">
+    <h2>Fórmula exacta e inflación <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Proyecta cantidades reales en <a href={toolPathBySlug('compound-interest-calculator', 'es')}>Interés Compuesto</a> o mide la pérdida de poder adquisitivo en la <a href={toolPathBySlug('inflation-calculator', 'es')}>Calculadora de Inflación</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Usa el porcentaje entero, no el decimal">
+      <p>Para un 8 % divide 72 entre 8, nunca entre 0,08. Consulta otras herramientas en <a href={categoryPath(category, 'es')}>Finanzas</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

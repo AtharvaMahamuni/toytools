@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>camelCase remove espaços e hífens mantendo a primeira palavra minúscula e capitalizando a inicial das seguintes (<code>userProfileImage</code>). Tudo roda localmente linha a linha.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="boas-praticas">
+    <h2>Onde usar e erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Amplamente adotado em JavaScript, TypeScript, Java e payloads JSON.</p>
+    <ReferenceBlock type="common-mistake" heading="PascalCase e acentos">
+      <p>Lembre-se de usar Remover Acentos se o alvo exigir caracteres ASCII puros. Mais ferramentas em <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

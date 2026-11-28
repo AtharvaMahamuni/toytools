@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>La ovulación estimada se calcula sumando <code>ciclo - fase lútea</code> días al primer día de tu última regla. La ventana fértil abarca los cinco días previos y el propio día de la ovulación.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="otros-calculos">
+    <h2>Fecha probable de parto y límites médicos <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si buscas estimar semanas o fecha de parto abre la <a href={toolPathBySlug('pregnancy-due-date-calculator', 'es')}>Calculadora de Fecha de Parto</a> o cuenta días exactos en <a href={toolPathBySlug('date-difference-calculator', 'es')}>Diferencia entre Fechas</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="No es un método anticonceptivo">
+      <p>La fecha de ovulación real varía entre ciclos y con SOP o irregularidades puede desviarse una semana o más. Más herramientas en <a href={categoryPath(category, 'es')}>Salud y Bienestar</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

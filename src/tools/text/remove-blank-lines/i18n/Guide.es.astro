@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Eliminar Líneas en Blanco suprime filas vacías (incluidas las que esconden espacios o tabulaciones) conservando el salto de línea tras cada fila útil.</p>
+    <a href={toolHref} class="cta-link">Abrir herramienta -></a>
+  </section>
+  <section id="normalizar-espacios">
+    <h2>Cuándo usar Normalizar Espacios en su lugar <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Si quieres colapsar además espacios, tabulaciones y saltos de línea en una sola línea continua (por ejemplo para una celda CSV), abre <a href={toolPathBySlug('normalize-whitespace', 'es')}>Normalizar Espacios</a>; o si solo quieres limpiar huecos entre palabras manteniendo las líneas, revisa <a href={guidePathBySlug('remove-extra-spaces', 'es')}>Quitar Espacios Extra</a> y <a href={guidePathBySlug('trim-text', 'es')}>Recortar Texto</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="No lo confundas con Quitar Saltos de Línea">
+      <p>Quitar líneas en blanco conserva cada ítem en su propia fila; juntarlo todo en un único bloque corresponde a <a href={toolPathBySlug('remove-line-breaks', 'es')}>Quitar Saltos de Línea</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

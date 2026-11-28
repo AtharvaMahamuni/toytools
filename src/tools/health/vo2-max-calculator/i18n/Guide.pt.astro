@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+const zonesHref = toolPathBySlug('heart-rate-zone-calculator', 'pt');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="pt"
+>
+<section id="quick-answer">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Informe uma corrida de doze minutos ou idade e pulso em repouso. Em 2,4 km, o método de Cooper estima 42,4 ml/kg/min. Quando ambos são preenchidos, cada método conserva seu próprio rótulo.
+    </p>
+    <a href={toolHref} class="cta-link">Usar calculadora de VO2 máx →</a>
+  </section>
+  <section id="what-vo2-is">
+    <h2>O que é VO2 máx <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mede o consumo máximo de oxigênio por quilograma por minuto. Cooper (1968) usa metros percorridos em 12 minutos; Uth (2004) usa 15,3 vezes FC máx de Tanaka dividido pelo repouso.
+    </p>
+  </section>
+  <section id="two-methods">
+    <h2>Cooper versus pulso em repouso <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Aos 30 anos com 60 bpm em repouso, Uth marca 47,7 e uma corrida de 2,4 km marca 42,4. A diferença acima de 5 pontos decorre das bases diferentes de entrada.
+    </p>
+  </section>
+  <section id="not-fitness-age">
+    <h2>Sem idade fitness inventada <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Não geramos idade biológica. Para definir zonas cardíacas pela sua idade, acesse a <a href={zonesHref}>calculadora de zonas cardíacas</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Erros comuns <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Digitar metros no campo de km">
+      <p>Valores como 2400 são recusados automaticamente; utilize quilômetros como 2,4.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Privacidade local">
+      <p>Os cálculos permanecem totalmente no seu navegador.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

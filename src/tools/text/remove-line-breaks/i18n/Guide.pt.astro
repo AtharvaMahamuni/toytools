@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Remover Quebras de Linha troca toda quebra (LF/CRLF) e espaços vizinhos por um espaço simples, reunindo frases partidas ao copiar de PDFs.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="diferencas">
+    <h2>Quebras de linha vs Linhas em branco <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Para apagar apenas filas vazias mantendo cada item na sua linha, use <a href={toolPathBySlug('remove-blank-lines', 'pt')}>Remover Linhas em Branco</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Hífens de PDF e parágrafos">
+      <p>Limpe um parágrafo de cada vez quando precisar preservar divisões de bloco. Veja mais ferramentas em <a href={categoryPath(category, 'pt')}>Utilitários de Texto</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,5 +1,9 @@
 import type { EncodingTool, EncodingMode } from './types';
 import type { DetectResult, MetaItem, RecoveryOffer, ValidationDetail } from '../transform/types';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 // Numbers as English words, both directions.
 //
@@ -167,25 +171,27 @@ export const numberWords: EncodingTool = {
   decode: (input: string) => wordsToNumber(input),
 
   detect(input: string): DetectResult {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const s = input.trim();
     if (!s) return { mode: 'encode', confidence: 'low' };
-    if (/^[+-]?[\d,\s.]+$/.test(s)) return { mode: 'encode', confidence: 'high', label: 'Number' };
-    if (/[a-z]/i.test(s)) return { mode: 'decode', confidence: 'high', label: 'Words' };
+    if (/^[+-]?[\d,\s.]+$/.test(s)) return { mode: 'encode', confidence: 'high', label: ei.detNumber ?? 'Number' };
+    if (/[a-z]/i.test(s)) return { mode: 'decode', confidence: 'high', label: ei.detWords ?? 'Words' };
     return { mode: 'encode', confidence: 'low' };
   },
 
   validate(input: string, mode: EncodingMode): ValidationDetail {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const s = input.trim();
     if (!s) return { ok: true };
     if (mode === 'encode') {
       if (stripFormatting(s)) {
-        return { ok: false, severity: 'error', message: 'That has formatting in it. Digits and one decimal point only.' };
+        return { ok: false, severity: 'error', message: ei.errFormatting ?? 'That has formatting in it. Digits and one decimal point only.' };
       }
       if (!/^[+-]?\d+(\.\d+)?$/.test(s)) {
-        return { ok: false, severity: 'error', message: 'Enter a number, digits only.' };
+        return { ok: false, severity: 'error', message: ei.errDigitsOnly ?? 'Enter a number, digits only.' };
       }
       if (Number(s.replace(/^[+-]/, '').split('.')[0]) > MAX_WORDS) {
-        return { ok: false, severity: 'error', message: 'Too large to spell out exactly. The ceiling is 999,999,999,999,999.' };
+        return { ok: false, severity: 'error', message: ei.errTooLarge ?? 'Too large to spell out exactly. The ceiling is 999,999,999,999,999.' };
       }
       return { ok: true };
     }
@@ -193,31 +199,27 @@ export const numberWords: EncodingTool = {
       wordsToNumber(s);
       return { ok: true };
     } catch (e) {
-      return { ok: false, severity: 'error', message: e instanceof Error ? e.message : 'Could not read that as a number.' };
+      return { ok: false, severity: 'error', message: ei.errBadWords ?? (e instanceof Error ? e.message : 'Could not read that as a number.') };
     }
   },
 
   meta(input: string, output: string, mode: EncodingMode): MetaItem[] {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const digits = (mode === 'encode' ? input : output).trim();
     const words = mode === 'encode' ? output : input.trim();
     const rows: MetaItem[] = [];
     const n = Number(digits.replace(/[^\d.-]/g, ''));
-    if (Number.isFinite(n)) rows.push({ label: 'Grouped', value: n.toLocaleString('en-US') });
-    if (words) rows.push({ label: 'Words', value: String(words.split(/[\s-]+/).filter(Boolean).length) });
-    if (words) rows.push({ label: 'Characters', value: String(words.length) });
+    if (Number.isFinite(n)) rows.push({ label: ei.metaGrouped ?? 'Grouped', value: n.toLocaleString('en-US') });
+    if (words) rows.push({ label: ei.metaWords ?? 'Words', value: String(words.split(/[\s-]+/).filter(Boolean).length) });
+    if (words) rows.push({ label: ei.metaCharacters ?? 'Characters', value: String(words.length) });
     return rows;
   },
 
-  /**
-   * The craft seam. Amounts are copied out of a spreadsheet cell, an invoice line or a bank
-   * statement, and they arrive wearing a currency symbol and thousands separators: $4,213.75.
-   * Every one of those characters is a parse failure, so the tool that exists to spell out an
-   * amount rejects the exact form an amount is normally in.
-   */
   recover(input: string, mode: EncodingMode): RecoveryOffer | null {
     if (mode !== 'encode') return null;
     const cleaned = stripFormatting(input);
     if (!cleaned) return null;
-    return { label: `Use ${cleaned}`, text: cleaned, mode: 'encode' };
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
+    return { label: ei.recUseTpl ? tpl(ei.recUseTpl, { val: cleaned }) : `Use ${cleaned}`, text: cleaned, mode: 'encode' };
   },
 };

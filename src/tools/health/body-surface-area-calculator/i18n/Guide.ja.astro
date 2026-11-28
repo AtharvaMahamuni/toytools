@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const lbmHref = toolPathBySlug('lean-body-mass-calculator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      身長 (cm) と体重 (kg) を入力すると、Mosteller式を主表示にDu Bois式とその差を並べて計算します。175cm・70kgではMosteller 1.84 m²、Du Bois 1.85 m²です。
+    </p>
+    <a href={toolHref} class="cta-link">体表面積計算ツールを使う →</a>
+  </section>
+  <section id="what-bsa-is">
+    <h2>Mosteller式とDu Bois式 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mosteller (1987) は cm×kg÷3600 の平方根、Du Bois (1916) は指数式を使います。160cm・90kgでは2.00対1.93のように約0.07 m²開くことがあります。
+    </p>
+  </section>
+  <section id="not-a-dose">
+    <h2>薬剤投与計算ではありません <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      本ツールは抗がん剤等の投薬用量を算出しません。同じ身長・体重で筋肉側の目安を見たい場合は <a href={lbmHref}>除脂肪体重計算ツール</a> をご利用ください。
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="メートルでの誤入力">
+      <p>1.75ではなく175のように必ずセンチメートルで入力してください。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ブラウザ内で完結">
+      <p>入力されたデータが端末外へ送られることはありません。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

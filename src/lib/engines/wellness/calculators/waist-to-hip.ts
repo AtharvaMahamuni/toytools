@@ -7,6 +7,10 @@ import { successResult, card, validationError } from '@lib/results/index';
 import { positiveField, selectField } from '../validation';
 import { assumption, decisions, insight, toolDecision } from '../story';
 import { WHR_CUTOFF, whrAtOrAbove, whrRatio, type WhrSex } from '../body';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 const UNITS = ['metric', 'imperial'] as const;
 const SEXES = ['male', 'female'] as const;
@@ -56,72 +60,90 @@ export const waistToHipCalculator: WellnessCalculator = {
     },
   ],
 
-  calculate(input, _opts) {
-    const unit = selectField(input, 'unit', 'your unit system', UNITS);
+  calculate(input, opts) {
+    const loc = opts?.locale && opts.locale !== 'en' ? opts.locale : '';
+    const ei = loc ? (readClientI18n().engine ?? {}) as Record<string, any> : {};
+
+    const unit = selectField(input, 'unit', ei.fieldUnit ?? 'your unit system', UNITS);
     if (!unit.ok) return unit.result;
-    const sex = selectField(input, 'sex', 'a sex for the cut', SEXES);
+    const sex = selectField(input, 'sex', ei.fieldSex ?? 'a sex for the cut', SEXES);
     if (!sex.ok) return sex.result;
     const isMetric = unit.value === 'metric';
 
-    const waist = positiveField(input, 'waist', 'waist circumference', { max: isMetric ? 250 : 120 });
+    const waist = positiveField(input, 'waist', ei.fieldWaist ?? 'waist circumference', { max: isMetric ? 250 : 120 });
     if (!waist.ok) return waist.result;
-    const hip = positiveField(input, 'hip', 'hip circumference', { max: isMetric ? 250 : 120 });
+    const hip = positiveField(input, 'hip', ei.fieldHip ?? 'hip circumference', { max: isMetric ? 250 : 120 });
     if (!hip.ok) return hip.result;
 
     const min = isMetric ? 15 : 8;
     const unitWord = isMetric ? 'cm' : 'in';
     if (waist.value < min) {
-      return validationError(`Waist must be at least ${min} ${unitWord}.`);
+      return validationError(ei.errWaistMinTpl ? tpl(ei.errWaistMinTpl, { min, u: unitWord }) : `Waist must be at least ${min} ${unitWord}.`);
     }
     if (hip.value < min) {
-      return validationError(`Hip must be at least ${min} ${unitWord}.`);
+      return validationError(ei.errHipMinTpl ? tpl(ei.errHipMinTpl, { min, u: unitWord }) : `Hip must be at least ${min} ${unitWord}.`);
     }
 
     const s = sex.value as WhrSex;
     const ratio = whrRatio(waist.value, hip.value);
     const cut = WHR_CUTOFF[s].toFixed(2);
-    // WHO compares the ratio itself, so 0.897 is below 0.90. Two decimals would print it as 0.90
-    // next to "Below 0.90", so a ratio that rounds across the cutoff shows three decimals.
     const high = whrAtOrAbove(s, ratio);
-    const band = high ? `At or above ${cut}` : `Below ${cut}`;
+    const band = high
+      ? (ei.bandHighTpl ? tpl(ei.bandHighTpl, { cut }) : `At or above ${cut}`)
+      : (ei.bandLowTpl ? tpl(ei.bandLowTpl, { cut }) : `Below ${cut}`);
     const shown = whrAtOrAbove(s, Number(ratio.toFixed(2))) === high ? ratio.toFixed(2) : ratio.toFixed(3);
 
-    const hero = card('whr', 'Waist to hip ratio', shown, {
+    const hero = card('whr', ei.heroLabel ?? 'Waist to hip ratio', shown, {
       raw: ratio,
       emphasis: 'hero',
       note: band,
     });
 
+    const sexLabel = s === 'male' ? (ei.valMen ?? 'men') : (ei.valWomen ?? 'women');
+    const decMap: Record<string, string | undefined> = {
+      'bmi-calculator': ei.decBmi,
+      'body-fat-calculator': ei.decBodyFat,
+      'lean-body-mass-calculator': ei.decLeanMass,
+    };
+
     return successResult({
       hero,
       metrics: [
-        card('band', 'WHO 2008 cut', band, { raw: WHR_CUTOFF[s], note: s === 'male' ? 'Men, 0.90' : 'Women, 0.85' }),
+        card('band', ei.cardBand ?? 'WHO 2008 cut', band, {
+          raw: WHR_CUTOFF[s],
+          note: s === 'male' ? (ei.noteMen ?? 'Men, 0.90') : (ei.noteWomen ?? 'Women, 0.85'),
+        }),
       ],
       insights: [
         insight(
-          `Waist ${waist.value} ${unitWord} divided by hip ${hip.value} ${unitWord} is ${shown}. The substantially increased cut for ${s === 'male' ? 'men' : 'women'} is ${cut}.`,
+          ei.insSummaryTpl
+            ? tpl(ei.insSummaryTpl, { waist: waist.value, hip: hip.value, u: unitWord, ratio: shown, sex: sexLabel, cut })
+            : `Waist ${waist.value} ${unitWord} divided by hip ${hip.value} ${unitWord} is ${shown}. The substantially increased cut for ${sexLabel} is ${cut}.`,
         ),
         insight(
-          'This is a screening cut from the WHO 2008 consultation. It is not a diagnosis of central obesity, and it is not a body-fat measurement.',
+          ei.insCaution ?? 'This is a screening cut from the WHO 2008 consultation. It is not a diagnosis of central obesity, and it is not a body-fat measurement.',
           'caution',
         ),
       ],
       assumptions: [
-        assumption('Units', isMetric ? 'centimetres' : 'inches'),
-        assumption('Sex', s === 'male' ? 'male' : 'female'),
-        assumption('Cut', `WHO 2008, ${cut} for ${s === 'male' ? 'men' : 'women'}`),
+        assumption(ei.asmUnits ?? 'Units', isMetric ? (ei.valCm ?? 'centimetres') : (ei.valIn ?? 'inches')),
+        assumption(ei.asmSex ?? 'Sex', s === 'male' ? (ei.valMale ?? 'male') : (ei.valFemale ?? 'female')),
+        assumption(ei.asmCut ?? 'Cut', ei.valCutTpl ? tpl(ei.valCutTpl, { cut, sex: sexLabel }) : `WHO 2008, ${cut} for ${sexLabel}`),
       ],
       decisions: decisions([
         toolDecision('Check BMI for the same body', 'bmi-calculator'),
         toolDecision('Estimate body fat from a tape', 'body-fat-calculator'),
         toolDecision('Compare lean mass formulas', 'lean-body-mass-calculator'),
-      ]),
+      ]).map((d) => {
+        const label = d.tool?.slug ? decMap[d.tool.slug] : undefined;
+        return label ? { ...d, label } : d;
+      }),
       nextQuestions: [
-        'What is waist to hip ratio?',
-        'What waist to hip ratio is high for men and women?',
-        'Does this calculate waist to height ratio?',
+        ei.q1 ?? 'What is waist to hip ratio?',
+        ei.q2 ?? 'What waist to hip ratio is high for men and women?',
+        ei.q3 ?? 'Does this calculate waist to height ratio?',
       ],
-      explanation:
+      explanation: ei.explanation ??
         'Waist-to-hip ratio is the waist circumference divided by the hip circumference. The number has no unit when both tapes use the same unit. The WHO expert consultation of 8 to 11 December 2008 treats 0.90 or higher in men, and 0.85 or higher in women, as substantially increased risk. The page shows that cut beside the ratio. It does not compute waist-to-height ratio, and it does not diagnose central obesity.',
       meta: { ratio, cut: WHR_CUTOFF[s], high },
     });

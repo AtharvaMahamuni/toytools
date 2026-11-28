@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="hi">
+
+  <section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>टेक्स्ट ट्रिम हर पंक्ति के शुरू और अंत के स्पेस व टैब हटाता है पर बीच के स्पेस नहीं छेड़ता, जो <a href={guidePathBySlug('remove-extra-spaces', 'hi')}>अतिरिक्त स्पेस हटाएं गाइड</a> से अलग है।</p>
+    <a href={toolHref} class="cta-link">टूल खोलें -></a>
+  </section>
+  <section id="details">
+    <h2>अदृश्य स्पेस से मिलान की त्रुटियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>फ़ॉर्म फ़ील्ड या स्प्रेडशीट सेल के अंत में छिपा एक स्पेस भी सटीक खोज और डेटा मिलान विफल कर देता है।</p>
+    <ReferenceBlock type="common-mistake" heading="खाली पंक्तियाँ और भीतरी दूरी नहीं बदलती">
+      <p>पूरी खाली पंक्ति हटाने या भीतरी स्पेस कम करने के लिए <a href={categoryPath(category, 'hi')}>टेक्स्ट यूटिलिटीज</a> में संबंधित टूल चुनें।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -79,6 +79,47 @@ const LOCALIZED_TOOLS = [
   'protein-intake-calculator',
   'sleep-cycle-calculator',
   'timezone-converter',
+  // Phase 4 (61-100)
+  'camel-case-converter',
+  'kebab-case-converter',
+  'snake-case-converter',
+  'sentence-case-converter',
+  'trim-text',
+  'remove-blank-lines',
+  'normalize-whitespace',
+  'remove-line-breaks',
+  'remove-tabs',
+  'remove-accents',
+  'remove-emoji',
+  'paragraph-counter',
+  'sentence-counter',
+  'emergency-fund-calculator',
+  'rule-of-72-calculator',
+  'ovulation-calculator',
+  'pregnancy-due-date-calculator',
+  'cron-expression-parser',
+  'coin-flipper',
+  'dice-roller',
+  'random-choice-picker',
+  'random-name-picker',
+  'random-string-generator',
+  'heart-rate-zone-calculator',
+  'lean-body-mass-calculator',
+  'one-rep-max-calculator',
+  'running-pace-calculator',
+  'vo2-max-calculator',
+  'waist-to-hip-ratio-calculator',
+  'body-surface-area-calculator',
+  'binary-text-converter',
+  'hex-encoder-decoder',
+  'rot13-encoder-decoder',
+  'punycode-converter',
+  'json-escape',
+  'sha1-hash-generator',
+  'sha512-hash-generator',
+  'crc32-hash-generator',
+  'number-to-words',
+  'json-to-schema',
 ] as const;
 
 const SITE = 'https://toytoolsapp.com/';
@@ -93,9 +134,9 @@ function walkFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-describe('i18n Phase 3 coverage and parity', () => {
-  it('registers all 60 localized tools and guides across all 6 locales', () => {
-    expect(LOCALIZED_TOOLS).toHaveLength(60);
+describe('i18n Phase 4 coverage and parity', () => {
+  it('registers all 100 localized tools and guides across all 6 locales', () => {
+    expect(LOCALIZED_TOOLS).toHaveLength(100);
     expect(LOCALIZED_LOCALES).toEqual(['es', 'de', 'fr', 'ja', 'pt', 'hi']);
     for (const slug of LOCALIZED_TOOLS) {
       const enTool = getToolBySlug(slug);
@@ -107,8 +148,10 @@ describe('i18n Phase 3 coverage and parity', () => {
         const pack = getLocalizedToolPack(slug, locale);
         expect(pack, `Missing pack for ${key}`).not.toBeNull();
         expect(localizedPacksByKey[key]).toBeDefined();
-        expect(localizedGuideKeys).toContain(key);
-        expect(pack!.guide, `Missing guide metadata for ${key}`).toBeDefined();
+        if (enTool.guide) {
+          expect(localizedGuideKeys).toContain(key);
+          expect(pack!.guide, `Missing guide metadata for ${key}`).toBeDefined();
+        }
         expect(pack!.name.trim().length).toBeGreaterThan(2);
         expect(pack!.description).not.toBe(enTool.description);
         expect(pack!.description.length).toBeGreaterThan(40);
@@ -123,10 +166,10 @@ describe('i18n Phase 3 coverage and parity', () => {
   });
 
   it('keeps hreflang availability-gated so unlocalized tools emit no alternate links', () => {
-    const unlocalized = getToolBySlug('hex-encoder-decoder');
+    const unlocalized = getToolBySlug('color-contrast-checker');
     const unlocCat = categories.find(c => c.slug === unlocalized.categorySlug)!;
-    expect(availableLocalesForTool('hex-encoder-decoder')).toEqual(['en']);
-    expect(availableLocalesForGuide('hex-encoder-decoder')).toEqual(['en']);
+    expect(availableLocalesForTool('color-contrast-checker')).toEqual(['en']);
+    expect(availableLocalesForGuide('color-contrast-checker')).toEqual(['en']);
     expect(toolHreflangLinks(unlocalized, unlocCat, SITE)).toEqual([]);
     expect(guideHreflangLinks(unlocalized, SITE)).toEqual([]);
   });

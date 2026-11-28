@@ -1,0 +1,61 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const htmlGuideHref = guidePathBySlug('html-entity-encoder-decoder', 'es');
+const urlToolHref = toolPathBySlug('url-encoder-decoder', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ROT13 desplaza cada letra latina 13 puestos (<code>A</code> → <code>N</code>, <code>Hello</code> → <code>Uryyb</code>). Al ser mitad de 26, aplicarlo dos veces restaura el original, así que una sola operación codifica y decodifica.
+    </p>
+    <a href={toolHref} class="cta-link">Probar herramienta ROT13 →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>Cómo funciona <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mayúsculas y minúsculas mantienen su forma. Números, espacios, signos y tildes permanecen sin cambios: <code>Attack at dawn 07:00!</code> pasa a <code>Nggnpx ng qnja 07:00!</code>.
+    </p>
+  </section>
+  <section id="not-encryption">
+    <h2>Por qué ROT13 no es cifrado real <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Sin clave secreta no hay confidencialidad. Al igual que <a href={htmlGuideHref}>escapar entidades HTML</a> o usar <a href={urlToolHref}>codificación URL</a>, cambia la forma del texto, no su privacidad.
+    </p>
+    <ReferenceBlock type="key-idea" heading="Ofuscación, no seguridad">
+      <p>Sirve para evitar lecturas accidentales de spoilers o respuestas, nunca para proteger datos reales.</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Esperar que cambien dígitos">
+      <p>Fechas o números dentro del mensaje seguirán totalmente legibles sin rotar.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

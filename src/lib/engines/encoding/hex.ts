@@ -1,5 +1,9 @@
 import type { EncodingTool } from './types';
 import { byteLength, count } from './util';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 export const hex: EncodingTool = {
   id: 'hex',
@@ -31,24 +35,27 @@ export const hex: EncodingTool = {
   },
 
   detect(input) {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const cleaned = input.replace(/0x/gi, '').replace(/\s+/g, '');
     if (cleaned.length >= 2 && /^[0-9a-fA-F]+$/.test(cleaned) && cleaned.length % 2 === 0) {
-      // Space-separated byte pairs are an unambiguous hex dump.
       const grouped = /^([0-9a-fA-F]{2}[\s]+)+[0-9a-fA-F]{2}$/.test(input.trim());
-      return { mode: 'decode', confidence: grouped ? 'high' : 'medium', label: 'Hex' };
+      return { mode: 'decode', confidence: grouped ? 'high' : 'medium', label: ei.detHex ?? 'Hex' };
     }
-    return { mode: 'encode', confidence: 'low', label: 'Text' };
+    return { mode: 'encode', confidence: 'low', label: ei.detText ?? 'Text' };
   },
 
   validate(input, mode) {
     if (mode === 'encode' || !input) return { ok: true, severity: 'info' };
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const stripped = input.replace(/0x/gi, '');
     const bad = stripped.search(/[^0-9a-fA-F\s]/);
     if (bad !== -1) {
       return {
         ok: false,
         severity: 'error',
-        message: `Unexpected character "${stripped[bad]}" near position ${bad + 1}: hex uses 0–9 and a–f only.`,
+        message: ei.errBadCharTpl
+          ? tpl(ei.errBadCharTpl, { ch: stripped[bad], pos: bad + 1 })
+          : `Unexpected character "${stripped[bad]}" near position ${bad + 1}: hex uses 0–9 and a–f only.`,
         position: bad,
       };
     }
@@ -57,33 +64,40 @@ export const hex: EncodingTool = {
       return {
         ok: false,
         severity: 'error',
-        message: 'Hex needs an even number of digits, since each byte is exactly two hex digits.',
+        message: ei.errEvenDigits ?? 'Hex needs an even number of digits, since each byte is exactly two hex digits.',
       };
     }
     return { ok: true, severity: 'info' };
   },
 
   meta(input, output, mode) {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const hexStr = (mode === 'encode' ? output : input).replace(/0x/gi, '').replace(/\s+/g, '');
     const bytes = Math.floor(hexStr.length / 2);
+    const byteVal = bytes === 1 && ei.byteOneTpl
+      ? tpl(ei.byteOneTpl, { n: bytes })
+      : bytes !== 1 && ei.byteManyTpl
+        ? tpl(ei.byteManyTpl, { n: bytes })
+        : count(bytes, 'byte');
     return [
-      { label: 'Bytes', value: count(bytes, 'byte') },
-      { label: 'Hex digits', value: String(hexStr.length) },
-      { label: 'Text bytes', value: String(byteLength(mode === 'encode' ? input : output)) },
+      { label: ei.metaBytes ?? 'Bytes', value: byteVal },
+      { label: ei.metaDigits ?? 'Hex digits', value: String(hexStr.length) },
+      { label: ei.metaTextBytes ?? 'Text bytes', value: String(byteLength(mode === 'encode' ? input : output)) },
     ];
   },
 
   recover(text, mode) {
     if (mode === 'decode') {
+      const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
       if (/[,:]/.test(text) && /[0-9a-fA-F]/i.test(text)) {
         return {
-          label: 'Strip comma or colon delimiters',
+          label: ei.recDelimiters ?? 'Strip comma or colon delimiters',
           text: text.replace(/[,:]/g, ' '),
         };
       }
       if (/\b0x/i.test(text)) {
         return {
-          label: 'Strip 0x prefixes',
+          label: ei.recStrip0x ?? 'Strip 0x prefixes',
           text: text.replace(/\b0x/gi, ''),
         };
       }

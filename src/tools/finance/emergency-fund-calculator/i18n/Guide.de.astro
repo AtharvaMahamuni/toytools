@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Multipliziere deine notwendigen monatlichen Ausgaben (Wohnen, Essen, Strom, Verträge) mit 3 bis 6 Monaten (oder bis zu 12 Monaten bei schwankendem Einkommen).</p>
+    <a href={toolHref} class="cta-link">Rechner öffnen -></a>
+  </section>
+  <section id="nächste-schritte">
+    <h2>Sparrate planen & weiterdenken <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Ermittle deine feste Monatsrate im <a href={toolPathBySlug('savings-goal-calculator', 'de')}>Sparziel-Rechner</a> und simuliere spätere Überschüsse mit dem <a href={toolPathBySlug('compound-interest-calculator', 'de')}>Zinseszins-Rechner</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Ausgaben statt Einkommen ansetzen">
+      <p>Der Notgroschen sichert reale Fixkosten ab, nicht dein volles Nettoeinkommen inklusive Freizeitbudget. Alle Tools unter <a href={categoryPath(category, 'de')}>Finanzen</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

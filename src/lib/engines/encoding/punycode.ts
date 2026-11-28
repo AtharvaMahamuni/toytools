@@ -1,4 +1,8 @@
 import type { EncodingTool } from './types';
+import { readClientI18n } from '@lib/i18n/client';
+
+const tpl = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 
 // Punycode (RFC 3492) — the encoding behind internationalized domain names (IDNs). A Unicode
 // label like "münchen" becomes the ASCII form "xn--mnchen-3ya" so legacy DNS can carry it.
@@ -202,28 +206,35 @@ export const punycode: EncodingTool = {
   },
 
   detect(input) {
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     if (/(^|\.)xn--/i.test(input)) return { mode: 'decode', confidence: 'high', label: 'Punycode' };
     if (hasNonAscii(input)) return { mode: 'encode', confidence: 'high', label: 'Unicode' };
-    return { mode: 'encode', confidence: 'low', label: 'ASCII' };
+    return { mode: 'encode', confidence: 'low', label: ei.detAscii ?? 'ASCII' };
   },
 
-  // Decoding never fails on its own (Bootstring maps almost any ASCII to some code points), so an
-  // xn-- label that decodes to a mixed-script jumble is reported, never shown as valid.
   validate(input, mode) {
     if (mode !== 'decode') return { ok: true };
+    const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
     const bad = input.trim().split('.').find((l) => /^xn--/i.test(l) && decodePlausible(l.slice(4)) === null);
-    if (bad) return { ok: false, severity: 'error', message: `"${bad}" is not valid punycode. It does not decode to a real name.` };
+    if (bad) {
+      return {
+        ok: false,
+        severity: 'error',
+        message: ei.errBadPunycodeTpl
+          ? tpl(ei.errBadPunycodeTpl, { bad })
+          : `"${bad}" is not valid punycode. It does not decode to a real name.`,
+      };
+    }
     return { ok: true };
   },
 
   recover(text, mode) {
     if (mode === 'decode') {
+      const ei = (readClientI18n().engine ?? {}) as Record<string, any>;
       const trimmed = text.trim();
-      // Offer the prefix only when the label really decodes as punycode ("mnchen-3ya" is münchen;
-      // "well-known" is an ordinary word and would decode to a jumble).
       if (!trimmed.includes('.') && !/^xn--/i.test(trimmed) && trimmed.includes('-') && decodePlausible(trimmed) !== null) {
         return {
-          label: 'Add xn-- prefix and decode',
+          label: ei.recAddPrefix ?? 'Add xn-- prefix and decode',
           text: `xn--${trimmed}`,
         };
       }

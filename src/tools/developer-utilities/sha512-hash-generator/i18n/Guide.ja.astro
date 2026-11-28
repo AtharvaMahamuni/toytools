@@ -1,0 +1,64 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'ja');
+const sha1Href = toolPathBySlug('sha1-hash-generator', 'ja');
+const md5Href = toolPathBySlug('md5-hash-generator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      SHA-512は常に128文字の16進数 (512ビット) を返すSHA-2系の強力なハッシュ関数です。64ビット環境では大容量入力に対してSHA-256より高速に動作し、本ページではブラウザ内のみで算出されます。
+    </p>
+    <a href={toolHref} class="cta-link">SHA-512 生成ツールを使う →</a>
+  </section>
+  <section id="sha512-vs-sha256">
+    <h2>SHA-512 と SHA-256 の使い分け <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      一般的なWeb・API用途ではSHA-256 (64桁) が標準で、64ビットサーバーの高速計算や512ビット出力要件がある場合にSHA-512 (128桁) が選ばれます。
+    </p>
+    <ReferenceBlock type="note" heading="桁数が違えば別アルゴリズム">
+      <p>SHA-512は128文字、SHA-256は64文字です。長さが合わない比較はアルゴリズム違いのサインです。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="生のSHA-512でパスワードを保存する">
+      <p>計算が速すぎるため総当たり攻撃に弱くなります。資格情報にはbcryptまたはArgon2を使ってください。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>関連ツール <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={sha256Href}>SHA-256 生成ツール</a>：汎用標準の64文字ハッシュ。</li>
+      <li><a href={sha1Href}>SHA-1 生成ツール</a>：40文字の旧式アルゴリズム。</li>
+      <li><a href={md5Href}>MD5 生成ツール</a>：32文字のレガシーチェックサム。</li>
+    </ul>
+  </section>
+</GuideLayout>

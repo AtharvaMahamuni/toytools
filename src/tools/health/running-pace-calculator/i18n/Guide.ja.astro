@@ -1,0 +1,68 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const hrHref = toolPathBySlug('heart-rate-zone-calculator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ペースは「分/km」、速度は「km/h」を表します。たとえば5kmを25:00で走ると5:00/km・8:03/マイル・時速12km/hとなり、リーゲル式 (指数1.06) で10km・ハーフ・フルマラソンの予想タイムも同時に求まります。
+    </p>
+    <a href={toolHref} class="cta-link">ランニングペース計算ツールを使う →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>ペースと時速の換算 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      ランニングウォッチはキロペース、ランニングマシンは時速で表示することが多く双方の変換が役立ちます。目標ペースに応じた強度帯を確認するなら <a href={hrHref}>心拍数ゾーン計算ツール</a> も併用できます。
+    </p>
+  </section>
+  <section id="riegel">
+    <h2>リーゲル式 (Riegel) の仕組み <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      予想タイム = 基準タイム x (目標距離 / 基準距離)^1.06 により、長距離になるほどわずかにペースが落ちる現象を反映します。
+    </p>
+    <ReferenceBlock type="key-idea" heading="基準距離の約3倍以内が信頼ライン">
+      <p>5kmから10km、10kmからハーフへの予測は高精度です。フルマラソン予測にはハーフや30km走の記録が望まれます。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>計算例 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>5kmを25:00：</strong> 5:00/km (12km/h)、10km予想は約51:50。</p>
+    <p><strong>ハーフを1:45:00：</strong> 4:58/km、フルマラソン予想は約3:38:50。</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="5kmタイムからマラソンをそのまま信じ込む">
+      <p>42kmの持久力練習が不足していると、予想より20〜30分遅れることも珍しくありません。</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ブラウザ内で高速計算">
+      <p>ペースは数値が小さいほど速くなります。すべてのデータは端末内で処理されます。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

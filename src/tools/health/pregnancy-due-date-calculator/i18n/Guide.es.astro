@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="es">
+
+  <section id="respuesta-rapida">
+    <h2>Respuesta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>La regla de Naegele suma 280 días (40 semanas) al primer día de tu última regla con ciclo de 28 días, ajustando día a día los ciclos más largos o cortos. Las semanas gestacionales y trimestres siempre se anclan al primer día de regla.</p>
+    <a href={toolHref} class="cta-link">Abrir calculadora -></a>
+  </section>
+  <section id="relacionados">
+    <h2>Otras herramientas y control ecográfico <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Puedes medir intervalos exactos en <a href={toolPathBySlug('date-difference-calculator', 'es')}>Diferencia entre Fechas</a> o consultar la <a href={toolPathBySlug('age-calculator', 'es')}>Calculadora de Edad</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="La ecografía prevalece sobre la fecha teórica">
+      <p>Si una ecografía de primer trimestre asigna una fecha distinta, prevalece la estimación clínica frente al calendario. Más en <a href={categoryPath(category, 'es')}>Salud y Bienestar</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

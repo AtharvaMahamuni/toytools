@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+const bmiHref = toolPathBySlug('bmi-calculator', 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      समान इकाई में कमर को कूल्हे से भाग दें। 80 cm और 100 cm पर 0.80 मिलता है। पुरुषों के लिए WHO 2008 सीमा 0.90 और महिलाओं के लिए 0.85 है।
+    </p>
+    <a href={toolHref} class="cta-link">WHR कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="what-whr-is">
+    <h2>WHR का अर्थ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      समान इकाई होने पर यह बिना मात्रक वाला अनुपात देता है: पुरुष 95/100 पर 0.95 और महिला 32/40 पर 0.80 आता है।
+    </p>
+  </section>
+  <section id="not-height">
+    <h2>कमर-ऊँचाई अनुपात से अंतर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      यह टूल ऊँचाई नहीं लेता। लंबाई और वजन से मानक श्रेणी देखने के लिए <a href={bmiHref}>BMI कैलकुलेटर</a> देखें।
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="मिश्रित इकाइयाँ">
+      <p>दोनों तरफ केवल सेंटीमीटर या केवल इंच का प्रयोग करें ताकि अनुपात गलत न हो।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ब्राउज़र पर निजी">
+      <p>सभी माप केवल आपके डिवाइस में रहते हैं।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

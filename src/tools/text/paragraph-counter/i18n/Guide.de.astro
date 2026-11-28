@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './de';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'de');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="de">
+
+  <section id="kurzantwort">
+    <h2>Kurzantwort <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Der Absatzzähler trennt Blöcke genau dort, wo mindestens eine leere Zeile steht. Einfache Zeilenwechsel (1x Enter) bleiben innerhalb desselben Absatzes.</p>
+    <a href={toolHref} class="cta-link">Tool öffnen -></a>
+  </section>
+  <section id="hinweise">
+    <h2>Word-Kopien & verwandte Metriken <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Einfache Umbrüche vs. echte Leerzeile">
+      <p>Kopien aus Textverarbeitungen verlieren oft Leerzeilen und schrumpfen auf einen Block. Sieh dir auch <a href={guidePathBySlug('word-counter', 'de')}>Wörterzähler</a> und <a href={categoryPath(category, 'de')}>Text-Werkzeuge</a> an.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

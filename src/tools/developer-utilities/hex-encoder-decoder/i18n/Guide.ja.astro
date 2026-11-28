@@ -1,0 +1,70 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const b64Href = toolPathBySlug('base64-encoder-decoder', 'ja');
+const urlHref = toolPathBySlug('url-encoder-decoder', 'ja');
+const sha256Href = toolPathBySlug('sha256-hash-generator', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      16進数 (Hex) は1バイトを0-9とA-Fの2文字で表します。たとえば <code>Hello</code> は <code>48 65 6c 6c 6f</code> になります。テキスト変換も逆変換もブラウザ上で即座に完了します。
+    </p>
+    <a href={toolHref} class="cta-link">Hex変換ツールを使う →</a>
+  </section>
+  <section id="what-is-hex-encoding">
+    <h2>16進数エンコードの基礎 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      8ビットの2進数より4分の1の短さで <code>00</code>〜<code>FF</code> の256通りを見やすく表示できるため、メモリダンプやCSSカラー、ハッシュ出力に広く使われます。
+    </p>
+    <ReferenceBlock type="key-idea" heading="表示形式であり暗号ではありません">
+      <p>機密保持にはAESなどの暗号化を使い、Hexはバイト確認用途に留めてください。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="how-it-works">
+    <h2>バイトからHexへの変換仕組み <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      "A" (65) = 4 x 16 + 1 なので <code>41</code> となります。非ASCIIの日本語や絵文字はUTF-8の2〜4バイト＝4〜8桁のHexになります。
+    </p>
+  </section>
+  <section id="common-mistakes">
+    <h2>よくある注意点 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="奇数桁のHex文字列">
+      <p>値9は <code>09</code> とゼロ埋めする必要があり、奇数桁ではデコードエラーになります。</p>
+    </ReferenceBlock>
+  </section>
+  <section id="related-tools">
+    <h2>関連ツール <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ul>
+      <li><a href={b64Href}>Base64 エンコーダ</a>：よりコンパクトなテキスト転送向け変換。</li>
+      <li><a href={urlHref}>URL エンコーダ</a>：% 付きの16進表現によるURL変換。</li>
+      <li><a href={sha256Href}>SHA-256 生成ツール</a>：64桁のHexハッシュを生成。</li>
+    </ul>
+  </section>
+</GuideLayout>

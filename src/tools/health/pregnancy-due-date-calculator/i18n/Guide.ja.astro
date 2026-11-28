@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="ja">
+
+  <section id="quick-answer">
+    <h2>概要 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>ネーゲレの概算法により、28日周期では最終月経開始日に280日（40週）を足して出産予定日を算出します。周期の長さが異なる場合は28日との差分日数を補正します。</p>
+    <a href={toolHref} class="cta-link">計算ツールを開く -></a>
+  </section>
+  <section id="notes">
+    <h2>関連ツールと超音波計測 <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>日付間の日数計算は<a href={toolPathBySlug('date-difference-calculator', 'ja')}>日数差計算ツール</a>、誕生後の日齢確認は<a href={toolPathBySlug('age-calculator', 'ja')}>年齢計算ツール</a>をご利用ください。</p>
+    <ReferenceBlock type="common-mistake" heading="エコーによる医師の予定日が優先">
+      <p>排卵のズレがある場合は初期の超音波検査でより正確な予定日が算出されます。一覧は<a href={categoryPath(category, 'ja')}>健康ツール</a>へ。</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

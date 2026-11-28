@@ -1,0 +1,30 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './fr';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'fr');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="fr">
+
+  <section id="reponse-rapide">
+    <h2>Réponse rapide <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Le kebab-case passe tout en minuscules et relie les mots par un tiret (<code>user-profile-image</code>). C’est la norme pour le CSS, le HTML et la ligne de commande.</p>
+    <a href={toolHref} class="cta-link">Ouvrir l’outil -></a>
+  </section>
+  <section id="usages">
+    <h2>CSS, HTML et différences clés <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Contrairement aux variables de code où le tiret représente moins, les feuilles de style et fichiers exploitent ce format de façon native.</p>
+    <ReferenceBlock type="common-mistake" heading="Accents conservés">
+      <p>Besoin d’ASCII strict ? Utilisez l’outil de suppression des accents ou le générateur de slug. Autres outils dans <a href={categoryPath(category, 'fr')}>Utilitaires Texte</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

@@ -1,0 +1,46 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import { config } from '../config';
+import { pack } from './ja';
+import { toolPath } from '@lib/paths';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'ja');
+const romanGuideHref = guidePathBySlug('roman-numeral-converter', 'ja');
+const romanToolHref = toolPathBySlug('roman-numeral-converter', 'ja');
+const binaryToolHref = toolPathBySlug('binary-converter', 'ja');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="ja"
+>
+<section id="quick-answer">
+    <h2>要点まとめ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      数字を入力すると英語スペル (例: <code>4213.75</code> → <code>four thousand two hundred thirteen point seven five</code>) になり、英語を入れれば数字に戻ります。通貨記号やカンマ付き金額もワンクリックで整形できます。<a href={romanGuideHref}>ローマ数字の書き方ガイド</a>もあわせてご覧ください。
+    </p>
+    <a href={toolHref} class="cta-link">英語スペル変換を使う →</a>
+  </section>
+  <section id="hyphens">
+    <h2>ハイフン規則とショートスケール <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      <code>twenty-one</code> のように十の位と一の位のみにハイフンが入ります。また本ツールは現行英語のショートスケール (1 billion = 10億) に準拠しています。<a href={romanToolHref}>ローマ数字変換</a>や<a href={binaryToolHref}>2進数変換</a>も活用できます。
+    </p>
+  </section>
+</GuideLayout>

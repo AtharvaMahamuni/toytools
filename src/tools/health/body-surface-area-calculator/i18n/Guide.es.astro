@@ -1,0 +1,60 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './es';
+import { toolPath } from '@lib/paths';
+import { toolPathBySlug } from '@lib/tools/tool-link';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'es');
+const lbmHref = toolPathBySlug('lean-body-mass-calculator', 'es');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="es"
+>
+<section id="quick-answer">
+    <h2>Cómo estimar la superficie corporal <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Introduce altura en centímetros y peso en kilos. Mosteller aparece como valor principal con Du Bois y su diferencia al lado. Con 175 cm y 70 kg, Mosteller da 1,84 m² y Du Bois 1,85 m².
+    </p>
+    <a href={toolHref} class="cta-link">Probar calculadora BSA →</a>
+  </section>
+  <section id="what-bsa-is">
+    <h2>Qué es Mosteller frente a Du Bois <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      Mosteller (1987) calcula la raíz de cm x kg entre 3600; Du Bois (1916) eleva altura y peso a exponentes empíricos. En 160 cm y 90 kg se separan unos 0,07 m² (2,00 vs. 1,93), por lo que ambas siguen etiquetadas.
+    </p>
+  </section>
+  <section id="not-a-dose">
+    <h2>Por qué no sustituye dosificación clínica <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      No calcula quimioterapia ni dosis pediátricas. Si quieres consultar estimaciones de masa libre de grasa con los mismos datos, prueba la <a href={lbmHref}>calculadora de masa magra</a>.
+    </p>
+  </section>
+  <section id="mistakes">
+    <h2>Errores frecuentes <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="Altura en metros">
+      <p>1,75 se rechaza automáticamente; escribe 175 en centímetros.</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="Cálculo local y privado">
+      <p>Todas las cifras quedan en tu dispositivo sin enviarse a ningún servidor.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

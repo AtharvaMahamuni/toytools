@@ -1,0 +1,66 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { config } from '../config';
+import { pack } from './hi';
+import { toolPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props {
+  title: string;
+  description: string;
+  readMinutes: number;
+  updatedAt: string;
+  entry: EcosystemEntry;
+}
+
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'hi');
+---
+
+<GuideLayout
+  {...props}
+  toolSlug={config.slug}
+  toolName={pack.name ?? config.name}
+  toolCategorySlug={config.categorySlug}
+  lang="hi"
+>
+<section id="quick-answer">
+    <h2>त्वरित उत्तर <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      वन रेप मैक्स सही तकनीक से एक बार उठाया जाने वाला अधिकतम भार है। यह कैलकुलेटर एप्ले, ब्रज़िकी, लोम्बार्डी और ओ'कॉनर चारों समीकरणों से 1RM और प्रतिशत वेट तालिका साथ देता है।
+    </p>
+    <a href={toolHref} class="cta-link">1RM कैलकुलेटर आज़माएं →</a>
+  </section>
+  <section id="how-it-works">
+    <h2>यह अनुमान कैसे बनता है <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      मैक्स के लगभग 90% पर 4 रेप्स और 80% पर 8 रेप्स आते हैं। फ़ॉर्मूले आपके कठिन सेट से वापस 1-रेप सीमा की गणना करते हैं।
+    </p>
+  </section>
+  <section id="formulas">
+    <h2>एप्ले बनाम ब्रज़िकी और चार फ़ॉर्मूले <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>
+      3 से 5 रेप्स में चारों सूत्र करीब रहते हैं; 10 से ऊपर सहनशक्ति हावी होने से अंतर बढ़ता है।
+    </p>
+    <ReferenceBlock type="key-idea" heading="3 से 5 रेप्स से अनुमान लगाएं">
+      <p>कम रेप्स वाला कठिन सेट सबसे सटीक और सुरक्षित परिणाम देता है।</p>
+    </ReferenceBlock>
+  </section>
+  <section id="examples">
+    <h2>उदाहरण <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p><strong>100 kg के 5 रेप्स:</strong> एप्ले 117 kg और ब्रज़िकी 113 kg देता है (औसत ~115 kg; 80% बराबर 92 kg)।</p>
+    <p><strong>60 kg के 3 रेप्स:</strong> चारों फ़ॉर्मूले 64 से 66 kg की तंग रेंज में आते हैं।</p>
+  </section>
+  <section id="common-mistakes">
+    <h2>सामान्य गलतियाँ <span class="gold-dot" aria-hidden="true"></span></h2>
+    <ReferenceBlock type="common-mistake" heading="बहुत जल्दी सेट रोकना">
+      <p>बचे हुए आसान रेप्स 1RM और पूरी प्रतिशत तालिका को कम दिखाते हैं।</p>
+    </ReferenceBlock>
+    <ReferenceBlock type="note" heading="ब्राउज़र पर निजी">
+      <p>कंपाउंड लिफ्ट्स पर सबसे भरोसेमंद; आपका डेटा कहीं भेजा नहीं जाता।</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>

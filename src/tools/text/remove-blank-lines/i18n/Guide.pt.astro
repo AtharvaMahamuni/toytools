@@ -1,0 +1,31 @@
+---
+import GuideLayout from '@layouts/GuideLayout.astro';
+import ReferenceBlock from '@components/ReferenceBlock.astro';
+import { guidePathBySlug, toolPathBySlug } from '@lib/tools/tool-link';
+import { config } from '../config';
+import { pack } from './pt';
+import { toolPath, categoryPath } from '@lib/paths';
+import { categories } from '@data/categories';
+import type { EcosystemEntry } from '@data/types';
+
+interface Props { title: string; description: string; readMinutes: number; updatedAt: string; entry: EcosystemEntry; }
+const props = Astro.props;
+const category = categories.find(c => c.slug === config.categorySlug)!;
+const toolHref = toolPath({ slug: config.slug, segment: category.segment }, 'pt');
+---
+
+<GuideLayout {...props} toolSlug={config.slug} toolName={pack.name} toolCategorySlug={config.categorySlug} lang="pt">
+
+  <section id="resposta-rapida">
+    <h2>Resposta rápida <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Remover Linhas em Branco exclui filas vazias e filas só com espaços/tabs mantendo intacta a quebra de linha dos itens úteis.</p>
+    <a href={toolHref} class="cta-link">Abrir ferramenta -></a>
+  </section>
+  <section id="normalizar">
+    <h2>Quando normalizar tudo em uma linha <span class="gold-dot" aria-hidden="true"></span></h2>
+    <p>Se precisar achatar quebras e espaços em uma linha única, acesse <a href={toolPathBySlug('normalize-whitespace', 'pt')}>Normalizar Espaços</a>; para manter linhas separadas veja <a href={guidePathBySlug('remove-extra-spaces', 'pt')}>Remover Espaços Extras</a> e <a href={guidePathBySlug('trim-text', 'pt')}>Aparar Texto</a>.</p>
+    <ReferenceBlock type="common-mistake" heading="Não confunda com Remover Quebras de Linha">
+      <p>Se quiser unir todos os itens em um único bloco contínuo, use <a href={toolPathBySlug('remove-line-breaks', 'pt')}>Remover Quebras de Linha</a>.</p>
+    </ReferenceBlock>
+  </section>
+</GuideLayout>
