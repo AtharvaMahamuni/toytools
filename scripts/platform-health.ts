@@ -136,7 +136,7 @@ if (existsSync(dist)) {
   const expectHome = new URL('/', `https://${INDEXNOW_HOST}`).href;
   if (!urlSet.has(expectHome)) warnings.push('IndexNow: homepage URL missing from collection.');
   const expectAll = (type: 'tool' | 'guide' | 'category') =>
-    contentByType(type).forEach(e => {
+    contentByType(type).filter(e => !e.noindex).forEach(e => {
       const abs = new URL(e.url, `https://${INDEXNOW_HOST}`).href;
       if (!urlSet.has(abs)) warnings.push(`IndexNow: ${type} URL missing from collection: ${e.url}`);
     });

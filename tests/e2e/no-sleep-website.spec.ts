@@ -224,4 +224,27 @@ test.describe('keep screen awake', () => {
       await expect(link).toBeVisible();
     }
   });
+
+  test('renders deprecation notice, move CTA to nosleeppage.com, noindex, and cross-domain canonical', async ({ page }) => {
+    await page.goto(URL);
+
+    const banner = page.locator('.wl-deprecated');
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText('nosleeppage.com');
+
+    const cta = page.locator('.wl-moved-cta');
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute('href', 'https://nosleeppage.com/');
+
+    const ctaBox = await cta.boundingBox();
+    expect(ctaBox!.height).toBeGreaterThanOrEqual(48);
+
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nosleeppage.com/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+    await page.goto('/es/tool/productivity/no-sleep-website/');
+    await expect(page.locator('.wl-moved-cta')).toHaveAttribute('href', 'https://nosleeppage.com/es/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nosleeppage.com/es/');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
 });

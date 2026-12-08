@@ -54,10 +54,11 @@ function page(urlPath: string, stub: boolean, overrides: Partial<CrawledPage> = 
 
 const live = {
   home: contentByType('home').map(e => e.url),
-  tool: contentByType('tool').map(e => e.url),
+  tool: contentByType('tool').filter(e => !e.noindex).map(e => e.url),
   category: contentByType('category').map(e => e.url),
   guide: contentByType('guide').map(e => e.url),
 };
+const noindexTools = contentByType('tool').filter(e => e.noindex).map(e => e.url);
 
 const stubPaths = [
   ...toolRedirects.map(r => `/tool/${r.oldPath}/`),
@@ -70,6 +71,7 @@ const stubPaths = [
 
 const pages: CrawledPage[] = [
   ...[...live.home, ...live.tool, ...live.category, ...live.guide].map(p => page(p, false)),
+  ...noindexTools.map(p => page(p, false, { robots: 'noindex, follow' })),
   ...stubPaths.map(p => page(p, true)),
 ];
 const stubSet = new Set(stubPaths);
@@ -133,13 +135,14 @@ describe('each page-type rule selects real pages and no redirect stub', () => {
 
   it('the tool rules reach every live tool page, not just one', () => {
     const all = new Set(live.tool);
+    const allRenderedTools = new Set([...live.tool, ...noindexTools]);
     for (const selected of [
       structuredDataTargets(pages, 'tool'),
-      performanceToolPages(pages),
       contentIntegrityToolPages(pages),
     ]) {
       expect(new Set(selected.map(p => p.urlPath))).toEqual(all);
     }
+    expect(new Set(performanceToolPages(pages).map(p => p.urlPath))).toEqual(allRenderedTools);
     expect(new Set(structuredDataTargets(pages, 'category').map(p => p.urlPath))).toEqual(new Set(live.category));
     expect(new Set(structuredDataTargets(pages, 'guide').map(p => p.urlPath))).toEqual(new Set(live.guide));
   });
@@ -202,7 +205,7 @@ describe('the validators themselves fire on real pages only', () => {
     const heavy = pages.map(p => ({ ...p, fileSizeBytes: 400 * 1024 }));
     const { issues } = await performanceValidator.detect(heavy, ctx());
     const hit = new Set(issues.filter(i => i.id.endsWith(':tool-page-too-large')).map(i => i.page));
-    expect(hit).toEqual(new Set(live.tool));
+    expect(hit).toEqual(new Set([...live.tool, ...noindexTools]));
   });
 
   it('content-integrity: the FAQ link rule fires for a real FAQ page and ignores FAQ stubs', async () => {

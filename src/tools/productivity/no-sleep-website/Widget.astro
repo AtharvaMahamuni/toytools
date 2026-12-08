@@ -16,6 +16,8 @@
 import ToolSplit from '@tools/_shared/ToolSplit.astro';
 import IoPanel from '@tools/_shared/IoPanel.astro';
 import { toolPath, withBase } from '@lib/paths';
+import { externalToolUrl } from '@lib/tools/external-migration';
+import { config } from './config';
 import type { LocaleCode } from '@data/locales';
 import type { LocalizedToolPack } from '@lib/i18n/types';
 import { uiStr } from '@lib/i18n/widget-utils';
@@ -29,6 +31,8 @@ const { lang = 'en', pack = null } = Astro.props;
 
 const toolUrl = toolPath({ slug: 'no-sleep-website', segment: 'productivity' }, lang);
 const iconUrl = withBase('/favicon.ico');
+const movedDomain = config.deprecatedTo?.domain ?? 'nosleeppage.com';
+const movedUrl = config.deprecatedTo ? externalToolUrl(config.deprecatedTo, lang) : 'https://nosleeppage.com/';
 
 const u = (k: string, fb: string) => uiStr(pack, k, fb);
 ---
@@ -36,6 +40,14 @@ const u = (k: string, fb: string) => uiStr(pack, k, fb);
 <!-- URLs for the completion notification (no import.meta.env inside is:inline) -->
 <meta id="wl-tool-url" content={toolUrl} />
 <meta id="wl-icon-url" content={iconUrl} />
+
+<aside class="wl-deprecated" role="note" aria-label={u('deprAria', 'Deprecation notice')} style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-3);margin-bottom:var(--space-3);background:var(--color-surface);border-left:3px solid var(--color-gold);border-radius:var(--radius-md);font-size:var(--text-xs);line-height:1.4;color:var(--color-text-muted)">
+  <div>
+    <strong style="display:block;font-size:var(--text-sm);color:var(--color-text)">{u('deprTitle', `No Sleep Website has moved to ${movedDomain}`)}</strong>
+    <span>{u('deprBody', `This ToyTools page is deprecated. Use the dedicated experience at ${movedDomain}, or keep using the wake lock below in the meantime.`)}</span>
+  </div>
+  <a href={movedUrl} class="wl-moved-cta" style="display:inline-flex;align-items:center;min-height:var(--touch-target);padding-inline:var(--space-4);background:var(--color-action);color:var(--color-text-inverse);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:var(--font-weight-semibold);text-decoration:none;white-space:nowrap">{u('deprCta', `Move to ${movedDomain} →`)}</a>
+</aside>
 
 <ToolSplit ratio="1-1" stackOrder="output-first" stickyOutput={false} equalHeight={false}>
 
@@ -182,6 +194,9 @@ const u = (k: string, fb: string) => uiStr(pack, k, fb);
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
+
+  /* ── Deprecation notice ────────────────────────────────────────────────── */
+  .wl-moved-cta:hover { background: var(--color-action-hover); text-decoration: none; }
 
   /* ── Status stage ──────────────────────────────────────────────────────── */
   .wl-stage {

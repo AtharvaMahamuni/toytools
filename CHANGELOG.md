@@ -2,6 +2,14 @@
 
 All notable changes to ToyTools are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [alpha-v16.1] - 2026-12-08
+
+### Changed
+
+- **Deprecate No Sleep Website on ToyTools in favor of `nosleeppage.com`.**
+  - Added a prominent, mobile-friendly deprecation banner and direct CTA button to `https://nosleeppage.com/` (and localized `nosleeppage.com/{es,de,fr,pt,ja}/` destinations) across English and all 6 localized versions of `/tool/productivity/no-sleep-website/` while keeping the wake-lock utility functional below it.
+  - Emitted `<meta name="robots" content="noindex, follow">` and cross-domain `<link rel="canonical">` pointing to `https://nosleeppage.com/` via `ToolConfig.deprecatedTo`, and excluded the deprecated tool URLs from tool sitemaps and IndexNow collection.
+
 ## [alpha-v16.0] - 2026-11-28
 
 ### Added

@@ -94,6 +94,10 @@ export const pack: LocalizedToolPack = {
     readMinutes: 6,
   },
   ui: {
+    deprAria: 'अप्रचलन सूचना',
+    deprTitle: 'यह टूल अब nosleeppage.com पर स्थानांतरित हो गया है',
+    deprBody: 'ToyTools पर यह पेज अब पुराना (deprecated) है। समर्पित अनुभव के लिए nosleeppage.com पर जाएँ, या फ़िलहाल नीचे टूल का उपयोग जारी रखें।',
+    deprCta: 'nosleeppage.com पर जाएँ →',
     panelScreen: 'स्क्रीन',
     panelSession: 'सत्र',
     heroReady: 'तैयार',

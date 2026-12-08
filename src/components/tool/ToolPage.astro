@@ -57,7 +57,7 @@ const faqSchema = faqItems.length > 0 ? {
 ---
 
 <ToolLayout tool={tool} category={category} lang={lang} pack={pack}>
-  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+  {!tool.deprecatedTo && faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
   {extraSchemas.map(schema => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
 
   {tool.toolGroup && <GroupSwitcher tool={tool} />}

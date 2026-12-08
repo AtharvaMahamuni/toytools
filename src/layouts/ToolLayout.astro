@@ -12,6 +12,7 @@ import { openingAnswer, privacyStatement } from '@lib/privacy';
 import { orgRef, personRef } from '@lib/schema/identity';
 import { toolAbstract } from '@lib/schema/abstract';
 import { toolFacts } from '@lib/llms/facts';
+import { externalToolUrl } from '@lib/tools/external-migration';
 import type { LocaleCode } from '@data/locales';
 import type { LocalizedToolPack } from '@lib/i18n/types';
 import {
@@ -96,11 +97,15 @@ const softwareSchema = {
 };
 
 const engineI18n = pack ? { ...(pack.ui ?? {}), ...(pack.fields ? { _fields: pack.fields } : {}) } : undefined;
+const externalCanonical = tool.deprecatedTo ? externalToolUrl(tool.deprecatedTo, lang) : undefined;
+const robotsDirective = tool.deprecatedTo ? 'noindex, follow' : 'index,follow';
 ---
 
 <BaseLayout
   title={generateLocalizedPageTitle('tool', tool.seoTitle ?? tool.name, lang)}
   description={tool.description}
+  canonicalUrl={externalCanonical}
+  robots={robotsDirective}
   maxWidth="shell"
   lang={lang}
   hreflangLinks={hreflangLinks}
@@ -118,8 +123,12 @@ const engineI18n = pack ? { ...(pack.ui ?? {}), ...(pack.fields ? { _fields: pac
   {/* The BreadcrumbList JSON-LD stays even though the visible trail is gone: Google builds SERP
       breadcrumbs from this, not from the markup, so removing the on-page trail costs nothing in
       search. The link to the category hub moves to Zone C. */}
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />
+  {!tool.deprecatedTo && (
+    <>
+      <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+      <script type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />
+    </>
+  )}
 
   <ToolIdentity tool={tool} />
 

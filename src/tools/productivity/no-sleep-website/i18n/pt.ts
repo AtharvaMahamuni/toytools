@@ -94,6 +94,10 @@ export const pack: LocalizedToolPack = {
     readMinutes: 6,
   },
   ui: {
+    deprAria: 'Aviso de descontinuação',
+    deprTitle: 'Esta ferramenta mudou para nosleeppage.com',
+    deprBody: 'Esta página no ToyTools foi descontinuada. Acesse o site dedicado nosleeppage.com ou continue usando a ferramenta abaixo por enquanto.',
+    deprCta: 'Ir para nosleeppage.com →',
     panelScreen: 'Tela',
     panelSession: 'Sessão',
     heroReady: 'Pronto',

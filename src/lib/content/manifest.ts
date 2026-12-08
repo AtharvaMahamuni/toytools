@@ -36,6 +36,7 @@ export interface ContentEntry {
   guideExists?: boolean;
   faqExists?: boolean;
   updatedAt?: string;
+  noindex?: boolean;
   priority: number;
   changefreq: string;
 }
@@ -96,6 +97,7 @@ export function buildContentManifest(): ContentEntry[] {
       guideExists: t.guide !== undefined,
       faqExists: (faqsByToolSlug[t.slug]?.length ?? 0) > 0,
       updatedAt: t.updatedAt,
+      ...(t.deprecatedTo ? { noindex: true } : {}),
       priority: 0.9,
       changefreq: 'monthly',
     });

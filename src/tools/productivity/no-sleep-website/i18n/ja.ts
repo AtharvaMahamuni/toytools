@@ -94,6 +94,10 @@ export const pack: LocalizedToolPack = {
     readMinutes: 6,
   },
   ui: {
+    deprAria: '非推奨のお知らせ',
+    deprTitle: 'このツールは nosleeppage.com へ移行しました',
+    deprBody: 'このToyTools版ページは非推奨となりました。専用サイト nosleeppage.com をご利用いただくか、当面は下の機能をそのままお使いください。',
+    deprCta: 'nosleeppage.com へ移動 →',
     panelScreen: '画面',
     panelSession: 'セッション',
     heroReady: '待機中',
