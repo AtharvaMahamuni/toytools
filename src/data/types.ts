@@ -266,6 +266,21 @@ export interface ToolConfig {
    * src/lib/tools/job-backlog.ts. A tool that is not on that list fails the build without one.
    */
   job?: ToolJob;
+  /**
+   * External migration target for a tool deprecated on ToyTools in favor of its dedicated domain.
+   * Renders a deprecation banner + direct link on the tool page, switches canonical to the target,
+   * marks the ToyTools tool page `noindex, follow`, and excludes it from tool sitemaps.
+   */
+  deprecatedTo?: ExternalMigrationTarget;
+}
+
+export interface ExternalMigrationTarget {
+  /** Base destination URL, e.g. 'https://nosleeppage.com/'. */
+  url: string;
+  /** Short display domain name shown in UI labels/links. */
+  domain: string;
+  /** Optional localized subpaths hosted at `<url>/<locale>/`. */
+  locales?: readonly string[];
 }
 
 // Backward-compat alias — existing consumers (ToolCard, ToolLayout, search, etc.) use Tool with no changes

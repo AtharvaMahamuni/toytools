@@ -23,6 +23,13 @@ export const canonicalValidator: Validator = {
 
       const c = page.canonical;
 
+      // Deprecated cross-domain migrations carry `noindex` + an external HTTPS canonical to pass
+      // search equity to the standalone destination domain (e.g., https://nosleeppage.com/).
+      if (/\bnoindex\b/i.test(page.robots) && !c.startsWith(expectedOrigin)) {
+        const hasBlocked = BLOCKED_STRINGS.some(blocked => c.includes(blocked));
+        if (!hasBlocked && c.startsWith('https://')) continue;
+      }
+
       // Must not contain blocked strings
       for (const blocked of BLOCKED_STRINGS) {
         if (c.includes(blocked)) {

@@ -94,6 +94,10 @@ export const pack: LocalizedToolPack = {
     readMinutes: 6,
   },
   ui: {
+    deprAria: 'Aviso de obsolescencia',
+    deprTitle: 'Esta herramienta se ha trasladado a nosleeppage.com',
+    deprBody: 'Esta página en ToyTools está obsoleta. Usa la web dedicada nosleeppage.com, o sigue utilizando el bloqueo de pantalla aquí abajo mientras tanto.',
+    deprCta: 'Ir a nosleeppage.com →',
     panelScreen: 'Pantalla',
     panelSession: 'Sesión',
     heroReady: 'Listo',

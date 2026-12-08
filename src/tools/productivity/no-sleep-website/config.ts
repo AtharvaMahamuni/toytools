@@ -55,4 +55,9 @@ export const config: ToolConfig = {
   },
   trustVariant: 'offline',
   relatedTools: ['pomodoro-timer', 'todo-list'],
+  deprecatedTo: {
+    url: 'https://nosleeppage.com/',
+    domain: 'nosleeppage.com',
+    locales: ['es', 'de', 'fr', 'pt', 'ja'],
+  },
 };

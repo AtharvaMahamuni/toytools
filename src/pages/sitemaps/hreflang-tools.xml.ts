@@ -12,6 +12,7 @@ export const GET: APIRoute = ({ site }) => {
   const entries: HreflangUrlEntry[] = [];
 
   for (const tool of tools) {
+    if (tool.deprecatedTo) continue;
     const category = categories.find(c => c.slug === tool.categorySlug);
     if (!category) continue;
     const alternates = toolHreflangLinks(tool, category, base);

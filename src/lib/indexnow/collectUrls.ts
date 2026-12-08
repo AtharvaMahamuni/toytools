@@ -21,6 +21,7 @@ export function collectUrls(site: string = INDEXNOW_SITE): string[] {
   const urls: string[] = [];
 
   for (const entry of buildContentManifest()) {
+    if (entry.noindex) continue;
     const normalized = normalizeUrl(absoluteUrl(entry.url, site));
     if (!normalized || seen.has(normalized)) continue;
     seen.add(normalized);

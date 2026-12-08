@@ -11,11 +11,11 @@ export interface VersionConfig {
 
 export const VERSION_CONFIG: VersionConfig = {
   major: 16,
-  minor: 0,
+  minor: 1,
   patch: 0,
   status: 'alpha',
-  releaseDate: '2026-11-28',
-  description: 'Phase 4 multilingual expansion: 100 flagship tools and guides localized across Spanish, German, French, Japanese, Portuguese, and Hindi',
+  releaseDate: '2026-12-08',
+  description: 'Deprecate No Sleep Website on ToyTools with migration banner and cross-domain canonical to nosleeppage.com',
 };
 
 export function formatVersion(config: VersionConfig): string {
