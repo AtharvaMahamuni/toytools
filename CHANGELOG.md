@@ -2,6 +2,15 @@
 
 All notable changes to ToyTools are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [alpha-v16.2] - 2026-12-20
+
+### Changed
+
+- **Migrate static deployment to Cloudflare Pages and recover crawl hygiene.**
+  - Replaced 300+ HTML meta-refresh redirect stubs and retired `.xml` HTML redirect routes with edge HTTP `301` rules in `_redirects` and added security/cache headers in `public/_headers`.
+  - Temporarily set `<meta name="robots" content="noindex, follow">` on non-English localized routes (`INDEXABLE_LOCALES = ['en']`), dropped `hreflang` link tags pointing to noindexed routes, and removed `hreflang-*` buckets from `sitemap-index.xml` and `sitemap.xml` while retaining English canonicals and routes.
+  - Updated `.github/workflows/deploy.yml` to deploy `dist` to Cloudflare Pages via `wrangler`.
+
 ## [alpha-v16.1] - 2026-12-08
 
 ### Changed

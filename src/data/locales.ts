@@ -86,6 +86,11 @@ export const SUPPORTED_LOCALES: Record<LocaleCode, LocaleConfig> = {
 
 export const ACTIVE_LOCALES: readonly LocaleCode[] = ['en', 'es', 'de', 'fr', 'ja', 'pt', 'hi'];
 export const LOCALIZED_LOCALES: readonly Exclude<LocaleCode, 'en'>[] = ['es', 'de', 'fr', 'ja', 'pt', 'hi'];
+export const INDEXABLE_LOCALES: readonly LocaleCode[] = ['en'];
+
+export function isIndexableLocale(locale: LocaleCode): boolean {
+  return INDEXABLE_LOCALES.includes(locale);
+}
 
 export function isLocaleCode(value: string | undefined): value is LocaleCode {
   return Boolean(value && value in SUPPORTED_LOCALES);

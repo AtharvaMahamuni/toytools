@@ -3,6 +3,7 @@ import {
   DEFAULT_LOCALE,
   LOCALIZED_LOCALES,
   SUPPORTED_LOCALES,
+  isIndexableLocale,
   normalizeLocale,
   type LocaleCode,
 } from '@data/locales';
@@ -98,13 +99,14 @@ export function hreflangLinksForPath(
   locales: readonly LocaleCode[],
   site?: URL | string | null,
 ): HreflangLink[] {
-  if (locales.length <= 1) return [];
+  const indexableLocales = locales.filter(isIndexableLocale);
+  if (indexableLocales.length <= 1) return [];
   const origin = siteUrl(site);
   const abs = (p: string) => new URL(p, origin).href;
   const links: HreflangLink[] = [
     { hreflang: 'x-default', href: abs(pathForLocale(DEFAULT_LOCALE)) },
   ];
-  for (const loc of locales) {
+  for (const loc of indexableLocales) {
     links.push({
       hreflang: SUPPORTED_LOCALES[loc].hreflang,
       href: abs(pathForLocale(loc)),

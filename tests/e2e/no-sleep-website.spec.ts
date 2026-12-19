@@ -212,17 +212,10 @@ test.describe('keep screen awake', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('legacy keep-screen-awake URL serves a redirect stub pointing to no-sleep-website', async ({ page }) => {
-    await page.goto('/tool/productivity/keep-screen-awake/');
-    // In browser navigation, meta-refresh may redirect immediately or render the fallback stub
-    try {
-      await page.waitForURL(/\/tool\/productivity\/no-sleep-website\/$/, { timeout: 4000 });
-    } catch {
-      const canonical = page.locator('link[rel="canonical"]');
-      await expect(canonical).toHaveAttribute('href', /.*\/tool\/productivity\/no-sleep-website\//);
-      const link = page.locator('a[href*="no-sleep-website"]');
-      await expect(link).toBeVisible();
-    }
+  test('legacy keep-screen-awake URL is mapped to 301 redirect in Cloudflare _redirects', async () => {
+    const { readFileSync } = await import('node:fs');
+    const body = readFileSync('dist/_redirects', 'utf8');
+    expect(body).toContain('/tool/productivity/keep-screen-awake/ https://nosleeppage.com/ 301');
   });
 
   test('renders deprecation notice, move CTA to nosleeppage.com, noindex, and cross-domain canonical', async ({ page }) => {

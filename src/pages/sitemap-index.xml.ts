@@ -10,10 +10,6 @@ const BUCKETS = [
   'guides',
   'categories',
   'pages',
-  'hreflang-tools',
-  'hreflang-guides',
-  'hreflang-categories',
-  'hreflang-pages',
 ];
 
 export const GET: APIRoute = ({ site }) => {

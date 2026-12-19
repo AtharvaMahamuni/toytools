@@ -174,30 +174,14 @@ describe('i18n Phase 4 coverage and parity', () => {
     expect(guideHreflangLinks(unlocalized, SITE)).toEqual([]);
   });
 
-  it('emits reciprocal x-default + 7 locales hreflang links for localized tools, guides, categories, and pages', () => {
+  it('suppresses hreflang links while non-English localized routes are noindexed (INDEXABLE_LOCALES = ["en"])', () => {
     const wc = getToolBySlug('word-counter');
     const wcCat = categories.find(c => c.slug === wc.categorySlug)!;
-    const expectedLangs = ['x-default', 'en', 'es', 'de', 'fr', 'ja', 'pt', 'hi'];
 
-    const tLinks = toolHreflangLinks(wc, wcCat, SITE);
-    expect(tLinks.map(l => l.hreflang)).toEqual(expectedLangs);
-    expect(tLinks.find(l => l.hreflang === 'x-default')?.href).toBe('https://toytoolsapp.com/tool/text/word-counter/');
-    expect(tLinks.find(l => l.hreflang === 'es')?.href).toBe('https://toytoolsapp.com/es/tool/text/word-counter/');
-    expect(tLinks.find(l => l.hreflang === 'ja')?.href).toBe('https://toytoolsapp.com/ja/tool/text/word-counter/');
-
-    const gLinks = guideHreflangLinks(wc, SITE);
-    expect(gLinks.map(l => l.hreflang)).toEqual(expectedLangs);
-    expect(gLinks.find(l => l.hreflang === 'de')?.href).toBe(
-      'https://toytoolsapp.com/de/guide/text/how-to-count-words-in-your-writing/',
-    );
-
-    const catLinks = categoryHreflangLinks(wcCat, SITE);
-    expect(catLinks).toHaveLength(8);
-
-    const pageLinks = pageHreflangLinks('/about/', SITE);
-    expect(pageLinks.map(l => l.hreflang)).toEqual(expectedLangs);
-    expect(pageLinks.find(l => l.hreflang === 'fr')?.href).toBe('https://toytoolsapp.com/fr/about/');
-    expect(pageLinks.find(l => l.hreflang === 'hi')?.href).toBe('https://toytoolsapp.com/hi/about/');
+    expect(toolHreflangLinks(wc, wcCat, SITE)).toEqual([]);
+    expect(guideHreflangLinks(wc, SITE)).toEqual([]);
+    expect(categoryHreflangLinks(wcCat, SITE)).toEqual([]);
+    expect(pageHreflangLinks('/about/', SITE)).toEqual([]);
   });
 
   it('uses valid BCP-47 hreflang codes', () => {

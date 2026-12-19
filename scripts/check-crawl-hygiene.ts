@@ -53,10 +53,21 @@ if (!existsSync(DIST)) {
 }
 
 if (GSC_404_URLS.length !== 22) errors.push(`expected the 22 GSC 404 URLs, found ${GSC_404_URLS.length}`);
-for (const url of [...GSC_404_URLS, ...FOLDED_GUIDES]) {
-  if (!existsSync(page(url))) { errors.push(`${url} does not build: GitHub Pages would serve 404`); continue; }
-  const html = readFileSync(page(url), 'utf8');
-  if (!isStub(html) || !isNoindex(html)) errors.push(`${url} must be a noindex redirect stub`);
+const redirectsPath = join(DIST, '_redirects');
+if (!existsSync(redirectsPath)) {
+  errors.push('dist/_redirects is missing: Cloudflare Pages needs HTTP 301 rules for legacy URLs');
+} else {
+  const redirectLines = readFileSync(redirectsPath, 'utf8').split('\n');
+  const redirectSources = new Set(
+    redirectLines
+      .map(l => l.trim())
+      .filter(l => l && !l.startsWith('#'))
+      .map(l => l.split(/\s+/)[0]!),
+  );
+  for (const url of [...GSC_404_URLS, ...FOLDED_GUIDES]) {
+    if (!redirectSources.has(url)) errors.push(`${url} missing from dist/_redirects`);
+    if (existsSync(page(url))) errors.push(`${url} built static HTML that would shadow dist/_redirects`);
+  }
 }
 
 const sitemapDir = join(DIST, 'sitemaps');
@@ -120,4 +131,4 @@ if (errors.length) {
   console.error(`\n[check-crawl-hygiene] ${errors.length} error(s).`);
   process.exit(1);
 }
-console.log(`[check-crawl-hygiene] OK: ${GSC_404_URLS.length} GSC 404 URLs and ${FOLDED_GUIDES.length} folded guide build as stubs; ${locs} sitemap URLs (${REQUIRED_IN_SITEMAP.length} required pages listed), none favicon, FAQ, stub or noindex; ${footers} footers link About, Privacy, Terms and Contact and feedback.`);
+console.log(`[check-crawl-hygiene] OK: ${GSC_404_URLS.length} GSC 404 URLs and ${FOLDED_GUIDES.length} folded guide routed via _redirects; ${locs} sitemap URLs (${REQUIRED_IN_SITEMAP.length} required pages listed), none favicon, FAQ, stub or noindex; ${footers} footers link About, Privacy, Terms and Contact and feedback.`);

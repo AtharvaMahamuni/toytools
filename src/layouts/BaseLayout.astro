@@ -5,7 +5,7 @@ import ToyToolsRuntime from '@components/ToyToolsRuntime.astro';
 import { withBase } from '../lib/paths';
 import { BRAND_X, identityGraph, logoUrlFor } from '@lib/schema/identity';
 import { SOCIAL_IMAGE_PATH, siteUrl } from '@config/site';
-import { getLocaleConfig, normalizeLocale, type LocaleCode } from '@data/locales';
+import { getLocaleConfig, isIndexableLocale, normalizeLocale, type LocaleCode } from '@data/locales';
 import type { HreflangLink } from '@lib/i18n/types';
 import '../styles/global.css';
 
@@ -73,6 +73,9 @@ const {
 
 const lang = normalizeLocale(rawLang);
 const localeCfg = getLocaleConfig(lang);
+const effectiveRobots = !isIndexableLocale(lang) && !robots.includes('noindex')
+  ? 'noindex, follow'
+  : robots;
 const pageTitle = title;
 const canonical = canonicalUrl ?? Astro.url.href;
 const site = siteUrl(Astro.site);
@@ -102,7 +105,7 @@ const maxWidthVar =
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {!robots.includes('noindex') && hreflangLinks.map((alt) => (
+    {!effectiveRobots.includes('noindex') && hreflangLinks.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
     <meta property="og:type" content="website" />
@@ -111,7 +114,7 @@ const maxWidthVar =
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImageUrl} />
-    <meta name="robots" content={robots} />
+    <meta name="robots" content={effectiveRobots} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content={BRAND_X.handle} />
     <meta name="twitter:title" content={pageTitle} />
@@ -145,7 +148,7 @@ const maxWidthVar =
     {engines.length > 0 && <meta name="tt-engines" content={engines.join(',')} />}
     {/* Stable Organization + Person entities, on indexable pages only. /search/ is already at
         the HTML budget (it renders every tool), and noindex pages are not what models quote. */}
-    {!robots.includes('noindex') && (
+    {!effectiveRobots.includes('noindex') && (
       <script type="application/ld+json" set:html={JSON.stringify(identityGraph(logoUrl))} />
     )}
     {engineI18n && (
@@ -173,6 +176,6 @@ const maxWidthVar =
         <slot />
       </div>
     </main>
-    <Footer feedbackTool={feedbackTool} credit={!robots.includes('noindex')} privacy={privacyLine} lang={lang} alternates={switcherAlternates} />
+    <Footer feedbackTool={feedbackTool} credit={!effectiveRobots.includes('noindex')} privacy={privacyLine} lang={lang} alternates={switcherAlternates} />
   </body>
 </html>

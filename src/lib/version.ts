@@ -11,11 +11,11 @@ export interface VersionConfig {
 
 export const VERSION_CONFIG: VersionConfig = {
   major: 16,
-  minor: 1,
+  minor: 2,
   patch: 0,
   status: 'alpha',
-  releaseDate: '2026-12-08',
-  description: 'Deprecate No Sleep Website on ToyTools with migration banner and cross-domain canonical to nosleeppage.com',
+  releaseDate: '2026-12-20',
+  description: 'Migrate static deployment to Cloudflare Pages, replace HTML stubs with HTTP 301 _redirects, and noindex bulk localized pages',
 };
 
 export function formatVersion(config: VersionConfig): string {

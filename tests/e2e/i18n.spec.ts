@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('i18n multilingual routes and switcher', () => {
-  test('renders all 6 localized home pages with valid lang, canonical, and reciprocal hreflang links', async ({ page }) => {
+  test('renders all 6 localized home pages with valid lang, self-canonical, noindex, and no broken hreflang links', async ({ page }) => {
     for (const locale of ['es', 'de', 'fr', 'ja', 'pt', 'hi'] as const) {
       const errors: string[] = [];
       page.on('pageerror', err => errors.push(err.message));
@@ -12,14 +12,8 @@ test.describe('i18n multilingual routes and switcher', () => {
       const canonical = page.locator('link[rel="canonical"]');
       await expect(canonical).toHaveAttribute('href', `https://toytoolsapp.com/${locale}/`);
 
-      await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
-        'href',
-        'https://toytoolsapp.com/',
-      );
-      await expect(page.locator(`link[rel="alternate"][hreflang="${locale}"]`)).toHaveAttribute(
-        'href',
-        `https://toytoolsapp.com/${locale}/`,
-      );
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
 
       expect(errors).toEqual([]);
     }

@@ -10,7 +10,8 @@ import {
 import { faqRedirects } from './faq-redirects';
 import { guideRedirects } from './guide-redirects';
 import { sitemapRedirects, sitemapStubHtml, SITEMAP_STUB_TARGET } from './sitemap-redirects';
-import { readFileSync } from 'node:fs';
+import { buildCloudflareRedirectRules, renderCloudflareRedirects } from '@lib/redirects/cloudflareRedirects';
+import { statSync } from 'node:fs';
 import { contentByType } from '@lib/content/manifest';
 
 function liveToolPath(slug: string): string {
@@ -157,22 +158,18 @@ describe('redirect stubs', () => {
     expect(folded?.targetPath).toBe('/guide/text/how-to-remove-blank-lines/');
   });
 
-  it('every redirect stub title says "has moved", with no em dash', () => {
-    // The six .astro stub shells plus the sitemap stubs: noindex pages, but the title is still copy.
-    const shells = [
-      'src/pages/guide/[...oldPath].astro',
-      'src/pages/tool/[...oldPath].astro',
-      'src/pages/tools/[...oldPath].astro',
-      'src/pages/faq/[...slug].astro',
-      'src/pages/category/[oldSlug].astro',
-      'src/pages/categories/[oldSlug].astro',
-    ];
-    for (const shell of shells) {
-      const source = readFileSync(new URL(`../../${shell}`, import.meta.url), 'utf8');
-      const title = source.match(/<title>([^<]*)<\/title>/)?.[1];
-      expect(title, shell).toMatch(/ has moved$/);
-      expect(title, shell).not.toContain('\u2014');
-    }
+  it('renders valid Cloudflare Pages _redirects rules under the 2,000 static rule cap', () => {
+    const rules = buildCloudflareRedirectRules();
+    expect(rules.length).toBeGreaterThan(250);
+    expect(rules.length).toBeLessThan(2000);
+    const seenFrom = new Set(rules.map(r => r.from));
+    expect(seenFrom.size).toBe(rules.length);
+
+    const rendered = renderCloudflareRedirects();
+    expect(rendered).toContain('/tool/productivity/keep-screen-awake/ https://nosleeppage.com/ 301');
+    expect(rendered).toContain('/sitemap-0.xml /sitemap-index.xml 301');
+    expect(rendered).toContain('/sitemaps/hreflang-tools.xml /sitemap-index.xml 301');
+
     for (const entry of sitemapRedirects) {
       const title = sitemapStubHtml(entry, new URL('https://example.com')).match(/<title>([^<]*)<\/title>/)?.[1];
       expect(title).toBe(`${entry.title} has moved`);
