@@ -6,6 +6,11 @@
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
 import { faqsByToolSlug } from '@data/faq-registry';
+import {
+  isIndexableToolSlug,
+  isIndexableGuideSlug,
+  isIndexablePageSlug,
+} from '@data/indexing-allowlist';
 import { withBase, toolPath, categoryPath, guidePath } from '@lib/paths';
 
 // 'page' covers standalone indexable pages that are not derived from the registry (feedback,
@@ -79,6 +84,7 @@ export function buildContentManifest(): ContentEntry[] {
       url: categoryPath(c),
       categorySlug: c.slug,
       updatedAt: latestUpdatedAt(tools.filter(t => t.categorySlug === c.slug)),
+      noindex: true,
       priority: 0.8,
       changefreq: 'weekly',
     });
@@ -87,31 +93,34 @@ export function buildContentManifest(): ContentEntry[] {
   // Tools (+ their guides). FAQ content lives ON the tool page (no standalone faq pages;
   // old /faq/ URLs serve redirect stubs via src/data/faq-redirects.ts — never in sitemaps).
   for (const t of tools) {
+    const tUrl = toolPath({ slug: t.slug, segment: segmentOf(t.categorySlug) });
     entries.push({
       type: 'tool',
       slug: t.slug,
-      url: toolPath({ slug: t.slug, segment: segmentOf(t.categorySlug) }),
+      url: tUrl,
       categorySlug: t.categorySlug,
       engine: t.engine,
       relatedTools: t.relatedTools ?? [],
       guideExists: t.guide !== undefined,
       faqExists: (faqsByToolSlug[t.slug]?.length ?? 0) > 0,
       updatedAt: t.updatedAt,
-      ...(t.deprecatedTo ? { noindex: true } : {}),
+      ...(t.deprecatedTo || !isIndexableToolSlug(t.slug) ? { noindex: true } : {}),
       priority: 0.9,
       changefreq: 'monthly',
     });
 
     if (t.guide) {
+      const gUrl = guidePath(t.guide);
       entries.push({
         type: 'guide',
         slug: t.guide.slug,
-        url: guidePath(t.guide),
+        url: gUrl,
         categorySlug: t.categorySlug,
         // The guide's own date, ISO 8601 since 2026-08-17 (validate-registry enforces it). Using the
         // tool's date made a guide rewrite bump the tool's updatedAt just to move this lastmod, so
         // the tool page and its category claimed a change that was not there (fixed in beta-v12.4.0).
         updatedAt: t.guide.updatedAt,
+        ...(!isIndexableGuideSlug(t.guide.slug) ? { noindex: true } : {}),
         priority: 0.7,
         changefreq: 'monthly',
       });
@@ -126,6 +135,7 @@ export function buildContentManifest(): ContentEntry[] {
       slug: page.slug,
       url: withBase(page.path),
       updatedAt: latestUpdatedAt(tools),
+      ...(!isIndexablePageSlug(page.slug) ? { noindex: true } : {}),
       priority: page.priority,
       changefreq: page.changefreq,
     });

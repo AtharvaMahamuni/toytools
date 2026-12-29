@@ -16,6 +16,7 @@ import { privacyStatement, withPrivacy } from '@lib/privacy';
 import { tools } from '@data/registry';
 import { orgRef, personRef } from '@lib/schema/identity';
 import { guidePublishedAt } from '@data/guide-published';
+import { isIndexableGuideSlug } from '@data/indexing-allowlist';
 import { getLocaleConfig, type LocaleCode } from '@data/locales';
 import {
   availableLocalesForGuide,
@@ -117,11 +118,13 @@ const articleSchema = {
   author: personRef(),
   publisher: orgRef(),
 };
+const guideRobotsDirective = fullTool?.guide && isIndexableGuideSlug(fullTool.guide.slug) ? 'index,follow' : 'noindex, follow';
 ---
 
 <BaseLayout
   title={generateLocalizedPageTitle('guide', title, lang)}
   description={description}
+  robots={guideRobotsDirective}
   maxWidth="content"
   lang={lang}
   hreflangLinks={hreflangLinks}

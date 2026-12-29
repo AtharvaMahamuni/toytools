@@ -6,7 +6,7 @@ import { siteUrl } from '@config/site';
 // Categories bucket also carries the homepage.
 export const GET: APIRoute = ({ site }) => {
   const base = siteUrl(site).href;
-  const entries = [...contentByType('home'), ...contentByType('category')];
+  const entries = [...contentByType('home'), ...contentByType('category').filter(e => !e.noindex)];
   return new Response(renderUrlset(entries, base), {
     headers: { 'Content-Type': 'application/xml' },
   });

@@ -8,7 +8,7 @@ import { siteUrl } from '@config/site';
 
 export const GET: APIRoute = ({ site }) => {
   const base = siteUrl(site).href;
-  return new Response(renderUrlset(contentByType('page'), base), {
+  return new Response(renderUrlset(contentByType('page').filter(e => !e.noindex), base), {
     headers: { 'Content-Type': 'application/xml' },
   });
 };

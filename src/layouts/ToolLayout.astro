@@ -13,6 +13,7 @@ import { orgRef, personRef } from '@lib/schema/identity';
 import { toolAbstract } from '@lib/schema/abstract';
 import { toolFacts } from '@lib/llms/facts';
 import { externalToolUrl } from '@lib/tools/external-migration';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import type { LocaleCode } from '@data/locales';
 import type { LocalizedToolPack } from '@lib/i18n/types';
 import {
@@ -98,7 +99,7 @@ const softwareSchema = {
 
 const engineI18n = pack ? { ...(pack.ui ?? {}), ...(pack.fields ? { _fields: pack.fields } : {}) } : undefined;
 const externalCanonical = tool.deprecatedTo ? externalToolUrl(tool.deprecatedTo, lang) : undefined;
-const robotsDirective = tool.deprecatedTo ? 'noindex, follow' : 'index,follow';
+const robotsDirective = tool.deprecatedTo || !isIndexableToolSlug(tool.slug) ? 'noindex, follow' : 'index,follow';
 ---
 
 <BaseLayout

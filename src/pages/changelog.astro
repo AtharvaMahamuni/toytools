@@ -27,7 +27,7 @@ const releases = parseChangelog(source).slice(0, MAX_RELEASES);
 const truncated = parseChangelog(source).length > releases.length;
 ---
 
-<BaseLayout title={generatePageTitle('changelog')} description={description} maxWidth="tool">
+<BaseLayout title={generatePageTitle('changelog')} description={description} robots="noindex, follow" maxWidth="tool">
   <article class="page-doc">
     <h1>Changelog</h1>
     <p class="lede">{description}</p>

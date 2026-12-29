@@ -35,10 +35,11 @@ describe('collectUrls', () => {
     }
   });
 
-  it('includes tool, guide, and category URLs', () => {
+  it('includes indexable tool, guide, and about URLs, and excludes noindex categories', () => {
     expect(urls.some(u => u.includes('/tool/'))).toBe(true);
     expect(urls.some(u => u.includes('/guide/'))).toBe(true);
-    expect(urls.some(u => u.includes('/category/'))).toBe(true);
+    expect(urls).toContain(`${SITE}/about/`);
+    expect(urls.some(u => u.includes('/category/'))).toBe(false);
   });
 
   it('excludes the thin language stubs (noindex, not submitted)', () => {

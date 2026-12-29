@@ -40,8 +40,8 @@ export const GSC_404_URLS: readonly string[] = [
   '/guide/text/how-to-change-text-case/',
 ];
 const FOLDED_GUIDES = ['/guide/text/how-to-normalize-whitespace/'];
-// Hubs that absorbed a folded guide must stay indexable and listed in a sitemap.
-export const REQUIRED_IN_SITEMAP: readonly string[] = ['/guide/text/how-to-remove-blank-lines/', '/terms/'];
+// Core proven pages that must stay indexable and listed in a sitemap after the Dec 29 allowlist prune.
+export const REQUIRED_IN_SITEMAP: readonly string[] = ['/about/', '/tool/chemistry/newman-projection-calculator/'];
 
 const page = (url: string) => join(DIST, url, 'index.html');
 const isStub = (html: string) => /http-equiv="refresh"/i.test(html);
