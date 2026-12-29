@@ -1,10 +1,12 @@
-// Indexing allowlist for toytoolsapp.com (pruned 2026-12-29 from 421 → 87 sitemap URLs).
+// Final indexing allowlist for toytoolsapp.com (pruned 2026-12-29: 421 → 87 → 55 sitemap URLs).
 // Keyed by slugs (not raw route literals) to match the repository URL-builder contract.
 // Non-allowlisted tools, guides, categories, and utility pages still build and stay fully
 // usable for visitors with `<meta name="robots" content="noindex, follow">`, omitted from
-// sitemaps, IndexNow, and hreflang/JSON-LD clusters so crawl equity concentrates on winners.
+// sitemaps, IndexNow, and hreflang/JSON-LD clusters so crawl equity concentrates on unique
+// interactive simulators, fidgets, and proven click-earning pages.
 
 export const INDEXABLE_TOOL_SLUGS: ReadonlySet<string> = new Set([
+  // Chemistry simulators (7)
   'chemical-bond-calculator',
   'crystal-field-splitting-calculator',
   'cyclohexane-chair-calculator',
@@ -12,14 +14,7 @@ export const INDEXABLE_TOOL_SLUGS: ReadonlySet<string> = new Set([
   'molecular-geometry-calculator',
   'newman-projection-calculator',
   'reaction-rate-calculator',
-  'date-format-detector',
-  'sleep-cycle-calculator',
-  'color-contrast-checker',
-  'css-gradient-generator',
-  'px-to-dp-converter',
-  'csv-diff',
-  'file-hash-verifier',
-  'json-formatter',
+  // Fidget interactive toys (8)
   'breathing-circle',
   'gears',
   'infinity-cube',
@@ -28,34 +23,7 @@ export const INDEXABLE_TOOL_SLUGS: ReadonlySet<string> = new Set([
   'slime',
   'spinner',
   'switch-board',
-  'emergency-fund-calculator',
-  'savings-goal-calculator',
-  'sip-calculator',
-  'upi-1999-split',
-  'coin-flipper',
-  'dice-roller',
-  'qr-code-generator',
-  'random-string-generator',
-  'uuid-generator',
-  'bmi-calculator',
-  'body-surface-area-calculator',
-  'macro-calculator',
-  'running-pace-calculator',
-  'sleep-hours-tracker',
-  'tdee-calculator',
-  'vo2-max-calculator',
-  'combinations-permutations-calculator',
-  'fraction-calculator',
-  'normal-distribution-visualizer',
-  'prime-factorization-calculator',
-  'probability-calculator',
-  'quadratic-equation-solver',
-  'triangle-solver',
-  'unit-circle-calculator',
-  'equalizer-settings-generator',
-  'binary-converter',
-  'discount-calculator',
-  'number-to-words',
+  // Physics simulators (13)
   'doppler-effect-calculator',
   'frequency-period-calculator',
   'heat-transfer-calculator',
@@ -69,14 +37,19 @@ export const INDEXABLE_TOOL_SLUGS: ReadonlySet<string> = new Set([
   'radioactive-decay-calculator',
   'simple-harmonic-motion-calculator',
   'wave-speed-calculator',
-  'notepad',
+  // Proven click-earners & unique interactive standouts (12)
   'character-map',
-  'paragraph-counter',
-  'remove-emoji',
+  'coin-flipper',
+  'color-contrast-checker',
+  'css-gradient-generator',
+  'date-format-detector',
+  'equalizer-settings-generator',
+  'json-formatter',
+  'normal-distribution-visualizer',
+  'prime-factorization-calculator',
+  'sleep-hours-tracker',
   'slugify-text',
-  'text-compare',
-  'uppercase-converter',
-  'word-counter',
+  'upi-1999-split',
 ]);
 
 export const INDEXABLE_GUIDE_SLUGS: ReadonlySet<string> = new Set([
