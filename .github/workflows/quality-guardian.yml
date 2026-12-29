@@ -5,8 +5,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * 0'  # Sunday 3am UTC — weekly full audit
 
 env:
   ASTRO_SITE: https://toytoolsapp.com
@@ -199,7 +197,7 @@ jobs:
   weekly-full-audit:
     name: Weekly Full Audit
     runs-on: ubuntu-latest
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
 
