@@ -29,9 +29,16 @@ export interface SelectorCase {
 
 export function selectorCases(pages: readonly CrawledPage[]): SelectorCase[] {
   const paths = (list: readonly { urlPath: string }[]) => list.map(p => p.urlPath);
+  const hasLiveCategory = pages.some(p => pageKind(p.urlPath) === 'category' && !p.isRedirectStub);
+  const hasIndexableCategory = pages.some(
+    p => pageKind(p.urlPath) === 'category' && !p.isRedirectStub && !p.robots.includes('noindex'),
+  );
+  const expectCategorySchema = !hasLiveCategory || hasIndexableCategory;
   return [
     { name: 'structured-data/tool', paths: paths(structuredDataTargets(pages, 'tool')), kinds: ['tool'] },
-    { name: 'structured-data/category', paths: paths(structuredDataTargets(pages, 'category')), kinds: ['category'] },
+    ...(expectCategorySchema
+      ? [{ name: 'structured-data/category', paths: paths(structuredDataTargets(pages, 'category')), kinds: ['category'] as PageKind[] }]
+      : []),
     { name: 'structured-data/guide', paths: paths(structuredDataTargets(pages, 'guide')), kinds: ['guide'] },
     { name: 'performance/tool-page-budget', paths: paths(performanceToolPages(pages)), kinds: ['tool'] },
     { name: 'content-integrity/tool', paths: paths(contentIntegrityToolPages(pages)), kinds: ['tool'] },
