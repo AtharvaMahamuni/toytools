@@ -267,9 +267,9 @@ test.describe('discoverability', () => {
     await expect(page.locator('footer a[href$="/feedback/"]')).toBeVisible();
   });
 
-  test('is indexable, unlike the search page', async ({ page }) => {
+  test('is noindex, follow with self-canonical', async ({ page }) => {
     await page.goto('/feedback/');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/feedback\/$/);
   });
 
