@@ -39,6 +39,7 @@ import FaqAccordion from '@components/tool/FaqAccordion.astro';
 import { getKnowledge } from '@lib/knowledge/registry';
 import { categories } from '@data/categories';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { getRelatedTools } from '@lib/tools/related';
 import { categoryPath, toolPath } from '@lib/paths';
 import type { FAQItem, Tool } from '@data/types';
@@ -82,7 +83,8 @@ const category = rawCategory ? localizeCategory(rawCategory, lang) : undefined;
 const RELATED_COUNT = 3;
 // Fetch well past the largest tool group (body-metrics is 11) so that after dropping
 // GroupSwitcher members we still have three named out-of-group siblings to show.
-const related = getRelatedTools(tool, tools, 24)
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
+const related = getRelatedTools(tool, liveTools, 24)
   .filter((t) => !tool.toolGroup || t.toolGroup !== tool.toolGroup)
   .slice(0, RELATED_COUNT);
 

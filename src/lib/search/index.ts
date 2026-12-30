@@ -15,6 +15,7 @@
 import { getAllMetadata } from '@data/metadata';
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { searchAliases } from '@data/search-aliases';
 import { withBase } from '@lib/paths';
 import {
@@ -80,6 +81,7 @@ export function buildClientIndex(): ClientIndex {
   };
 
   const entries = tools
+    .filter((tool) => isIndexableToolSlug(tool.slug))
     .map((tool): SearchEntry => {
       const segment = segmentOf.get(tool.categorySlug) ?? tool.categorySlug;
       const categoryName = categoryNameOf.get(tool.categorySlug) ?? tool.categorySlug;

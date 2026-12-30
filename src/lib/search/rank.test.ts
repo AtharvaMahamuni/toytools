@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { boundedDistance, categorySearchTerm, namesAnswer, normalizeQuery, queryWords, scoreEntry, rankEntries } from './rank';
 import { buildCatalogWire, buildClientIndex, buildSearchTerms, entryUrl, hydrateCatalogWire, nameFromSlug } from './index';
 import { searchAliases } from '@data/search-aliases';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 
 const entry = (n: string, k: string[] = []) => ({ n, k });
 
@@ -187,8 +188,9 @@ describe('query punctuation', () => {
 describe('buildClientIndex', () => {
   const index = buildClientIndex();
 
-  it('covers every alias target and ranks it first', () => {
+  it('covers every allowlisted alias target and ranks it first', () => {
     for (const [slug, phrases] of Object.entries(searchAliases)) {
+      if (!isIndexableToolSlug(slug)) continue;
       for (const phrase of phrases) {
         const top = rankEntries(index.t, phrase, 1)[0];
         expect(top, `no result for alias "${phrase}"`).toBeTruthy();
@@ -211,9 +213,9 @@ describe('buildClientIndex', () => {
   });
 
   it('omits terms the name already contains', () => {
-    const counter = index.t.find(e => e.s === 'word-counter')!;
-    expect(counter.k).not.toContain('word counter');
-    counter.k.forEach(term => expect(counter.n.toLowerCase()).not.toContain(term));
+    for (const entry of index.t) {
+      entry.k.forEach(term => expect(entry.n.toLowerCase()).not.toContain(term));
+    }
   });
 
   it('stays small enough to fetch on an interaction', () => {
@@ -282,38 +284,21 @@ describe('buildClientIndex', () => {
     const terms = buildSearchTerms();
     expect(terms).toHaveLength(wire.t.length);
     const merged = wire.t.map((entry, i) => ({ ...entry, k: terms[i]! }));
-    expect(namesAnswer(merged, 'Word Counter')).toBe(true);
-    expect(namesAnswer(merged, 'law of sines')).toBe(false);
-    expect(rankEntries(merged, 'law of sines', 1)[0]?.s).toBe('triangle-solver');
-
-    const loanAt = wire.t.findIndex((item) => item.s === 'loan-calculator');
-    expect(terms[loanAt]!.join('\n')).not.toContain('money & finance');
+    expect(namesAnswer(merged, 'JSON Formatter')).toBe(true);
+    expect(namesAnswer(merged, 'v = i r')).toBe(false);
     const ranked = wire.t.map((item, i) => {
       const row = terms[i] ?? [];
       const category = categorySearchTerm(wire.c[item.c] ?? '', item.n);
       return { ...item, k: category && !row.includes(category) ? row.concat(category) : row };
     });
-    expect(rankEntries(ranked, 'finance').some((item) => item.s === 'loan-calculator')).toBe(true);
-    expect(rankEntries(ranked, 'health').some((item) => item.s === 'pregnancy-due-date-calculator')).toBe(true);
+    expect(rankEntries(ranked, 'chemistry').some((item) => item.s === 'newman-projection-calculator')).toBe(true);
+    expect(rankEntries(ranked, 'physics').some((item) => item.s === 'ohms-law-calculator')).toBe(true);
   });
 });
 
 describe('"&" queries after the and rename (Atharva, 26 Oct 2026)', () => {
-  const index = buildClientIndex();
-
   it('normalizeQuery reads "&" as "and"', () => {
     expect(normalizeQuery('Date & Time')).toBe('date and time');
     expect(normalizeQuery('encoder&decoder')).toBe('encoder and decoder');
   });
-
-  for (const [query, slug] of [
-    ['url encoder & decoder', 'url-encoder-decoder'],
-    ['base64 encoder & decoder', 'base64-encoder-decoder'],
-    ['html entity encoder & decoder', 'html-entity-encoder-decoder'],
-    ['combinations & permutations calculator', 'combinations-permutations-calculator'],
-  ] as const) {
-    it(`"${query}" still ranks ${slug} first`, () => {
-      expect(rankEntries(index.t, query, 1)[0]?.s).toBe(slug);
-    });
-  }
 });

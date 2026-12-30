@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { toolPathsForSegment } from './segment-paths';
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 
 const segments = [...new Set(categories.map((c) => c.segment))];
 
@@ -18,9 +19,9 @@ describe('toolPathsForSegment', () => {
     }
   });
 
-  it('partitions the whole registry — every tool is claimed by exactly one segment', () => {
+  it('partitions the allowlisted tools — every live tool is claimed by exactly one segment', () => {
     const claimed = segments.flatMap((s) => toolPathsForSegment(s).map((e) => e.params.slug));
-    expect(claimed.slice().sort()).toEqual(tools.map((t) => t.slug).sort());
+    expect(claimed.slice().sort()).toEqual(tools.filter((t) => isIndexableToolSlug(t.slug)).map((t) => t.slug).sort());
     expect(new Set(claimed).size).toBe(claimed.length);
   });
 

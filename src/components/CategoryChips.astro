@@ -6,6 +6,7 @@
 // decides what to hide. Home passes target="dir" and the script hides directory columns itself.
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { categoryPath } from '@lib/paths';
 import type { LocaleCode } from '@data/locales';
 import { localizeCategory } from '@data/i18n/index';
@@ -26,17 +27,18 @@ const allLabelByLocale: Record<LocaleCode, string> = {
   pt: 'Todas',
   hi: 'सभी',
 };
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
 const chips = categories
   .map(raw => {
     const c = localizeCategory(raw, lang);
-    return { slug: c.slug, seg: c.segment, name: c.name, href: categoryPath(c, lang), count: tools.filter(t => t.categorySlug === c.slug).length };
+    return { slug: c.slug, seg: c.segment, name: c.name, href: categoryPath(c, lang), count: liveTools.filter(t => t.categorySlug === c.slug).length };
   })
   .filter(c => c.count > 0);
 ---
 
 <div class="cat-chips" data-target={target}>
   <div class="cat-row" role="group" aria-label="Filter by category">
-    <a class="cat-chip" href={allHref} data-cat="">{allLabelByLocale[lang]} {tools.length}</a>
+    <a class="cat-chip" href={allHref} data-cat="">{allLabelByLocale[lang]} {liveTools.length}</a>
     {chips.map(c => (
       <a class="cat-chip" href={c.href} data-cat={c.slug} data-seg={c.seg}>{c.name} {c.count}</a>
     ))}

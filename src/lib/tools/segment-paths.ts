@@ -7,6 +7,7 @@
 
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import type { Tool, Category } from '@data/types';
 import { LOCALIZED_LOCALES, type LocaleCode } from '@data/locales';
 import { getLocalizedToolPack, localizeTool } from '@lib/i18n/registry';
@@ -23,10 +24,11 @@ export interface LocalizedToolPathEntry {
   props: { tool: Tool; category: Category; lang: LocaleCode; pack: LocalizedToolPack };
 }
 
-/** Every tool whose category maps to `segment`, as Astro getStaticPaths entries. */
+/** Every allowlisted tool whose category maps to `segment`, as Astro getStaticPaths entries. */
 export function toolPathsForSegment(segment: string): ToolPathEntry[] {
   const entries: ToolPathEntry[] = [];
   for (const tool of tools) {
+    if (!isIndexableToolSlug(tool.slug)) continue;
     const category = categories.find(c => c.slug === tool.categorySlug);
     if (!category) throw new Error(`Category "${tool.categorySlug}" not found for tool "${tool.slug}"`);
     if (category.segment !== segment) continue;
@@ -35,10 +37,11 @@ export function toolPathsForSegment(segment: string): ToolPathEntry[] {
   return entries;
 }
 
-/** Every localized tool in `segment` that has an authored i18n pack, per active locale. */
+/** Every localized allowlisted tool in `segment` that has an authored i18n pack, per active locale. */
 export function localizedToolPathsForSegment(segment: string): LocalizedToolPathEntry[] {
   const entries: LocalizedToolPathEntry[] = [];
   for (const tool of tools) {
+    if (!isIndexableToolSlug(tool.slug)) continue;
     const category = categories.find(c => c.slug === tool.categorySlug);
     if (!category) throw new Error(`Category "${tool.categorySlug}" not found for tool "${tool.slug}"`);
     if (category.segment !== segment) continue;

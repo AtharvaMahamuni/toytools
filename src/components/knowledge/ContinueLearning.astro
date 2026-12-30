@@ -3,6 +3,7 @@
 // RelatedContent (tools) and YouMayAlsoNeed (workflow actions). Improves crawl depth
 // between guide pages. Renders nothing when there's no related reading.
 import { getRelatedGuides } from '@lib/knowledge/queries';
+import { isIndexableGuideSlug } from '@data/indexing-allowlist';
 import { withBase } from '@lib/paths';
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
 }
 
 const { toolSlug, max = 4 } = Astro.props;
-const guides = getRelatedGuides(toolSlug, max);
+const guides = getRelatedGuides(toolSlug, max * 4)
+  .filter(r => isIndexableGuideSlug(r.node.url.split('/').filter(Boolean).at(-1) ?? ''))
+  .slice(0, max);
 ---
 
 {guides.length > 0 && (

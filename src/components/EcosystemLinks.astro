@@ -1,6 +1,7 @@
 ---
 import type { EcosystemEntry } from '@data/types';
 import type { LocaleCode } from '@data/locales';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
 import { guidePath, toolPath } from '../lib/paths';
 
 interface Props {
@@ -14,13 +15,15 @@ interface Props {
 
 const { currentType, toolSlug, toolCategorySegment, toolName, entry, lang = 'en' } = Astro.props;
 
-const toolHref = toolPath({ slug: toolSlug, segment: toolCategorySegment }, lang);
-const guideHref = entry.guide
+const toolHref = isIndexableToolSlug(toolSlug)
+  ? toolPath({ slug: toolSlug, segment: toolCategorySegment }, lang)
+  : null;
+const guideHref = entry.guide && isIndexableGuideSlug(entry.guide.slug)
   ? guidePath(entry.guide, lang)
   : null;
 
 const links = [
-  { type: 'tool' as const, label: toolName, href: toolHref },
+  ...(toolHref ? [{ type: 'tool' as const, label: toolName, href: toolHref }] : []),
   ...(guideHref ? [{ type: 'guide' as const, label: entry.guide!.title, href: guideHref }] : []),
 ];
 ---

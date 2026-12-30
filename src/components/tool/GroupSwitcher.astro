@@ -9,6 +9,7 @@ import type { ToolConfig } from '@data/types';
 import { getToolGroup } from '@data/tool-groups';
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { toolPath } from '@lib/paths';
 
 interface Props {
@@ -19,7 +20,9 @@ const { tool } = Astro.props;
 
 const group = tool.toolGroup ? getToolGroup(tool.toolGroup) : undefined;
 
-const members = (group?.members ?? []).map(member => {
+const members = (group?.members ?? [])
+  .filter(member => isIndexableToolSlug(member.slug))
+  .map(member => {
   const memberTool = tools.find(t => t.slug === member.slug);
   const segment = categories.find(c => c.slug === memberTool?.categorySlug)?.segment;
   return {

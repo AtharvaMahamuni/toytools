@@ -81,7 +81,7 @@ describe('llms endpoints on another site', () => {
       const res = await ENDPOINTS[name]({ site: new URL('https://example.test') } as never);
       const text = Buffer.from(await res.arrayBuffer()).toString('utf8');
       const urls = [...text.matchAll(/https?:\/\/[^\s)\]>]+/g)].map(m => m[0]);
-      expect(urls.filter(u => u.includes('/tool/')).length).toBeGreaterThan(20);
+      expect(urls.filter(u => u.includes('/tool/')).length).toBeGreaterThanOrEqual(name === 'llms-full.txt' ? 20 : 1);
       expect(urls.filter(u => !u.startsWith('https://example.test/'))).toEqual([]);
       expect(text).not.toContain('toytoolsapp.com');
     });

@@ -10,6 +10,7 @@
 import { contentByType, type ContentEntry } from '@lib/content/manifest';
 import { absoluteUrl } from '@lib/sitemap/render';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import type { Category, Tool } from '@data/types';
 import { withBase } from '@lib/paths';
 import { PRIVACY_LINE, SITE_PRIVACY_LINE, TOOL_DATA_LINE } from '@lib/privacy';
@@ -64,11 +65,22 @@ function listPhrase(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 }
 
-/** The llms.txt blockquote: one sentence naming every category, then the prep and privacy lines. */
-export function renderSummary(list: readonly SummaryCategory[] = categories): string {
+function liveSummaryCategories(): SummaryCategory[] {
+  const liveSlugs = new Set(
+    allToolFacts().filter(f => isIndexableToolSlug(f.slug)).map(f => f.category.slug),
+  );
+  return categories.filter(c => liveSlugs.has(c.slug));
+}
+
+/** The llms.txt blockquote: one sentence naming every live category, then the privacy line. */
+export function renderSummary(list: readonly SummaryCategory[] = liveSummaryCategories()): string {
+  const terms = categorySummaryTerms(list);
+  const prepNote = list.some(c => c.slug === 'prep')
+    ? ' The prep tools prepare text before a model (ToyTools does not run a model).'
+    : '';
   return (
-    `ToyTools is the internet's little toolbox: free, browser-based tools for ${listPhrase(categorySummaryTerms(list))}. ` +
-    `The prep tools prepare text before a model (ToyTools does not run a model). ${SITE_PRIVACY_LINE}`
+    `ToyTools is the internet's little toolbox: free, browser-based tools for ${listPhrase(terms)}.${prepNote} ` +
+    `${SITE_PRIVACY_LINE}`
   );
 }
 
@@ -158,11 +170,19 @@ export function renderLlmsTxt(
   platformEntry?: ContentEntry,
   termsEntry?: ContentEntry,
 ): string {
+  const facts = allToolFacts(site).filter(f => isIndexableToolSlug(f.slug));
+  const liveCountByCategory = new Map<string, number>();
+  for (const f of facts) {
+    liveCountByCategory.set(f.category.slug, (liveCountByCategory.get(f.category.slug) ?? 0) + 1);
+  }
+  const liveCategories = categories.filter(c => (liveCountByCategory.get(c.slug) ?? 0) > 0);
   const categoryLines = categoryEntries
     .map(entry => {
       const meta = categories.find(c => c.slug === entry.categorySlug);
       if (!meta) return null;
-      const count = meta.toolCount === 1 ? '1 tool' : `${meta.toolCount} tools`;
+      const n = liveCountByCategory.get(meta.slug) ?? 0;
+      if (n === 0) return null;
+      const count = n === 1 ? '1 tool' : `${n} tools`;
       return `- [${meta.name}](${absoluteUrl(entry.url, site)}): ${meta.description} (${count})`;
     })
     .filter((line): line is string => line !== null)
@@ -189,25 +209,22 @@ export function renderLlmsTxt(
   const optionalLines = extras.length ? `\n\n## Optional\n\n${extras.join('\n')}` : '';
 
   const fullUrl = absoluteUrl(withBase('/llms-full.txt'), site);
-  const facts = allToolFacts(site);
+  const coreSlugs = CORE_TOOL_SLUGS.filter(slug => isIndexableToolSlug(slug));
+  const coreSection = coreSlugs.length
+    ? `\n\n## Core tools\n\n${highlightLines(coreSlugs, facts, 'core')}`
+    : '';
+  const prepSlugs = PREP_HIGHLIGHT_SLUGS.filter(slug => isIndexableToolSlug(slug));
+  const prepSection = prepSlugs.length
+    ? `\n\n## Prep tools\n\nPrepare text before a model. ToyTools does not run a model.\n\n${highlightLines(prepSlugs, facts, 'prep')}`
+    : '';
 
   return `# ToyTools
 
-> ${renderSummary()}
+> ${renderSummary(liveCategories)}
 
 ${renderDetail()}
 
-Every published tool is listed in [llms-full.txt](${fullUrl}).
-
-## Core tools
-
-${highlightLines(CORE_TOOL_SLUGS, facts, 'core')}
-
-## Prep tools
-
-Prepare text before a model. ToyTools does not run a model.
-
-${highlightLines(PREP_HIGHLIGHT_SLUGS, facts, 'prep')}
+Every published tool is listed in [llms-full.txt](${fullUrl}).${coreSection}${prepSection}
 
 ## Categories
 
@@ -233,7 +250,8 @@ function useFor(tagline: string): string {
  * The registry is the only list. A tool added later appears here with no second file to edit.
  */
 export function renderLlmsFull(site: string, catalog?: Tool[]): string {
-  const sorted = allToolFacts(site, catalog).sort((a, b) => {
+  const source = catalog ? allToolFacts(site, catalog) : allToolFacts(site).filter(f => isIndexableToolSlug(f.slug));
+  const sorted = source.sort((a, b) => {
     const byCategory = a.category.slug.localeCompare(b.category.slug);
     return byCategory !== 0 ? byCategory : a.slug.localeCompare(b.slug);
   });

@@ -4,6 +4,7 @@ import { generatePageTitle } from '../lib/titles';
 import { categories } from '@data/categories';
 import { engineRegistry } from '@data/engines';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { graph } from '@lib/knowledge/graph';
 import { RELATION_TYPES } from '@lib/knowledge/types';
 import { toolPath } from '../lib/paths';
@@ -141,13 +142,13 @@ for (const cat of categories) {
     tools: cat.engines.length
       ? undefined
       : tools
-          .filter(t => t.categorySlug === cat.slug)
+          .filter(t => t.categorySlug === cat.slug && isIndexableToolSlug(t.slug))
           .map(t => ({ name: t.name, url: toolPath({ slug: t.slug, segment: segmentFor(t.categorySlug) }) })),
   };
 
   for (const eng of engineRegistry.filter(e => e.category === cat.slug)) {
     const engTools = tools
-      .filter(t => t.engine === eng.id)
+      .filter(t => t.engine === eng.id && isIndexableToolSlug(t.slug))
       .map(t => ({ name: t.name, url: toolPath({ slug: t.slug, segment: segmentFor(t.categorySlug) }) }));
     const chips = [
       ...eng.patterns.map(p => `pattern: ${p}`),

@@ -9,6 +9,7 @@ import NewBadgeExpiry from '@components/NewBadgeExpiry.astro';
 import ToolDirectory from '@components/ToolDirectory.astro';
 import CategoryChips from '@components/CategoryChips.astro';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { engineRegistry, knownPatterns } from '@data/engines';
 import { withBase, pagePath } from '@lib/paths';
 import { ORG_ID } from '@lib/schema/identity';
@@ -23,11 +24,12 @@ import { pageHreflangLinks, switcherAlternatesForPath } from '@lib/i18n/registry
 // Quality Guardian holds every meta description at 160 characters, which is the real
 // constraint on this sentence: the platform frame and the retrieval terms both have to fit.
 const SITE_DESCRIPTION =
-  'ToyTools is one platform behind a hundred-plus browser-based calculators, ' +
-  'converters and text tools. Every one runs on your device: nothing uploads.';
+  'ToyTools is a curated collection of interactive physics and chemistry simulators, ' +
+  'fidgets, and focused browser utilities. Every one runs on your device.';
 
 // The platform strip below is registry-derived for the same reason /platform/ is: a claim about
 // how the site is built should stop being made the moment the build stops supporting it.
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
 const engineCount = engineRegistry.length;
 const patternCount = knownPatterns.size;
 const siteHref = siteUrl(Astro.site).href;
@@ -80,7 +82,7 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), 
         you visit them, so an unqualified "works offline" would promise a catalog a first-time
         visitor with no network does not have. */}
     <p class="hero-sub">
-      <span>{tools.length} tools</span>
+      <span>{liveTools.length} tools</span>
       <span aria-hidden="true">·</span>
       <span>Nothing uploaded</span>
       <span aria-hidden="true">·</span>
@@ -92,7 +94,7 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), 
       come away with "one system, many doors" rather than "a big list", which is the sense the
       tool pages already give with their "Powered by ToyTools" signature. */}
   <p class="hero-intro">
-    One platform, {tools.length} doors into it. Every tool runs on the same engines, the same
+    One platform, {liveTools.length} doors into it. Every tool runs on the same engines, the same
     browser runtime and the same rules: it opens instantly, computes on your device, and behaves
     the way the last one did. What you enter is not uploaded and there is no account to make.
   </p>
@@ -118,7 +120,7 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), 
       first thing a visitor has to read. */}
   <details class="all-tools">
     <summary class="all-tools-summary">
-      Browse all {tools.length} tools
+      Browse all {liveTools.length} tools
     </summary>
     <div class="all-tools-body">
       <CategoryChips allHref={withBase('/')} target="dir" />
@@ -131,13 +133,13 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), 
   <details class="platform-strip">
     <summary class="platform-summary">
       <span class="strip-eyebrow-inline">Powered by ToyTools</span>
-      <span class="platform-summary-text">One platform, {tools.length} faces — how it is built</span>
+      <span class="platform-summary-text">One platform, {liveTools.length} faces — how it is built</span>
     </summary>
     <div class="platform-body" aria-labelledby="platform-heading">
       <p class="strip-eyebrow">Powered by ToyTools <XAccountLink /></p>
-      <h2 id="platform-heading">These are not {tools.length} separate tools</h2>
+      <h2 id="platform-heading">These are not {liveTools.length} separate tools</h2>
       <p class="strip-lede">
-        They are one platform with {tools.length} faces. The computation lives in {engineCount}
+        They are one platform with {liveTools.length} faces. The computation lives in {engineCount}
         shared engines, the interface and the privacy contract belong to the platform, and a tool
         is mostly a declaration of which engine it runs on.
       </p>

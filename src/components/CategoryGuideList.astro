@@ -12,6 +12,7 @@
 // tools are what the category page is for. It adds one crawlable link per guide from a depth-1
 // hub, which is the entire point, without competing with the rows above it.
 import type { ToolConfig, Category } from '@data/types';
+import { isIndexableGuideSlug } from '@data/indexing-allowlist';
 import { guidePath } from '@lib/paths';
 import type { LocaleCode } from '@data/locales';
 import { getUiStrings } from '@data/i18n/index';
@@ -47,7 +48,7 @@ const introByLocale: Record<LocaleCode, string> = {
 };
 
 const guides = categoryTools
-  .filter(t => t.guide)
+  .filter(t => t.guide && isIndexableGuideSlug(t.guide.slug))
   .map(t => {
     const gLang = hasLocalizedGuide(t.slug, lang) ? lang : 'en';
     const localized = localizeTool(t, gLang);

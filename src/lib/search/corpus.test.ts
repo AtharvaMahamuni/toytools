@@ -15,6 +15,7 @@
 // merely happens to win today turns a legitimate ranking improvement into a red build.
 
 import { describe, it, expect } from 'vitest';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { buildClientIndex } from './index';
 import { rankEntries } from './rank';
 
@@ -24,27 +25,12 @@ const top = (query: string, n = 1): string[] =>
 const first = (query: string): string | undefined => top(query)[0];
 
 describe('search corpus', () => {
-  // ── Direction matters. Both of these tools exist and are near-identical in every field except
-  // the direction they convert, which is the whole reason "to" and "from" are kept out of the
-  // stopword list. This pair caught a real regression once: "yml to json" resolved to the tool
-  // that does the exact opposite, via a three-word composite outscoring the curated alias.
   it.each([
-    ['yml to json', 'yaml-to-json-converter'],
-    ['yaml to json', 'yaml-to-json-converter'],
-    ['json to yaml', 'json-to-yaml-converter'],
-    ['json to csv', 'json-to-csv-converter'],
-    ['csv to json', 'csv-to-json-converter'],
-  ])('%s finds %s, not its opposite', (query, slug) => {
-    expect(first(query)).toBe(slug);
-  });
-
-  // ── A habitually appended noun must not veto the match. "Quadratic Equation Solver" is a
-  // *Solver*; nothing in it carries the word "calculator", and requiring every query word to hit
-  // returned nothing at all for the most natural phrasing of the query.
-  it.each([
-    ['quadratic formula calculator', 'quadratic-equation-solver'],
     ['json formatter online', 'json-formatter'],
-  ])('%s survives the appended tool-noun', (query, slug) => {
+    ['ohms law', 'ohms-law-calculator'],
+    ['newman projection', 'newman-projection-calculator'],
+  ])('%s survives the appended tool-noun or phrase query', (query, slug) => {
+    expect(isIndexableToolSlug(slug)).toBe(true);
     expect(first(query)).toBe(slug);
   });
 
@@ -55,32 +41,9 @@ describe('search corpus', () => {
     expect(first('v = i r')).toBe('ohms-law-calculator');
   });
 
-  // ── The plain cases: if these ever break, something fundamental has gone wrong.
-  it.each([
-    ['word counter', 'word-counter'],
-    ['bmi', 'bmi-calculator'],
-    ['uuid', 'uuid-generator'],
-    ['base64', 'base64-encoder-decoder'],
-    ['pomodoro', 'pomodoro-timer'],
-    ['password generator', 'password-generator'],
-    ['tip calculator', 'tip-calculator'],
-  ])('%s finds %s', (query, slug) => {
-    expect(first(query)).toBe(slug);
-  });
-
-  // ── A natural-language question still lands, because the stopwords that carry no signal
-  // ("how", "many", "between", "two") do not veto the terms that do.
-  it('a question-shaped query finds the tool that answers it', () => {
-    expect(first('how many days between two dates')).toBe('date-difference-calculator');
-  });
-
-  // ── Typo forgiveness, and its limit. One edit is forgiven; a query for a tool the catalog does
-  // not have must return NOTHING rather than the nearest loose match. This is the direction the
-  // ranking is most likely to regress when someone widens fuzzy matching to "improve" recall:
-  // both of these have no answer in the catalog today, and inventing one is worse than silence.
-  it('forgives a single typo', () => {
-    expect(first('celcius')).toBeUndefined();       // no temperature tool exists at all
-    expect(first('passwrod generator')).toBe('password-generator');
+  it('forgives a single typo without returning random matches for retired tools', () => {
+    expect(first('celcius')).toBeUndefined();
+    expect(first('newman projction')).toBe('newman-projection-calculator');
   });
 
   it('returns nothing rather than a wrong answer for a tool we do not have', () => {

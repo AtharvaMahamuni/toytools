@@ -11,6 +11,7 @@ import { generatePageTitle } from '@lib/titles';
 import { withBase, categoryPath, pagePath } from '@lib/paths';
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
 import { engineRegistry, knownPatterns } from '@data/engines';
 import XAccountLink from '@components/XAccountLink.astro';
 import { ACTIVE_LOCALES } from '@data/locales';
@@ -22,10 +23,19 @@ const description =
   + 'browser runtime, and the guarantees every tool inherits.';
 
 // Derived, so this page cannot make a claim the registry has stopped supporting.
-const toolCount = tools.length;
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
+const liveCategorySlugs = new Set(
+  categories
+    .filter(c =>
+      liveTools.some(t => t.categorySlug === c.slug) ||
+      tools.some(t => t.categorySlug === c.slug && t.guide && isIndexableGuideSlug(t.guide.slug)),
+    )
+    .map(c => c.slug),
+);
+const toolCount = liveTools.length;
 const engineCount = engineRegistry.length;
 const patternCount = knownPatterns.size;
-const categoryCount = categories.length;
+const categoryCount = liveCategorySlugs.size;
 
 // Engines with a shared widget are the ones where a tool is genuinely a declaration: the widget,
 // the layout and the output rendering are the engine's, and the tool contributes a config file.
@@ -175,7 +185,7 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/platform/
         <li class="engine">
           <p class="engine-name">{engine.name}</p>
           <p class="engine-meta">
-            {category ? (
+            {category && liveCategorySlugs.has(category.slug) ? (
               <a href={categoryPath(category)}>{category.name}</a>
             ) : (
               <span>{categoryName(engine.category)}</span>

@@ -4,6 +4,7 @@ import { generatePageTitle } from '@lib/titles';
 import { withBase, pagePath } from '@lib/paths';
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
 import { engineRegistry } from '@data/engines';
 import { ACTIVE_LOCALES } from '@data/locales';
 import { pageHreflangLinks, switcherAlternatesForPath } from '@lib/i18n/registry';
@@ -11,10 +12,14 @@ import { pageHreflangLinks, switcherAlternatesForPath } from '@lib/i18n/registry
 const description =
   'ToyTools is the internet\'s little toolbox: small, fast utilities on one shared browser-side platform. No accounts, no uploads, no servers.';
 
-// Derived so the page cannot quietly go stale as the catalog grows.
-const toolCount = tools.length;
-const categoryCount = categories.length;
-const guideCount = tools.filter(t => t.guide !== undefined).length;
+// Derived so the page cannot quietly go stale as the catalog changes.
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
+const toolCount = liveTools.length;
+const categoryCount = categories.filter(c =>
+  liveTools.some(t => t.categorySlug === c.slug) ||
+  tools.some(t => t.categorySlug === c.slug && t.guide && isIndexableGuideSlug(t.guide.slug)),
+).length;
+const guideCount = tools.filter(t => t.guide && isIndexableGuideSlug(t.guide.slug)).length;
 const engineCount = engineRegistry.length;
 const hreflangLinks = pageHreflangLinks('/about/', Astro.site);
 const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/about/', loc), ACTIVE_LOCALES);

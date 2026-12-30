@@ -34,7 +34,6 @@ const toolHref = toolPath({ slug: config.slug, segment: category.segment });
       single quotes once per level, replacing each embedded <code>'</code> with
       <code>'\''</code>.
     </p>
-    <a href={toolHref} class="cta-link">Try the Shell Quote Escalator →</a>
   </section>
 
   <section id="why-layers">
@@ -234,12 +233,10 @@ const toolHref = toolPath({ slug: config.slug, segment: category.segment });
   </section>
 
   <section id="related">
-    <h2>Related Tools <span class="gold-dot" aria-hidden="true"></span></h2>
+    <h2>Related Guides <span class="gold-dot" aria-hidden="true"></span></h2>
     <p>
-      Once the command is correct, <a href={toolPathBySlug('json-escape')}>JSON Escape</a>
-      prepares it for a CI config or an API payload, and
-      <a href={toolPathBySlug('cron-expression-parser')}>Cron Expression Parser</a>
-      covers the schedule if the command is going to run on a timer.
+      Once the command is quoted correctly, you can format JSON payloads for CI configs and API
+      requests with the <a href={toolPathBySlug('json-formatter')}>JSON Formatter</a>.
     </p>
   </section>
 </GuideLayout>

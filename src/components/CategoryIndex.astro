@@ -9,6 +9,7 @@
 import type { Category, ToolConfig } from '@data/types';
 import { categories } from '@data/categories';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { categoryPath } from '@lib/paths';
 import { freshUntil } from '@lib/tools/freshness';
 import AppTile from '@components/AppTile.astro';
@@ -40,7 +41,7 @@ function labelFor(category: Category): string {
 }
 
 function tilesFor(category: Category): ShelfTile[] {
-  const categoryTools = tools.filter(t => t.categorySlug === category.slug);
+  const categoryTools = tools.filter(t => t.categorySlug === category.slug && isIndexableToolSlug(t.slug));
   const bySlug = new Map(categoryTools.map(t => [t.slug, t]));
   const chosen = (category.highlights ?? [])
     .map(slug => bySlug.get(slug))
@@ -57,18 +58,20 @@ function tilesFor(category: Category): ShelfTile[] {
   });
 }
 
-const shelves = categories.map(rawCat => {
+const shelves = categories.flatMap(rawCat => {
+  const count = tools.filter(t => t.categorySlug === rawCat.slug && isIndexableToolSlug(t.slug)).length;
+  if (count === 0) return [];
   const category = localizeCategory(rawCat, lang);
-  return {
+  return [{
     slug: category.slug,
     name: category.name,
     href: categoryPath(category, lang),
     tagline: labelFor(category),
-    count: category.toolCount,
+    count,
     accent: category.accent,
     segment: category.segment,
     tiles: tilesFor(rawCat),
-  };
+  }];
 });
 ---
 

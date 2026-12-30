@@ -1,5 +1,6 @@
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
 import {
   toolRedirects,
   toolsPrefixRedirects,
@@ -22,6 +23,15 @@ const RETIRED_HREFLANG_SITEMAPS = [
   '/sitemaps/hreflang-pages.xml',
 ];
 
+const LIVE_CATEGORY_SLUGS = new Set(
+  categories
+    .filter(c =>
+      tools.some(t => t.categorySlug === c.slug && isIndexableToolSlug(t.slug)) ||
+      tools.some(t => t.categorySlug === c.slug && t.guide && isIndexableGuideSlug(t.guide.slug)),
+    )
+    .map(c => c.slug),
+);
+
 export interface RedirectRule {
   from: string;
   to: string;
@@ -32,6 +42,7 @@ function resolveToolTarget(toolSlug: string): string {
   if (EXTERNAL_TOOL_REDIRECTS[toolSlug]) return EXTERNAL_TOOL_REDIRECTS[toolSlug];
   const tool = tools.find(t => t.slug === toolSlug);
   if (!tool) throw new Error(`_redirects: unknown tool slug "${toolSlug}"`);
+  if (!isIndexableToolSlug(tool.slug)) return '/';
   const category = categories.find(c => c.slug === tool.categorySlug);
   if (!category) throw new Error(`_redirects: unresolved category for "${toolSlug}"`);
   return toolRoute({ slug: tool.slug, segment: category.segment });
@@ -40,7 +51,19 @@ function resolveToolTarget(toolSlug: string): string {
 function resolveCategoryTarget(categorySlug: string): string {
   const category = categories.find(c => c.slug === categorySlug);
   if (!category) throw new Error(`_redirects: unknown category "${categorySlug}"`);
+  if (!LIVE_CATEGORY_SLUGS.has(category.slug)) return '/';
   return categoryRoute(category);
+}
+
+function resolveGuideTarget(targetPath: string): string {
+  const parts = targetPath.split('/').filter(Boolean);
+  if (parts[0] === 'guide' && parts[2]) {
+    return isIndexableGuideSlug(parts[2]) ? targetPath : '/';
+  }
+  if (parts[0] === 'tool' && parts[2]) {
+    return isIndexableToolSlug(parts[2]) ? targetPath : '/';
+  }
+  return targetPath;
 }
 
 function pushWithSlashVariants(
@@ -65,9 +88,20 @@ function retiredOldRoute(kind: 'tool' | 'category' | 'guide', oldPath: string): 
   return guideRoute({ categorySlug: parts[0]!, slug: parts.slice(1).join('/') });
 }
 
+const RETIRED_LOCALES = ['es', 'de', 'fr', 'ja', 'pt', 'hi'] as const;
+
 export function buildCloudflareRedirectRules(): RedirectRule[] {
   const rules: RedirectRule[] = [];
   const seen = new Set<string>();
+
+  for (const loc of RETIRED_LOCALES) {
+    for (const from of [`/${loc}`, `/${loc}/`, `/${loc}/*`]) {
+      if (!seen.has(from)) {
+        seen.add(from);
+        rules.push({ from, to: '/', status: 301 });
+      }
+    }
+  }
 
   for (const r of toolRedirects) {
     pushWithSlashVariants(rules, seen, retiredOldRoute('tool', r.oldPath), resolveToolTarget(r.toolSlug));
@@ -82,7 +116,7 @@ export function buildCloudflareRedirectRules(): RedirectRule[] {
     pushWithSlashVariants(rules, seen, `/categories/${r.oldSlug}/`, resolveCategoryTarget(r.categorySlug));
   }
   for (const r of guideRedirects) {
-    pushWithSlashVariants(rules, seen, retiredOldRoute('guide', r.oldPath), r.targetPath);
+    pushWithSlashVariants(rules, seen, retiredOldRoute('guide', r.oldPath), resolveGuideTarget(r.targetPath));
   }
   for (const r of faqRedirects) {
     pushWithSlashVariants(rules, seen, `/faq/${r.oldPath}/`, resolveToolTarget(r.toolSlug));

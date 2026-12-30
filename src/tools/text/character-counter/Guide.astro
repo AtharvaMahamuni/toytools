@@ -34,7 +34,6 @@ const toolHref = toolPath({ slug: config.slug, segment: category.segment });
       length, counting letters and spaces) and characters without spaces (letters and symbols only).
       For example, "Hello, World!" is 13 characters with spaces and 11 without.
     </p>
-    <a href={toolHref} class="cta-link">Try The Character Counter →</a>
   </section>
 
   <section id="why-character-count-matters">
@@ -85,9 +84,7 @@ const toolHref = toolPath({ slug: config.slug, segment: category.segment });
     <h2>Characters vs Words vs Bytes <span class="gold-dot" aria-hidden="true"></span></h2>
     <p>
       <strong>Character count</strong> counts every individual symbol including spaces. It is
-      the right metric for platform character limits and database field lengths. Spaces and
-      sentences have their own counters: the <a href={guidePathBySlug('space-counter')}>space counter
-      guide</a> and the <a href={guidePathBySlug('sentence-counter')}>sentence counter guide</a>.
+      the right metric for platform character limits and database field lengths.
     </p>
     <p>
       <strong>Word count</strong> counts discrete words, splitting on spaces, line breaks, en/em dashes and commas outside numbers

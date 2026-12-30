@@ -8,6 +8,7 @@ import CategoryGuideList from '@components/CategoryGuideList.astro';
 import NewBadgeExpiry from '@components/NewBadgeExpiry.astro';
 import { categories } from '@data/categories';
 import { tools } from '@data/registry';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
 import { engineRegistry } from '@data/engines';
 import { withBase, canonicalFor, categoryPath } from '../../lib/paths';
 import { BRAND_NAME } from '@config/site';
@@ -15,13 +16,15 @@ import { ACTIVE_LOCALES } from '@data/locales';
 import { categoryHreflangLinks, switcherAlternatesForPath } from '@lib/i18n/registry';
 
 export const getStaticPaths = (() => {
-  return categories.map(category => {
-    const categoryTools = tools.filter(t => t.categorySlug === category.slug);
-    return { params: { slug: category.slug }, props: { category, tools: categoryTools } };
+  return categories.flatMap(category => {
+    const categoryTools = tools.filter(t => t.categorySlug === category.slug && isIndexableToolSlug(t.slug));
+    const categoryGuides = tools.filter(t => t.categorySlug === category.slug && t.guide && isIndexableGuideSlug(t.guide.slug));
+    if (categoryTools.length === 0 && categoryGuides.length === 0) return [];
+    return [{ params: { slug: category.slug }, props: { category, tools: categoryTools, guideTools: categoryGuides } }];
   });
 }) satisfies GetStaticPaths;
 
-const { category, tools: categoryTools } = Astro.props;
+const { category, tools: categoryTools, guideTools } = Astro.props;
 
 // The engines this category's tools actually run on. A category page is the one place a visitor
 // sees a dozen tools side by side, so it is the natural place to say what they have in common:
@@ -124,7 +127,7 @@ const switcherAlternates = switcherAlternatesForPath(loc => categoryPath({ slug:
       {category.intro.map((para) => <p>{para}</p>)}
     </section>
   )}
-  <CategoryGuideList category={category} tools={categoryTools} />
+  <CategoryGuideList category={category} tools={guideTools} />
   <NewBadgeExpiry />
 </BaseLayout>
 

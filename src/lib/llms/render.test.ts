@@ -14,6 +14,7 @@ import {
   simulationSubjects,
 } from './render';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import type { Tool } from '@data/types';
 import { allToolFacts } from './facts';
 import { categories as allCategories } from '@data/categories';
@@ -39,12 +40,16 @@ describe('renderLlmsTxt', () => {
     expect(txt).toContain(SITE_PRIVACY_LINE);
   });
 
-  it('lists every core tool as an absolute URL that exists in the registry', () => {
+  it('lists every allowlisted core tool as an absolute URL that exists in the registry', () => {
     expect(CORE_TOOL_SLUGS).toHaveLength(25);
     const known = new Set(tools.map(t => t.slug));
     for (const slug of CORE_TOOL_SLUGS) {
       expect(known.has(slug), slug).toBe(true);
-      expect(txt).toContain(`/${slug}/`);
+      if (isIndexableToolSlug(slug)) {
+        expect(txt).toContain(`/${slug}/`);
+      } else {
+        expect(txt).not.toContain(`/${slug}/`);
+      }
       expect(txt).toContain('https://toytoolsapp.com/tool/');
     }
   });
@@ -56,27 +61,20 @@ describe('renderLlmsTxt', () => {
     expect(catsAt).toBeGreaterThan(coreAt);
   });
 
-  it('lists Prep highlight tools between Core and Categories', () => {
-    const coreAt = txt.indexOf('## Core tools');
-    const prepAt = txt.indexOf('## Prep tools');
-    const catsAt = txt.indexOf('## Categories');
-    expect(prepAt).toBeGreaterThan(coreAt);
-    expect(catsAt).toBeGreaterThan(prepAt);
-    expect(txt).toContain('prepare text before a model');
-    expect(txt).toContain('ToyTools does not run a model');
-    expect(PREP_HIGHLIGHT_SLUGS).toHaveLength(3);
-    const known = new Set(tools.map(t => t.slug));
-    for (const slug of PREP_HIGHLIGHT_SLUGS) {
-      expect(known.has(slug), slug).toBe(true);
-      expect(txt).toContain(`/${slug}/`);
+  it('omits Prep tools when no prep tool is allowlisted', () => {
+    const livePrep = PREP_HIGHLIGHT_SLUGS.filter(slug => isIndexableToolSlug(slug));
+    if (livePrep.length === 0) {
+      expect(txt).not.toContain('## Prep tools');
+      expect(txt).not.toContain('prepare text before a model');
+    } else {
+      expect(txt).toContain('## Prep tools');
     }
   });
 
-  it('mentions prep in the summary blockquote', () => {
+  it('omits prep from the summary blockquote when prep is retired', () => {
     const summary = txt.split('\n').find(line => line.startsWith('> '));
     expect(summary).toBeTruthy();
-    expect(summary!.toLowerCase()).toContain('prep');
-    expect(summary).toContain('does not run a model');
+    expect(summary!.toLowerCase()).not.toContain('prep');
   });
 
   it('still lists categories and the platform page', () => {
@@ -102,7 +100,7 @@ describe('renderLlmsTxt', () => {
 // The llms files rule (CLAUDE.md, "LLM files"): the curated prose must not drift from the catalog.
 // Before beta-v12.1.1 the summary named 8 subjects and skipped 7 categories.
 describe('SUMMARY names every category', () => {
-  const summary = renderSummary().toLowerCase();
+  const summary = renderSummary(allCategories).toLowerCase();
 
   it('has exactly one term per category in categories.ts, no strays', () => {
     expect(Object.keys(CATEGORY_SUMMARY_TERMS).sort()).toEqual(allCategories.map(c => c.slug).sort());
@@ -141,7 +139,7 @@ describe('SUMMARY names every category', () => {
   it('joins one, two and many terms readably', () => {
     expect(renderSummary([{ slug: 'prep' }])).toContain('tools for prep.');
     expect(renderSummary([{ slug: 'text-utilities' }, { slug: 'prep' }])).toContain('tools for text and prep.');
-    expect(renderSummary()).toContain(', prep, and games.');
+    expect(renderSummary(allCategories)).toContain(', prep, and games.');
   });
 
   it('uses no em dash', () => {
@@ -168,12 +166,13 @@ describe('DETAIL names every simulation subject', () => {
 
 describe('renderLlmsFull', () => {
   const full = renderLlmsFull(SITE);
+  const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
 
-  it('lists every published tool once, with an absolute tool URL', () => {
+  it('lists every allowlisted tool once, with an absolute tool URL', () => {
     const urls = [...full.matchAll(/^URL: (\S+)$/gm)].map(m => m[1]);
-    expect(urls).toHaveLength(tools.length);
-    expect(new Set(urls).size).toBe(tools.length);
-    for (const tool of tools) {
+    expect(urls).toHaveLength(liveTools.length);
+    expect(new Set(urls).size).toBe(liveTools.length);
+    for (const tool of liveTools) {
       expect(urls.some(url => url.endsWith(`/${tool.slug}/`)), tool.slug).toBe(true);
       expect(full).toContain(`## ${tool.name}`);
     }
@@ -182,7 +181,7 @@ describe('renderLlmsFull', () => {
 
   it('states privacy and a non-goal on every block', () => {
     const blocks = full.split(/\n(?=## )/).filter(block => block.startsWith('## '));
-    expect(blocks.length).toBe(tools.length);
+    expect(blocks.length).toBe(liveTools.length);
     for (const block of blocks) {
       expect(block).toMatch(/^Use for: \S/m);
       expect(block).toMatch(/^Privacy: \S/m);
@@ -193,11 +192,11 @@ describe('renderLlmsFull', () => {
     expect(full).toContain(`> ${SITE_PRIVACY_LINE}`);
   });
 
-  it('uses a lookup tool\'s real privacy claim', () => {
-    const ip = full.split(/\n(?=## )/).find(block => block.includes('/what-is-my-ip/'));
-    expect(ip).toBeTruthy();
-    expect(ip).toContain('IP echo');
-    expect(ip).not.toContain('Nothing is uploaded');
+  it('uses a lookup tool\'s real privacy claim when passed explicitly', () => {
+    const ipTool = tools.find(t => t.slug === 'what-is-my-ip')!;
+    const ipFull = renderLlmsFull(SITE, [ipTool]);
+    expect(ipFull).toContain('IP echo');
+    expect(ipFull).not.toContain('Nothing is uploaded');
   });
 
   it('capitalises a citation non-goal', () => {
@@ -215,14 +214,16 @@ describe('the llms files on another site', () => {
   ])('%s puts every URL on the site it is given', (_name, render) => {
     const text = render();
     const urls = [...text.matchAll(/https?:\/\/[^\s)\]>]+/g)].map(m => m[0]);
-    expect(urls.filter(u => u.includes('/tool/')).length).toBeGreaterThan(20);
+    expect(urls.filter(u => u.includes('/tool/')).length).toBeGreaterThanOrEqual(_name === 'llms-full.txt' ? 20 : 1);
     expect(urls.filter(u => !u.startsWith(OTHER))).toEqual([]);
     expect(text).not.toContain('toytoolsapp.com/tool/');
   });
 
-  it('llms-full.txt links every tool on that site', () => {
+  it('llms-full.txt links every allowlisted tool on that site', () => {
     const full = renderLlmsFull(OTHER);
-    for (const tool of tools) expect(full).toMatch(new RegExp(`^URL: https://example\\.test/tool/[a-z-]+/${tool.slug}/$`, 'm'));
+    for (const tool of tools.filter(t => isIndexableToolSlug(t.slug))) {
+      expect(full).toMatch(new RegExp(`^URL: https://example\\.test/tool/[a-z-]+/${tool.slug}/$`, 'm'));
+    }
   });
 });
 
@@ -261,6 +262,7 @@ const RENDER_IMPORTS: Readonly<Record<string, readonly string[] | null>> = {
   '@lib/content/manifest': ['contentByType', 'ContentEntry'],
   '@lib/sitemap/render': ['absoluteUrl'],
   '@data/categories': null,
+  '@data/indexing-allowlist': ['isIndexableToolSlug'],
   '@data/types': null,
   '@lib/paths': ['withBase'],
   '@lib/privacy': ['PRIVACY_LINE', 'SITE_PRIVACY_LINE', 'TOOL_DATA_LINE'],

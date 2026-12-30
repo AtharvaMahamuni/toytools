@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { toolsWithGuide } from '@data/registry';
 import { categories }     from '@data/categories';
+import { isIndexableGuideSlug } from '@data/indexing-allowlist';
 import SimulationGuide from '@tools/_shared/SimulationGuide.astro';
 import { manifestBySlug } from '@lib/simulation/manifests';
 
@@ -20,14 +21,16 @@ for (const [path, mod] of Object.entries(guideModules)) {
 }
 
 export const getStaticPaths = (() => {
-  return toolsWithGuide.map(tool => {
-    const guide    = tool.guide!;
-    const category = categories.find(c => c.slug === tool.categorySlug)!;
-    return {
-      params: { slug: `${guide.categorySlug}/${guide.slug}` },
-      props:  { tool, category },
-    };
-  });
+  return toolsWithGuide
+    .filter(tool => isIndexableGuideSlug(tool.guide!.slug))
+    .map(tool => {
+      const guide    = tool.guide!;
+      const category = categories.find(c => c.slug === tool.categorySlug)!;
+      return {
+        params: { slug: `${guide.categorySlug}/${guide.slug}` },
+        props:  { tool, category },
+      };
+    });
 }) satisfies GetStaticPaths;
 
 const { tool } = Astro.props;

@@ -3,6 +3,7 @@
 // Typography-first, capped, semantic headings, keyboard/screen-reader accessible. Renders nothing
 // when there are no related tools. Self-resolves from toolSlug; no per-page wiring needed.
 import { getRelatedTools } from '@lib/knowledge/queries';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { withBase } from '@lib/paths';
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
 }
 
 const { toolSlug, max = 5 } = Astro.props;
-const related = getRelatedTools(toolSlug, max);
+const related = getRelatedTools(toolSlug, max * 4)
+  .filter(r => isIndexableToolSlug(r.node.slug))
+  .slice(0, max);
 ---
 
 {related.length > 0 && (

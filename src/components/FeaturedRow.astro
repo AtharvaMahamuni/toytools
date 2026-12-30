@@ -12,6 +12,7 @@
 //   toggle starts it again.
 import { categories } from '@data/categories';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { toolPath, withBase } from '@lib/paths';
 import { buildNow, freshUntil } from '@lib/tools/freshness';
 
@@ -19,6 +20,7 @@ const bySlug = new Map(categories.map(category => [category.slug, category]));
 const now = buildNow();
 
 const featured = tools
+  .filter(tool => isIndexableToolSlug(tool.slug))
   .flatMap(tool => {
     const until = freshUntil(tool.addedOn, now);
     const category = bySlug.get(tool.categorySlug);

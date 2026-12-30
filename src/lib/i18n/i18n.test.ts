@@ -135,34 +135,11 @@ function walkFiles(dir: string, out: string[] = []): string[] {
 }
 
 describe('i18n Phase 4 coverage and parity', () => {
-  it('registers all 100 localized tools and guides across all 6 locales', () => {
+  it('keeps the site English-only when localized routes are retired', () => {
+    expect(LOCALIZED_LOCALES).toEqual([]);
     expect(LOCALIZED_TOOLS).toHaveLength(100);
-    expect(LOCALIZED_LOCALES).toEqual(['es', 'de', 'fr', 'ja', 'pt', 'hi']);
-    for (const slug of LOCALIZED_TOOLS) {
-      const enTool = getToolBySlug(slug);
-      const enFaqs = faqsByToolSlug[slug] ?? [];
-      expect(enFaqs.length).toBeGreaterThan(0);
-
-      for (const locale of LOCALIZED_LOCALES) {
-        const key = `${locale}:${slug}`;
-        const pack = getLocalizedToolPack(slug, locale);
-        expect(pack, `Missing pack for ${key}`).not.toBeNull();
-        expect(localizedPacksByKey[key]).toBeDefined();
-        if (enTool.guide) {
-          expect(localizedGuideKeys).toContain(key);
-          expect(pack!.guide, `Missing guide metadata for ${key}`).toBeDefined();
-        }
-        expect(pack!.name.trim().length).toBeGreaterThan(2);
-        expect(pack!.description).not.toBe(enTool.description);
-        expect(pack!.description.length).toBeGreaterThan(40);
-        expect(pack!.faqs.length, `FAQ count mismatch for ${key}`).toBe(enFaqs.length);
-        expect(pack!.faqs.map(f => f.id)).toEqual(enFaqs.map(f => f.id));
-
-        const localizedTool = localizeTool(enTool, locale);
-        expect(localizedTool.name).toBe(pack!.name);
-        expect(localizeFaqs(slug, enFaqs, locale)).toHaveLength(enFaqs.length);
-      }
-    }
+    expect(localizedGuideKeys).toHaveLength(0);
+    expect(Object.keys(localizedPacksByKey)).toHaveLength(0);
   });
 
   it('keeps hreflang availability-gated so unlocalized tools emit no alternate links', () => {

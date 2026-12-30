@@ -6,6 +6,7 @@
 // first mode), keeping the directory scannable while every tool stays one click away.
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { toolGroups } from '@data/tool-groups';
 import { categoryPath, toolPath } from '@lib/paths';
 import type { LocaleCode } from '@data/locales';
@@ -30,22 +31,23 @@ interface DirectoryEntry {
 const groupById = new Map(toolGroups.map(g => [g.id, g]));
 
 function entriesFor(categorySlug: string, segment: string): DirectoryEntry[] {
-  const categoryTools = tools.filter(t => t.categorySlug === categorySlug);
+  const categoryTools = tools.filter(t => t.categorySlug === categorySlug && isIndexableToolSlug(t.slug));
   const entries: DirectoryEntry[] = [];
   const seenGroups = new Set<string>();
 
   for (const t of categoryTools) {
     const group = t.toolGroup ? groupById.get(t.toolGroup) : undefined;
-    if (group) {
+    const groupMembers = group ? group.members.filter(m => isIndexableToolSlug(m.slug)) : [];
+    if (group && groupMembers.length > 0) {
       if (seenGroups.has(group.id)) continue;
       seenGroups.add(group.id);
-      const first = group.members[0]!;
+      const first = groupMembers[0]!;
       const tLang = hasLocalizedTool(first.slug, lang) ? lang : 'en';
       entries.push({
         label: group.name,
         href: toolPath({ slug: first.slug, segment }, tLang),
         slug: first.slug,
-        groupSlugs: group.members.map(m => m.slug).join(','),
+        groupSlugs: groupMembers.map(m => m.slug).join(','),
       });
     } else {
       const tLang = hasLocalizedTool(t.slug, lang) ? lang : 'en';
@@ -60,15 +62,17 @@ function entriesFor(categorySlug: string, segment: string): DirectoryEntry[] {
   return entries;
 }
 
-const columns = categories.map(rawCat => {
+const columns = categories.flatMap(rawCat => {
+  const count = tools.filter(t => t.categorySlug === rawCat.slug && isIndexableToolSlug(t.slug)).length;
+  if (count === 0) return [];
   const c = localizeCategory(rawCat, lang);
-  return {
+  return [{
     slug: c.slug,
     name: c.name,
     href: categoryPath(c, lang),
-    count: tools.filter(t => t.categorySlug === c.slug).length,
+    count,
     entries: entriesFor(c.slug, c.segment),
-  };
+  }];
 });
 ---
 

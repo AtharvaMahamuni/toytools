@@ -86,10 +86,12 @@ for (const rawTool of categoryTools) {
       name: group.name,
       tagline: groupTaglines[lang],
       newUntil: untilFor(members),
-      chips: group.members.map(m => {
-        const lm = hasLocalizedTool(m.slug, lang) ? localizeTool(toolsBySlug.get(m.slug) ?? primary, lang) : null;
-        return { label: lm ? lm.name : m.label, href: toolHref(m.slug) };
-      }),
+      chips: group.members
+        .filter(m => toolsBySlug.has(m.slug))
+        .map(m => {
+          const lm = hasLocalizedTool(m.slug, lang) ? localizeTool(toolsBySlug.get(m.slug) ?? primary, lang) : null;
+          return { label: lm ? lm.name : m.label, href: toolHref(m.slug) };
+        }),
     });
   } else {
     section.rows.push({

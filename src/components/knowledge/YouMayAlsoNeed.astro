@@ -3,6 +3,7 @@
 // built from a tool's CURATED knowledge relationships. Each item shows the relationship `reason`
 // as a one-line subtitle when present. Renders nothing for tools without authored knowledge.
 import { getRecommendations } from '@lib/knowledge/recommendations';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { withBase } from '@lib/paths';
 
 interface Props {
@@ -11,7 +12,12 @@ interface Props {
 }
 
 const { toolSlug, max = 4 } = Astro.props;
-const blocks = getRecommendations(toolSlug, max);
+const blocks = getRecommendations(toolSlug, max * 4)
+  .map(block => ({
+    ...block,
+    items: block.items.filter(item => isIndexableToolSlug(item.node.slug)).slice(0, max),
+  }))
+  .filter(block => block.items.length > 0);
 ---
 
 {blocks.length > 0 && (

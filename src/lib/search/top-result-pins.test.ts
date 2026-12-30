@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { buildClientIndex } from './index';
 import { normalizeQuery, rankEntries } from './rank';
 
@@ -57,7 +58,7 @@ const PINS: [query: string, slug: string][] = [
 
 describe('top result pins', () => {
   const entries = buildClientIndex().t;
-  for (const [query, slug] of PINS) {
+  for (const [query, slug] of PINS.filter(([, s]) => isIndexableToolSlug(s))) {
     it(`"${query}" ranks ${slug} first`, () => {
       expect(rankEntries(entries, normalizeQuery(query), 1)[0]?.s).toBe(slug);
     });

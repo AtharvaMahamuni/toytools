@@ -19,6 +19,7 @@ import GroupSwitcher from '@components/tool/GroupSwitcher.astro';
 import { faqsByToolSlug } from '@data/faq-registry';
 import { guidePath } from '@lib/paths';
 import { getToolBySlug } from '@data/registry';
+import { isIndexableGuideSlug } from '@data/indexing-allowlist';
 import { resolveGuideHost } from '@lib/shared-guide';
 import type { Tool, Category } from '@data/types';
 import type { LocaleCode } from '@data/locales';
@@ -41,7 +42,9 @@ const faqItems = localizeFaqs(tool.slug, faqsByToolSlug[tool.slug] ?? [], lang);
 const guideHost = resolveGuideHost(tool, getToolBySlug);
 const guideLang = guideHost && hasLocalizedGuide(guideHost.slug, lang) ? lang : 'en';
 const localizedGuideHost = guideHost ? localizeTool(guideHost, guideLang) : null;
-const guideHref = localizedGuideHost?.guide ? guidePath(localizedGuideHost.guide, guideLang) : null;
+const guideHref = localizedGuideHost?.guide && isIndexableGuideSlug(localizedGuideHost.guide.slug)
+  ? guidePath(localizedGuideHost.guide, guideLang)
+  : null;
 const guideTitle = localizedGuideHost?.guide?.title ?? null;
 
 const faqSchema = faqItems.length > 0 ? {

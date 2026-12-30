@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { buildCatalogWire, buildClientIndex, hydrateCatalogWire, nameFromSlug } from './index';
 
 describe('catalog wire display names', () => {
-  it('rebuilds every registry tool name byte-identically from the wire', () => {
+  it('rebuilds every allowlisted tool name byte-identically from the wire', () => {
+    const liveTools = tools.filter((t) => isIndexableToolSlug(t.slug));
     const wire = buildCatalogWire();
     const hydrated = hydrateCatalogWire(wire);
     const bySlug = new Map(hydrated.t.map((e) => [e.s, e.n]));
 
-    expect(hydrated.t.length).toBe(tools.length);
-    for (const tool of tools) {
+    expect(hydrated.t.length).toBe(liveTools.length);
+    for (const tool of liveTools) {
       expect(bySlug.get(tool.slug), tool.slug).toBe(tool.name);
     }
   });

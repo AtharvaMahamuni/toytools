@@ -4,7 +4,14 @@ import FeedbackForm from '@components/feedback/FeedbackForm.astro';
 import FaqAccordion from '@components/tool/FaqAccordion.astro';
 import { generatePageTitle } from '@lib/titles';
 import { categories } from '@data/categories';
+import { tools } from '@data/registry';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
 import { withBase, categoryPath, pagePath } from '@lib/paths';
+
+const liveCategories = categories.filter(c =>
+  tools.some(t => t.categorySlug === c.slug && isIndexableToolSlug(t.slug)) ||
+  tools.some(t => t.categorySlug === c.slug && t.guide && isIndexableGuideSlug(t.guide.slug)),
+);
 import { BRAND_NAME } from '@config/site';
 import { FEEDBACK_FAQ } from '@lib/feedback/faq';
 import { ACTIVE_LOCALES } from '@data/locales';
@@ -192,7 +199,7 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/feedback/
       not think to search for.
     </p>
     <ul class="feedback-categories">
-      {categories.map(category => (
+      {liveCategories.map(category => (
         <li>
           <a href={categoryPath(category)}>{category.name}</a>
         </li>

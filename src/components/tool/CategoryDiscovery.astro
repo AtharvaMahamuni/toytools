@@ -4,6 +4,7 @@
 // registry, so every category gets the right name, count, accent, and sibling links.
 import { tools } from '@data/registry';
 import { categories } from '@data/categories';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { getRelatedTools } from '@lib/tools/related';
 import { categoryPath, toolPath } from '@lib/paths';
 
@@ -13,12 +14,13 @@ interface Props {
 
 const { toolSlug } = Astro.props;
 
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
 const tool = tools.find(t => t.slug === toolSlug);
 const category = tool ? categories.find(c => c.slug === tool.categorySlug) : undefined;
-const count = category ? tools.filter(t => t.categorySlug === category.slug).length : 0;
+const count = category ? liveTools.filter(t => t.categorySlug === category.slug).length : 0;
 
 // Nearest siblings (already excludes the current tool); cap at 3 for an inline row.
-const siblings = tool ? getRelatedTools(tool, tools, 3) : [];
+const siblings = tool ? getRelatedTools(tool, liveTools, 3) : [];
 
 const categoryHref = category ? categoryPath(category) : null;
 const segmentOf = (slug: string) => categories.find(c => c.slug === slug)?.segment ?? '';

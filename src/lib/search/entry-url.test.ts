@@ -6,12 +6,14 @@ import { describe, it, expect } from 'vitest';
 import { buildClientIndex, entryUrl } from './index';
 import { toolPath } from '@lib/paths';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { categories } from '@data/categories';
 
 describe('entryUrl agrees with the URL builder', () => {
   it('for every entry in the client index', () => {
     const index = buildClientIndex();
-    expect(index.t.length).toBe(tools.length);
+    const liveTools = tools.filter((t) => isIndexableToolSlug(t.slug));
+    expect(index.t.length).toBe(liveTools.length);
     for (const entry of index.t) {
       const tool = tools.find((t) => t.slug === entry.s)!;
       const segment = categories.find((c) => c.slug === tool.categorySlug)!.segment;

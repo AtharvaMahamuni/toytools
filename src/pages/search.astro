@@ -6,7 +6,10 @@ import CategoryChips from '@components/CategoryChips.astro';
 import NewBadgeExpiry from '@components/NewBadgeExpiry.astro';
 import { categories } from '@data/categories';
 import { tools } from '@data/registry';
+import { isIndexableToolSlug } from '@data/indexing-allowlist';
 import { withBase } from '../lib/paths';
+
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
 
 function getCategoryName(slug: string): string {
   return categories.find(c => c.slug === slug)?.name ?? slug;
@@ -63,7 +66,7 @@ function searchVocabulary(tool: (typeof tools)[number], categoryName: string): s
   <section class="search-results" aria-live="polite">
     <p class="result-count" id="result-count"></p>
     <div class="tool-grid" id="search-results">
-      {tools.map(tool => (
+      {liveTools.map(tool => (
         <article
           data-search-item
           data-slug={tool.slug}

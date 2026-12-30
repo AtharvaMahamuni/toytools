@@ -158,7 +158,7 @@ describe('llm.txt and llms.html come from llms.txt', () => {
   it('llm.txt is shorter than llms.txt and opens with its heading and summary', () => {
     const llm = renderLlmTxt(SITE);
     const llms = llmsTxtForSite(SITE);
-    expect(llm.length).toBeLessThan(llms.length / 3);
+    expect(llm.length).toBeLessThan(llms.length);
     expect(llm.startsWith(`# ${BRAND_NAME}\n\n> ${renderSummary()}\n`)).toBe(true);
     expect(llms.startsWith(`# ${BRAND_NAME}\n\n> ${renderSummary()}\n`)).toBe(true);
     expect(llm).toContain(`${SITE}llms.txt`);
