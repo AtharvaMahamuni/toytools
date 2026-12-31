@@ -1,7 +1,5 @@
 ---
 import { pagePath, withBase } from '@lib/paths';
-import { PRIVACY_LINE } from '@lib/privacy';
-import { AUTHOR } from '@lib/schema/identity';
 import { getUiStrings } from '@data/i18n/index';
 import type { LocaleCode } from '@data/locales';
 import LanguageSwitcher from './LanguageSwitcher.astro';
@@ -22,9 +20,8 @@ interface Props {
   alternates?: AlternateRoute[];
 }
 
-const { feedbackTool, credit = true, privacy, lang = 'en', alternates = [] } = Astro.props;
+const { feedbackTool, lang = 'en', alternates = [] } = Astro.props;
 const t = getUiStrings(lang);
-const resolvedPrivacy = privacy ?? (lang === 'en' ? PRIVACY_LINE : t.footer.privacyByVariant.private);
 const feedbackHref = pagePath(feedbackTool ? `/feedback/?tool=${feedbackTool}` : '/feedback/', lang);
 const year = new Date().getFullYear();
 ---
@@ -33,36 +30,14 @@ const year = new Date().getFullYear();
   <div class="footer-inner">
     <div class="footer-brand">
       &copy; {year} ToyTools
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <span
-        class="footer-hint"
-        data-tooltip={t.footer.lightweightTip}
-        data-toast={t.footer.lightweightTip}
-      >{t.footer.lightweight}</span>
-      <span class="footer-sep" aria-hidden="true">·</span>
-      <span
-        class="footer-hint"
-        data-tooltip={resolvedPrivacy}
-        data-toast={resolvedPrivacy}
-      >{t.footer.privateLabel}</span>
-      {credit && (
-        <span class="footer-author" hidden>
-          {t.footer.madeBy} {AUTHOR.name} · <a href={AUTHOR.x} rel="me">X</a> · <a href={AUTHOR.linkedin} rel="me">LinkedIn</a>
-        </span>
-      )}
     </div>
     <nav class="footer-links" aria-label={t.footer.siteInfoAria}>
       <LanguageSwitcher lang={lang} alternates={alternates} variant="footer" />
-      <a class="footer-link" href={feedbackHref} data-feedback-link={feedbackTool ? '' : undefined}>{t.footer.contactAndFeedback}</a>
-      <a class="footer-link" href={pagePath('/platform/', lang)}>{t.footer.platform}</a>
       <a class="footer-link" href={pagePath('/about/', lang)}>{t.footer.about}</a>
       <a class="footer-link" href={pagePath('/privacy/', lang)}>{t.footer.privacy}</a>
       <a class="footer-link" href={pagePath('/terms/', lang)}>{t.footer.terms}</a>
-      <a class="footer-link" href={withBase('/changelog/')}>{t.footer.changelog}</a>
+      <a class="footer-link" href={feedbackHref} data-feedback-link={feedbackTool ? '' : undefined}>{t.footer.contactAndFeedback}</a>
       <a class="footer-link" href={withBase('/settings/')}>{t.footer.settings}</a>
-      {/* Opens the same sheet as "?", because a shortcut whose only trigger is a shortcut
-          helps nobody. Hidden on phones, where there is no keyboard to shortcut with. */}
-      <button type="button" class="footer-link footer-shortcuts" data-shortcuts-open>{t.footer.shortcuts}</button>
     </nav>
   </div>
 </footer>
@@ -152,41 +127,6 @@ const year = new Date().getFullYear();
     }
   }
 
-  /* ── Hint words with tooltip ─────────────────────────────── */
-
-  .footer-hint {
-    position: relative;
-    cursor: default;
-  }
-
-  /* Desktop: CSS tooltip via ::after */
-  @media (hover: hover) and (pointer: fine) {
-    .footer-hint::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      bottom: calc(100% + var(--space-2));
-      left: 50%;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      background: var(--color-text);
-      color: var(--color-bg);
-      font-size: var(--text-xs);
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-sm);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 150ms ease;
-      z-index: 10;
-      max-width: 260px;
-      white-space: normal;
-      text-align: center;
-    }
-
-    .footer-hint:hover::after {
-      opacity: 1;
-    }
-  }
-
   @media (max-width: 639px) {
     .footer-inner {
       font-size: var(--text-xs);
@@ -197,17 +137,3 @@ const year = new Date().getFullYear();
     }
   }
 </style>
-
-<script is:inline>
-  (function () {
-    /* Mobile tap toast — only for touch-primary devices */
-    if (!window.matchMedia('(hover: none)').matches) return;
-    document.querySelectorAll('.footer-hint[data-toast]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        if (window.ToyTools && ToyTools.toast) {
-          ToyTools.toast(el.getAttribute('data-toast'));
-        }
-      });
-    });
-  })();
-</script>

@@ -11,7 +11,6 @@
 // this row there buried the install button below the FAQ and separated "runs entirely in your
 // browser" from the tool it describes. It belongs immediately under the tool it is about.
 import TrustNotice from '@components/tool/TrustNotice.astro';
-import XAccountLink from '@components/XAccountLink.astro';
 import { pagePath } from '@lib/paths';
 import type { Tool } from '@data/types';
 import type { LocaleCode } from '@data/locales';
@@ -49,10 +48,9 @@ const t = getUiStrings(lang);
       that ToyTools has many tools, not that one platform is underneath them. /platform/ is the
       other half of the sentence this line starts. */}
   <div class="tool-signoff">
-    <a class="tool-attribution" href={pagePath('/platform/', lang)} title={t.tool.poweredByTitle}>
+    <a class="tool-attribution" href={pagePath('/about/', lang)} title={t.tool.poweredByTitle}>
       {t.tool.poweredBy}
     </a>
-    <XAccountLink />
   </div>
 </div>
 

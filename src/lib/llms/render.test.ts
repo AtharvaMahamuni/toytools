@@ -77,9 +77,8 @@ describe('renderLlmsTxt', () => {
     expect(summary!.toLowerCase()).not.toContain('prep');
   });
 
-  it('still lists categories and the platform page', () => {
+  it('still lists categories and the feedback page', () => {
     expect(txt).toContain('/category/text-utilities/');
-    expect(txt).toContain('/platform/');
     expect(txt).toContain('/feedback/');
   });
 

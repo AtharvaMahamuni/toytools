@@ -188,12 +188,8 @@ export function renderLlmsTxt(
     .filter((line): line is string => line !== null)
     .join('\n');
 
-  // The one non-category link worth a crawler's attention: it is where the claim in DETAIL above
-  // is actually made, with the engine manifest to back it.
+  // The optional non-category links worth a crawler's attention.
   const extras = [
-    platformEntry
-      ? `- [Platform](${absoluteUrl(platformEntry.url, site)}): The engines, shared runtime and guarantees every tool is built on.`
-      : null,
     feedbackEntry
       ? `- [Contact and feedback](${absoluteUrl(feedbackEntry.url, site)}): ${CONTACT_LINE}`
       : null,

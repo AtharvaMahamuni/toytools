@@ -9,8 +9,7 @@ import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowl
 import { withBase, categoryPath, pagePath } from '@lib/paths';
 
 const liveCategories = categories.filter(c =>
-  tools.some(t => t.categorySlug === c.slug && isIndexableToolSlug(t.slug)) ||
-  tools.some(t => t.categorySlug === c.slug && t.guide && isIndexableGuideSlug(t.guide.slug)),
+  ['physics', 'chemistry', 'fidgets'].includes(c.slug),
 );
 import { BRAND_NAME } from '@config/site';
 import { FEEDBACK_FAQ } from '@lib/feedback/faq';
@@ -99,12 +98,10 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/feedback/
       task you are stuck with.
     </p>
     <p>
-      "Build a CSV splitter" is a guess at a solution. "Every Monday I export a 4,000-row
-      report and have to break it into one file per region, and I do it by hand in a
-      spreadsheet because the sites I found all want an upload" is a problem. The second one
-      says how often it happens, what the data looks like, what you already tried, and why
-      that failed. It is enough to build something genuinely useful, and it often turns out
-      the right tool is not the one you would have asked for.
+      "Build a CSV splitter" is a guess at a solution. "I keep checking WCAG contrast ratios on
+      custom button pairs and want to tweak the colors side by side without uploading a design
+      file" is a problem. The second one says how often it happens, what the data looks like, what
+      you already tried, and why that failed. It is enough to build something genuinely useful.
     </p>
     <p>
       So the form asks four questions instead of showing one empty box. It takes about two

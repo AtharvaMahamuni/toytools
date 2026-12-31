@@ -1,6 +1,5 @@
 ---
 import { pagePath, withBase } from '../lib/paths';
-import { APP_VERSION } from '../lib/version';
 import ThemeToggle from './ThemeToggle.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import type { LocaleCode } from '@data/locales';
@@ -30,8 +29,6 @@ const t = getUiStrings(lang);
         <img class="nav-mark" src={withBase('/favicon.svg')} width="20" height="20" alt="" />
         <span>ToyTools</span>
       </a>
-      {/* The badge advertised a version with nothing to click through to; it links to the changelog now. */}
-      <a href={withBase('/changelog/')} class="nav-version" aria-label={`ToyTools ${APP_VERSION}, ${t.nav.changelogAria}`}>{APP_VERSION}<span class="nav-version-tooltip tt-tooltip" role="tooltip"><strong>Welcome, beta testers</strong>Experimentation is over.<br/>We are good to go. See what has changed.</span></a>
     </span>
     {/*
       A real link to the working search page, upgraded by JS into the command palette. Without it

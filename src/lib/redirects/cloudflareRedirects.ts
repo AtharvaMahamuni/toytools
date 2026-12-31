@@ -89,10 +89,15 @@ function retiredOldRoute(kind: 'tool' | 'category' | 'guide', oldPath: string): 
 }
 
 const RETIRED_LOCALES = ['es', 'de', 'fr', 'ja', 'pt', 'hi'] as const;
+const RETIRED_META_PAGES = ['/platform', '/architecture', '/changelog'] as const;
 
 export function buildCloudflareRedirectRules(): RedirectRule[] {
   const rules: RedirectRule[] = [];
   const seen = new Set<string>();
+
+  for (const page of RETIRED_META_PAGES) {
+    pushWithSlashVariants(rules, seen, page, '/about/');
+  }
 
   for (const loc of RETIRED_LOCALES) {
     for (const from of [`/${loc}`, `/${loc}/`, `/${loc}/*`]) {

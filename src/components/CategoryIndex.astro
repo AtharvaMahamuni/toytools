@@ -1,12 +1,8 @@
 ---
-// Category Index — store-style home shelves.
-//
-// One horizontal AppTile shelf per category (title, count, See all → /category/{slug}/).
-// Tiles prefer category.highlights; fallback is the first N tools in the category so a new
-// category still renders before anyone authors examples. Cap stays at 3 to match
-// validate-registry and keep the homepage HTML budget honest — do not dump the catalog here.
-// The closed ToolDirectory below remains the SEO / power-user full list.
-import type { Category, ToolConfig } from '@data/types';
+// Category Index — focused 4-shelf layout matching the curated 40-tool catalog.
+// Physics (13), Chemistry (7), Fidgets (8) link to their category hubs; the 12 standout
+// utilities sit together in one clean grid so there are zero awkward single-tool shelves.
+import type { ToolConfig } from '@data/types';
 import { categories } from '@data/categories';
 import { tools } from '@data/registry';
 import { isIndexableToolSlug } from '@data/indexing-allowlist';
@@ -14,8 +10,7 @@ import { categoryPath } from '@lib/paths';
 import { freshUntil } from '@lib/tools/freshness';
 import AppTile from '@components/AppTile.astro';
 import type { LocaleCode } from '@data/locales';
-import { getUiStrings, localizeCategory } from '@data/i18n/index';
-import { hasLocalizedTool, localizeTool } from '@lib/i18n/registry';
+import { getUiStrings } from '@data/i18n/index';
 
 interface Props {
   lang?: LocaleCode;
@@ -24,81 +19,117 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const ui = getUiStrings(lang);
 
-/** Hard cap per shelf — matches category.highlights validation and home HTML budget. */
-const TILES_PER_SHELF = 3;
-
 interface ShelfTile {
   slug: string;
   name: string;
   tagline: string;
+  segment: string;
   newUntil?: string;
 }
 
-function labelFor(category: Category): string {
-  if (category.tagline) return category.tagline;
-  const [first] = category.description.split('. ');
-  return first?.endsWith('.') ? first : `${first}.`;
+interface Shelf {
+  id: string;
+  name: string;
+  tagline: string;
+  count: number;
+  href?: string;
+  tiles: ShelfTile[];
+  grid?: boolean;
 }
 
-function tilesFor(category: Category): ShelfTile[] {
-  const categoryTools = tools.filter(t => t.categorySlug === category.slug && isIndexableToolSlug(t.slug));
-  const bySlug = new Map(categoryTools.map(t => [t.slug, t]));
-  const chosen = (category.highlights ?? [])
-    .map(slug => bySlug.get(slug))
-    .filter((t): t is ToolConfig => Boolean(t));
-  const picked = chosen.length > 0 ? chosen : categoryTools.slice(0, TILES_PER_SHELF);
-  return picked.slice(0, TILES_PER_SHELF).map(raw => {
-    const t = hasLocalizedTool(raw.slug, lang) ? localizeTool(raw, lang) : raw;
-    return {
-      slug: t.slug,
-      name: t.name,
-      tagline: t.tagline || t.description,
-      newUntil: freshUntil(t.addedOn),
-    };
+const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
+const categoryBySlug = new Map(categories.map(c => [c.slug, c]));
+
+const toTile = (t: ToolConfig): ShelfTile => ({
+  slug: t.slug,
+  name: t.name,
+  tagline: t.tagline || t.description,
+  segment: categoryBySlug.get(t.categorySlug)?.segment ?? t.categorySlug,
+  newUntil: freshUntil(t.addedOn),
+});
+
+const PRIMARY_HUBS = [
+  {
+    slug: 'physics',
+    title: 'Physics Simulators',
+    tagline: 'Interactive motion, waves, circuits, thermodynamics, and nuclear labs.',
+  },
+  {
+    slug: 'chemistry',
+    title: 'Chemistry Simulators',
+    tagline: '3D conformers, crystal field splitting, bonding, geometry, and kinetics.',
+  },
+  {
+    slug: 'fidgets',
+    title: 'Interactive Fidgets',
+    tagline: 'Tactile browser toys with optional sound and haptics. Nothing installs.',
+  },
+] as const;
+
+const primarySlugs = new Set<string>(PRIMARY_HUBS.map(h => h.slug));
+
+const shelves: Shelf[] = PRIMARY_HUBS.map(hub => {
+  const category = categoryBySlug.get(hub.slug)!;
+  const hubTools = liveTools.filter(t => t.categorySlug === hub.slug);
+  return {
+    id: hub.slug,
+    name: hub.title,
+    tagline: hub.tagline,
+    count: hubTools.length,
+    href: categoryPath(category, lang),
+    tiles: hubTools.slice(0, 6).map(toTile),
+  };
+});
+
+const utilities = liveTools
+  .filter(t => !primarySlugs.has(t.categorySlug))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+if (utilities.length > 0) {
+  shelves.push({
+    id: 'utilities',
+    name: 'Utilities and Standouts',
+    tagline: 'Focused calculators, developer helpers, color tools, and trackers.',
+    count: utilities.length,
+    tiles: utilities.map(toTile),
+    grid: true,
   });
 }
-
-const shelves = categories.flatMap(rawCat => {
-  const count = tools.filter(t => t.categorySlug === rawCat.slug && isIndexableToolSlug(t.slug)).length;
-  if (count === 0) return [];
-  const category = localizeCategory(rawCat, lang);
-  return [{
-    slug: category.slug,
-    name: category.name,
-    href: categoryPath(category, lang),
-    tagline: labelFor(category),
-    count,
-    accent: category.accent,
-    segment: category.segment,
-    tiles: tilesFor(rawCat),
-  }];
-});
 ---
 
 <div class="category-shelves" aria-label={ui.home.browseCategories}>
   {shelves.map(shelf => (
     <section
       class="shelf"
-      aria-labelledby={`shelf-${shelf.slug}`}
+      aria-labelledby={`shelf-${shelf.id}`}
     >
       <div class="shelf-head">
-        <h2 class="shelf-title" id={`shelf-${shelf.slug}`}>
-          <a class="shelf-name" href={shelf.href}>
-            <span class="shelf-name-text">{shelf.name}</span>
-            <span class="shelf-count">{shelf.count}</span>
-          </a>
+        <h2 class="shelf-title" id={`shelf-${shelf.id}`}>
+          {shelf.href ? (
+            <a class="shelf-name" href={shelf.href}>
+              <span class="shelf-name-text">{shelf.name}</span>
+              <span class="shelf-count">{shelf.count}</span>
+            </a>
+          ) : (
+            <span class="shelf-name shelf-name--static">
+              <span class="shelf-name-text">{shelf.name}</span>
+              <span class="shelf-count">{shelf.count}</span>
+            </span>
+          )}
         </h2>
-        <a class="shelf-see-all" href={shelf.href}>{ui.home.viewAll}</a>
+        {shelf.href && (
+          <a class="shelf-see-all" href={shelf.href}>{ui.home.viewAll}</a>
+        )}
       </div>
       <p class="shelf-tagline">{shelf.tagline}</p>
-      <ul class="shelf-track">
+      <ul class:list={['shelf-track', { 'shelf-track--grid': shelf.grid }]}>
         {shelf.tiles.map(tile => (
           <li class="shelf-item">
             <AppTile
               slug={tile.slug}
               name={tile.name}
               tagline={tile.tagline}
-              segment={shelf.segment}
+              segment={tile.segment}
               newUntil={tile.newUntil}
               lang={lang}
             />
@@ -148,8 +179,8 @@ const shelves = categories.flatMap(rawCat => {
     transition: var(--transition-color);
   }
 
-  .shelf-name:hover,
-  .shelf-name:active {
+  a.shelf-name:hover,
+  a.shelf-name:active {
     color: var(--color-text);
     text-decoration: underline;
   }
@@ -193,45 +224,28 @@ const shelves = categories.flatMap(rawCat => {
     line-height: var(--leading-normal);
   }
 
-  /* Horizontal store shelf. Scroll lives on the track so body overflow-x:hidden stays intact. */
   .shelf-track {
     list-style: none;
     margin: 0;
     padding: 0 0 var(--space-2);
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    /* Fade the trailing edge so a sliced tile reads as "more" rather than broken. */
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
 
   .shelf-item {
-    flex: 0 0 auto;
-    width: 168px;
     min-width: 0;
   }
 
-  @media (max-width: 480px) {
-    .shelf-item {
-      width: 148px;
+  @media (min-width: 768px) {
+    .shelf-track {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  /* Desktop fills the row. Three equal tiles, no sliced edge, no empty track. */
   @media (min-width: 1024px) {
-    .shelf-track {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      overflow: visible;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-
-    .shelf-item {
-      width: auto;
+    .shelf-track--grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 </style>

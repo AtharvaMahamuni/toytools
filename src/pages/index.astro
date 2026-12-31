@@ -4,34 +4,23 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import { generatePageTitle } from '../lib/titles';
 import HeroSearch from '@components/HeroSearch.astro';
 import CategoryIndex from '@components/CategoryIndex.astro';
-import FeaturedRow from '@components/FeaturedRow.astro';
 import NewBadgeExpiry from '@components/NewBadgeExpiry.astro';
-import ToolDirectory from '@components/ToolDirectory.astro';
-import CategoryChips from '@components/CategoryChips.astro';
-import { tools } from '@data/registry';
-import { isIndexableToolSlug } from '@data/indexing-allowlist';
-import { engineRegistry, knownPatterns } from '@data/engines';
-import { withBase, pagePath } from '@lib/paths';
+import { tools, toolsWithGuide } from '@data/registry';
+import { isIndexableGuideSlug, isIndexableToolSlug } from '@data/indexing-allowlist';
+import { guidePath, pagePath } from '@lib/paths';
 import { ORG_ID } from '@lib/schema/identity';
-import XAccountLink from '@components/XAccountLink.astro';
 import { ACTIVE_LOCALES } from '@data/locales';
 import { pageHreflangLinks, switcherAlternatesForPath } from '@lib/i18n/registry';
 
-// Named once and used for both the meta description and the WebSite schema, which
-// carried two copies of the same sentence and could drift apart. It names the three
-// things a visitor gets before it makes any claim about privacy: trust lands after
-// someone knows what the thing is, not before.
-// Quality Guardian holds every meta description at 160 characters, which is the real
-// constraint on this sentence: the platform frame and the retrieval terms both have to fit.
 const SITE_DESCRIPTION =
   'ToyTools is a curated collection of interactive physics and chemistry simulators, ' +
   'fidgets, and focused browser utilities. Every one runs on your device.';
 
-// The platform strip below is registry-derived for the same reason /platform/ is: a claim about
-// how the site is built should stop being made the moment the build stops supporting it.
 const liveTools = tools.filter(t => isIndexableToolSlug(t.slug));
-const engineCount = engineRegistry.length;
-const patternCount = knownPatterns.size;
+const liveGuides = toolsWithGuide
+  .filter(t => isIndexableGuideSlug(t.guide!.slug))
+  .map(t => ({ title: t.guide!.title, href: guidePath(t.guide!) }))
+  .sort((a, b) => a.title.localeCompare(b.title));
 const siteHref = siteUrl(Astro.site).href;
 const hreflangLinks = pageHreflangLinks('/', Astro.site);
 const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), ACTIVE_LOCALES);
@@ -62,171 +51,35 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), 
   })} />
 
   <section class="hero">
-    {/* The h1 was the word "ToyTools", which spent the page's strongest heading on a
-        brand nobody searches for yet. The brand still owns the nav, the title, the
-        WebSite schema and the footer; the h1 now says what you can do here. */}
-    <h1>Convert, calculate, encode.<br class="h1-break" /> In your browser.</h1>
-    {/* The line that says what this is meant to feel like, rather than what it contains, and
-        then the sentence that pays it off. A bare "little toolbox" makes a claim and stops,
-        which leaves the reader to supply the meaning; the second sentence supplies it. The
-        wrench lives in the README instead: the gold dot is this site's mark, and an emoji
-        beside it in the hero competes with the thing it is supposed to reinforce. */}
+    <h1>Convert, calculate, simulate.<br class="h1-break" /> In your browser.</h1>
     <p class="hero-tagline">
-      The internet's little toolbox. Open it, take out the one thing that does the job, and
-      close the tab.
+      Focused interactive simulators, fidgets, and utilities. Open one, do the job, and close the tab.
     </p>
     <HeroSearch />
-    {/* "Everything runs in your browser" was here and in the h1 above it, which spent the
-        strongest line on the page saying one thing twice. The slot now carries the offline
-        claim, bounded: the service worker precaches only / and /offline/ and caches pages as
-        you visit them, so an unqualified "works offline" would promise a catalog a first-time
-        visitor with no network does not have. */}
     <p class="hero-sub">
       <span>{liveTools.length} tools</span>
       <span aria-hidden="true">·</span>
-      <span>Nothing uploaded</span>
+      <span>Runs on your device</span>
       <span aria-hidden="true">·</span>
       <span>Works offline once opened</span>
     </p>
   </section>
 
-  {/* The line that names the thing behind the catalog. A visitor who reads only this should
-      come away with "one system, many doors" rather than "a big list", which is the sense the
-      tool pages already give with their "Powered by ToyTools" signature. */}
-  <p class="hero-intro">
-    One platform, {liveTools.length} doors into it. Every tool runs on the same engines, the same
-    browser runtime and the same rules: it opens instantly, computes on your device, and behaves
-    the way the last one did. What you enter is not uploaded and there is no account to make.
-  </p>
-
-  <p class="recent-row" id="favorite-row" hidden>
-    <span class="recent-label">Favourites:</span>
-    <span id="favorite-chips"></span>
-  </p>
-
-  <p class="recent-row" id="recent-row" hidden>
-    <span class="recent-label">Recent:</span>
-    <span id="recent-chips"></span>
-  </p>
-
-  <FeaturedRow />
-
   <section class="section">
     <CategoryIndex />
   </section>
 
-  {/* The full directory still ships in the HTML, closed. It is the power-user path and it
-      keeps every tool one internal link from the homepage; what it is not, any more, is the
-      first thing a visitor has to read. */}
-  <details class="all-tools">
-    <summary class="all-tools-summary">
-      Browse all {liveTools.length} tools
-    </summary>
-    <div class="all-tools-body">
-      <CategoryChips allHref={withBase('/')} target="dir" />
-      <ToolDirectory />
-    </div>
-  </details>
-
-  {/* Tucked below the store shelves + directory so the first screen reads as a catalog.
-      Links to /platform/ and /architecture/ stay; the long fact grid is behind a closed summary. */}
-  <details class="platform-strip">
-    <summary class="platform-summary">
-      <span class="strip-eyebrow-inline">Powered by ToyTools</span>
-      <span class="platform-summary-text">One platform, {liveTools.length} faces — how it is built</span>
-    </summary>
-    <div class="platform-body" aria-labelledby="platform-heading">
-      <p class="strip-eyebrow">Powered by ToyTools <XAccountLink /></p>
-      <h2 id="platform-heading">These are not {liveTools.length} separate tools</h2>
-      <p class="strip-lede">
-        They are one platform with {liveTools.length} faces. The computation lives in {engineCount}
-        shared engines, the interface and the privacy contract belong to the platform, and a tool
-        is mostly a declaration of which engine it runs on.
-      </p>
-      <ul class="strip-facts">
-        <li>
-          <strong>{engineCount} engines, {patternCount} patterns</strong>
-          <span>The maths lives in a tested engine, not in a page, so a fix lands for every tool on it at once.</span>
-        </li>
-        <li>
-          <strong>One runtime, loaded once</strong>
-          <span>Copy, saved state, search, shortcuts and dark mode are the platform's. Each page then loads only its own engine.</span>
-        </li>
-        <li>
-          <strong>No server to send anything to</strong>
-          <span>There is no application server and no database behind any of it. The engines run in your browser.</span>
-        </li>
-        <li>
-          <strong>Budgets enforced by the build</strong>
-          <span>Every page has a byte budget. A change that makes one heavier than its budget fails the build.</span>
-        </li>
+  {liveGuides.length > 0 && (
+    <section class="guides-section" aria-labelledby="home-guides-heading">
+      <h2 id="home-guides-heading">Guides</h2>
+      <ul class="guides-list">
+        {liveGuides.map(g => (
+          <li><a href={g.href}>{g.title}</a></li>
+        ))}
       </ul>
-      <p class="strip-links">
-        <a href={withBase('/platform/')}>How the platform is built</a>
-        <span aria-hidden="true">·</span>
-        <a href={withBase('/architecture/')}>See the map</a>
-      </p>
-    </div>
-  </details>
+    </section>
+  )}
 
-  <script is:inline>
-    (function () {
-      function findLink(slug) {
-        var direct = document.querySelector('.dir-link[data-slug="' + slug + '"]');
-        if (direct) return direct;
-        // Group entries cover their members via data-group-slugs="a,b,c".
-        var groups = document.querySelectorAll('.dir-link[data-group-slugs]');
-        for (var i = 0; i < groups.length; i++) {
-          var slugs = (groups[i].getAttribute('data-group-slugs') || '').split(',');
-          if (slugs.indexOf(slug) !== -1) return groups[i];
-        }
-        return null;
-      }
-
-      // Both rows are the same chip strip over a list of slugs, so they share one renderer.
-      // The directory below is already rendered server-side, so a chip is a clone of the real
-      // link: no URLs to rebuild and no second source of truth for a tool's name.
-      function renderRow(slugs, chipsId, rowId, limit) {
-        var chips = document.getElementById(chipsId);
-        var row = document.getElementById(rowId);
-        if (!chips || !row || !slugs.length) return;
-
-        var added = 0;
-        var seen = {};
-        slugs.forEach(function (slug) {
-          if (added >= limit || !slug) return;
-          var link = findLink(slug);
-          if (!link || seen[link.getAttribute('href')]) return;
-          seen[link.getAttribute('href')] = true;
-          if (added > 0) {
-            var sep = document.createElement('span');
-            sep.className = 'recent-sep';
-            sep.setAttribute('aria-hidden', 'true');
-            sep.textContent = '·';
-            chips.appendChild(sep);
-          }
-          var a = link.cloneNode(true);
-          a.className = 'recent-chip';
-          chips.appendChild(a);
-          added++;
-        });
-        if (added > 0) row.hidden = false;
-      }
-
-      var TT = window.ToyTools;
-      var favorites = (TT && TT.favorites) ? TT.favorites.list() : [];
-      var recent = (TT && TT.getRecent) ? TT.getRecent() : [];
-
-      renderRow(favorites, 'favorite-chips', 'favorite-row', 6);
-      // A tool that is already pinned above does not need repeating as "recent".
-      renderRow(
-        recent.map(function (e) { return e && e.slug; }).filter(function (slug) {
-          return slug && favorites.indexOf(slug) === -1;
-        }),
-        'recent-chips', 'recent-row', 5
-      );
-    })();
-  </script>
   <NewBadgeExpiry />
 </BaseLayout>
 
@@ -458,50 +311,47 @@ const switcherAlternates = switcherAlternatesForPath(loc => pagePath('/', loc), 
   /* ── Sections ─────────────────────────────────────────────── */
 
   .section {
-    padding-bottom: var(--space-8);
+    padding-bottom: var(--space-10);
   }
 
-  /* ── All-tools disclosure ─────────────────────────────────── */
-
-  .all-tools {
+  .guides-section {
     padding-top: var(--space-8);
+    padding-bottom: var(--space-12);
     border-top: var(--border);
   }
 
-  .all-tools-summary {
-    display: flex;
+  .guides-section h2 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .guides-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .guides-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .guides-list a {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
     min-height: var(--touch-target);
     font-size: var(--text-sm);
     color: var(--color-text-muted);
-    cursor: pointer;
-    list-style: none;
+    text-decoration: none;
     transition: var(--transition-color);
   }
 
-  /* Safari draws its own disclosure triangle through `list-style: none`. */
-  .all-tools-summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .all-tools-summary::before {
-    content: '+';
-    font-size: var(--text-base);
-    line-height: 1;
-    color: var(--color-text-subtle);
-  }
-
-  .all-tools[open] .all-tools-summary::before {
-    content: '−';
-  }
-
-  .all-tools-summary:hover,
-  .all-tools-summary:active {
+  .guides-list a:hover {
     color: var(--color-text);
-  }
-
-  .all-tools-body {
-    padding-top: var(--space-6);
+    text-decoration: underline;
   }
 </style>
